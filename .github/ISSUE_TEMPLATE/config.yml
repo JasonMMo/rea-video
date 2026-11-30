@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 交流讨论 / Discussion
+  - name: 토론 / Discussion
     url: https://linux.do/
-    about: 使用体验、拆解案例和复刻思路，欢迎到 linux.do 聊。/ Experiences, breakdown cases and remake ideas — come chat on linux.do.
+    about: 사용 경험, 분해 사례, 재현 아이디어는 linux.do에서 이야기해 주세요. / Experiences, breakdown cases and remake ideas — come chat on linux.do.
