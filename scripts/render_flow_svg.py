@@ -544,7 +544,7 @@ def sparkle(cx, cy, r, fill="#fff"):
 def thumb_talk(x, y, w, h):
     cx = x + w / 2
     o = [f'<clipPath id="ct"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8"/></clipPath>',
-         f'<g clip-path="url(#ct)">',
+         '<g clip-path="url(#ct)">',
          f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fde7d6"/>',
          f'<rect x="{x}" y="{y}" width="{w}" height="{h*0.55}" fill="#fbd3b8"/>',
          # shoulders + head
