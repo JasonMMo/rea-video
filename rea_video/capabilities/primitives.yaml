@@ -1,361 +1,361 @@
-# rea-video 原语（primitives）
-# 原语 = 一种与厂商无关的能力。模型条目通过 primitives 字段声明自己支持哪些原语；
-# 路由规则（routing.yaml）只引用原语，再由原语找到候选模型。
-# 每个原语声明：输入、输出、何时使用、用哪些指标验证（metrics）、探针测什么（probe）。
+# rea-video 원시 기능(primitives)
+# 원시 기능 = 업체와 무관한 능력 하나. 모델 항목은 primitives 필드로 자신이 지원하는 원시 기능을 선언하고,
+# 라우팅 규칙(routing.yaml)은 원시 기능만 참조하며, 원시 기능으로 후보 모델을 찾는다.
+# 원시 기능마다 입력, 출력, 사용 시점, 검증 지표(metrics), 탐침 대상(probe)을 선언한다.
 
 version: 0.1.0
 updated: 2026-10-29
 
-# ---------------------------------------------------------------- 验证指标
+# ---------------------------------------------------------------- 검증 지표
 metrics:
-  cut_alignment:        {name: 切点对齐, desc: "重建片段的切点与原片切点的帧误差 / F1（容差 ±1 帧）"}
-  shot_count_match:     {name: 镜头数一致, desc: "镜头数量与时长分布的一致性"}
-  ocr_text_match:       {name: 文字一致, desc: "OCR 识别文本与目标文案的字符级一致率（CER）"}
-  layout_iou:           {name: 布局 IoU, desc: "文字/元素包围框与目标布局的 IoU（逐帧）"}
-  timing_curve_error:   {name: 动效曲线误差, desc: "元素位置/缩放/透明度随时间曲线与参考的误差"}
-  pixel_similarity:     {name: 像素相似度, desc: "SSIM / LPIPS，仅适用于代码层等可精确还原的画面"}
-  perceptual_similarity: {name: 感知相似度, desc: "DreamSim / CLIP 相似度，用于生成层"}
-  identity_consistency: {name: 主体一致性, desc: "人脸/商品/角色嵌入在镜头内与跨镜头的一致性"}
-  motion_trajectory_error: {name: 运动轨迹误差, desc: "关键点/姿态轨迹与参考动作的误差"}
-  camera_path_error:    {name: 运镜误差, desc: "估计的相机轨迹与参考运镜的差异"}
-  beat_alignment:       {name: 节拍对齐, desc: "切点/动效事件与音乐节拍的对齐误差"}
-  lip_sync:             {name: 口型同步, desc: "SyncNet 类 LSE 分数"}
-  audio_duration_match: {name: 音频时长匹配, desc: "生成语音与目标时间窗的时长误差"}
-  speech_wer:           {name: 语音可懂度, desc: "对生成语音做 ASR 后与脚本的字错率"}
-  text_render_accuracy: {name: 画内文字准确率, desc: "生成图像/视频里文字（尤其中文）的正确率"}
-  human_ab:             {name: 人工盲测, desc: "像不像 / 好不好 / 能否投放 的盲测偏好"}
+  cut_alignment:        {name: 컷 지점 정렬, desc: "재구성 클립의 컷 지점과 원본 컷 지점의 프레임 오차 / F1(허용 오차 ±1프레임)"}
+  shot_count_match:     {name: 샷 수 일치, desc: "샷 개수와 길이 분포의 일치성"}
+  ocr_text_match:       {name: 글자 일치, desc: "OCR 인식 텍스트와 목표 문구의 문자 단위 일치율(CER)"}
+  layout_iou:           {name: 레이아웃 IoU, desc: "글자/요소 경계 상자와 목표 레이아웃의 IoU(프레임별)"}
+  timing_curve_error:   {name: 모션 곡선 오차, desc: "시간에 따른 요소 위치/크기/투명도 곡선과 참조의 오차"}
+  pixel_similarity:     {name: 픽셀 유사도, desc: "SSIM / LPIPS, 코드 레이어처럼 정확히 복원 가능한 화면에만 적용"}
+  perceptual_similarity: {name: 지각 유사도, desc: "DreamSim / CLIP 유사도, 생성 레이어용"}
+  identity_consistency: {name: 주체 일관성, desc: "얼굴/상품/캐릭터 임베딩의 샷 내·샷 간 일관성"}
+  motion_trajectory_error: {name: 동작 궤적 오차, desc: "키포인트/포즈 궤적과 참조 동작의 오차"}
+  camera_path_error:    {name: 카메라 움직임 오차, desc: "추정 카메라 궤적과 참조 카메라 움직임의 차이"}
+  beat_alignment:       {name: 박자 정렬, desc: "컷 지점/모션 이벤트와 음악 박자의 정렬 오차"}
+  lip_sync:             {name: 립싱크, desc: "SyncNet 계열 LSE 점수"}
+  audio_duration_match: {name: 오디오 길이 일치, desc: "생성 음성과 목표 시간 구간의 길이 오차"}
+  speech_wer:           {name: 음성 알아듣기, desc: "생성 음성을 ASR 한 결과와 대본의 글자 오류율"}
+  text_render_accuracy: {name: 화면 속 글자 정확도, desc: "생성 이미지/영상 속 글자(특히 중국어·한글)의 정확도"}
+  human_ab:             {name: 사람 블라인드 평가, desc: "닮았는지 / 좋은지 / 집행 가능한지의 블라인드 선호"}
 
-# ---------------------------------------------------------------- 原语
+# ---------------------------------------------------------------- 원시 기능
 primitives:
-  # ===== 分析（拉片）=====
+  # ===== 분석(샷 분해) =====
   - id: analyze.video_understanding
     group: analyze
-    name: 视频语义理解
+    name: 영상 의미 이해
     inputs: [video, audio, text]
     output: structured_text
-    use_when: 理解镜头意图、表演、风格、叙事结构；生成镜头描述与提示词草稿
-    probe: 给定带人工标注的镜头集，测镜头描述准确率、时间定位误差、计数类问题正确率
+    use_when: 샷 의도, 연기, 스타일, 서사 구조를 이해; 샷 설명과 프롬프트 초안 생성
+    probe: 사람이 주석한 샷 모음으로 샷 설명 정확도, 시간 위치 오차, 개수 세기 문제 정답률 측정
   - id: analyze.shot_boundary
     group: analyze
-    name: 切镜检测
+    name: 컷 감지
     inputs: [video]
     output: timestamps
-    use_when: 所有视频的第一步
+    use_when: 모든 영상의 첫 단계
     metrics: [cut_alignment]
-    probe: 硬切/溶解/遮挡转场混合样本的切点 F1
+    probe: 하드컷/디졸브/가림 전환이 섞인 샘플의 컷 지점 F1
   - id: analyze.asr_word_align
     group: analyze
-    name: 语音识别 + 字级对齐
+    name: 음성 인식 + 글자 단위 정렬
     inputs: [audio]
     output: transcript_with_word_times
-    use_when: 有人声的视频；给字幕、口播、卡点提供词锚点
-    probe: 中英混说、方言样本的 CER 与词边界误差
+    use_when: 사람 목소리가 있는 영상; 자막, 말하기, 박자 맞춤에 단어 기준점 제공
+    probe: 중국어·영어 혼용과 방언 샘플의 CER과 단어 경계 오차
   - id: analyze.ocr_text_track
     group: analyze
-    name: 画面文字识别与轨迹
+    name: 화면 글자 인식과 궤적
     inputs: [video]
     output: text_tracks
-    use_when: 识别字幕、标题、UI 文字及其出现/消失/移动，供代码层重建
-    probe: 运动文字、描边文字、复杂背景中文文字的识别率与框精度
+    use_when: 자막, 제목, UI 글자와 그 등장/사라짐/이동을 인식해 코드 레이어 재구성에 사용
+    probe: 움직이는 글자, 외곽선 글자, 복잡한 배경의 중국어 글자 인식률과 상자 정확도
   - id: analyze.segmentation
     group: analyze
-    name: 分割与跟踪
+    name: 분할과 추적
     inputs: [video, text]
     output: masks
-    use_when: 分离主体/商品/背景，测量元素轨迹
+    use_when: 주체/상품/배경 분리, 요소 궤적 측정
   - id: analyze.matting
     group: analyze
-    name: 视频抠像（alpha）
+    name: 영상 누끼(alpha)
     inputs: [video]
     output: video_with_alpha
-    use_when: 需要透明前景（人物叠加到新背景、字幕穿插人物后方）
+    use_when: 투명한 전경이 필요할 때(인물을 새 배경에 합성, 자막이 인물 뒤로 지나가기)
   - id: analyze.camera_motion
     group: analyze
-    name: 相机运动反解
+    name: 카메라 움직임 역산
     inputs: [video]
     output: camera_trajectory
-    use_when: 判断推拉摇移、手持感、3D 运镜，作为生成运镜或 3D 渲染的依据
+    use_when: 줌·팬·트래킹, 핸드헬드감, 3D 카메라 움직임을 판단해 생성 카메라나 3D 렌더의 근거로 사용
   - id: analyze.audio_separation
     group: analyze
-    name: 音频分轨
+    name: 오디오 트랙 분리
     inputs: [audio]
     output: stems
-    use_when: 分离人声 / BGM / 音效，分别分析与替换
+    use_when: 사람 목소리 / BGM / 효과음을 분리해 각각 분석·교체
   - id: analyze.beat_tempo
     group: analyze
-    name: 节拍与段落分析
+    name: 박자와 구간 분석
     inputs: [audio]
     output: beat_grid
-    use_when: 音乐卡点视频；给剪辑节奏提供节拍锚点
+    use_when: 음악 박자 맞춤 영상; 편집 리듬의 박자 기준점 제공
   - id: analyze.depth_video
     group: analyze
-    name: 视频深度估计
+    name: 영상 깊이 추정
     inputs: [video]
     output: video
-    use_when: 舞蹈、打斗等动作镜头复刻：把原片转成灰度深度视频当驱动，保留动作、走位、空间和运镜，去掉原来的人长什么样、穿什么
+    use_when: "춤, 격투 등 동작 샷 재현: 원본을 회색조 깊이 영상으로 바꿔 구동에 사용, 동작·동선·공간·카메라 움직임은 남기고 원래 인물의 생김새와 옷은 제거"
     metrics: [motion_trajectory_error]
-    probe: 快速转身、手部交叠、多人遮挡片段的逐帧闪烁和肢体缺失
+    probe: 빠른 회전, 손 겹침, 여러 명이 가리는 클립의 프레임별 깜빡임과 팔다리 누락
   - id: analyze.pose_track
     group: analyze
-    name: 人体骨骼跟踪
+    name: 인체 뼈대 추적
     inputs: [video]
     output: keypoints
-    use_when: 目标角色和原舞者体型差很多（Q 版、动物、卡通）时，用骨骼而不是深度当驱动，体型不会被带过去
+    use_when: 목표 캐릭터와 원래 댄서의 체형 차이가 클 때(SD 캐릭터, 동물, 카툰) 깊이 대신 뼈대로 구동해 체형이 따라오지 않게 함
     metrics: [motion_trajectory_error]
   - id: analyze.body_mocap
     group: analyze
-    name: 单目视频动捕
+    name: 단안 영상 모션 캡처
     inputs: [video]
     output: animation
-    use_when: 动作要改机位、反复用或在 3D 里改时，把原片动作转成 FBX / BVH，绑到白模上重新渲染
+    use_when: 동작에 카메라 위치를 바꾸거나, 반복 사용하거나, 3D에서 고쳐야 할 때 원본 동작을 FBX / BVH로 바꿔 흰 모델에 붙여 다시 렌더
     metrics: [motion_trajectory_error]
   - id: analyze.image_layer_decompose
     group: analyze
-    name: 单帧图层分解
+    name: 단일 프레임 레이어 분해
     inputs: [image]
     output: layered_images
-    use_when: 把一帧拆成背景 + 透明元素层，用于理解或替换版式
+    use_when: 한 프레임을 배경 + 투명 요소 레이어로 나눠 레이아웃 이해나 교체에 사용
 
-  # ===== 图像 =====
+  # ===== 이미지 =====
   - id: image.t2i
     group: image
-    name: 文生图
+    name: 텍스트-이미지
     inputs: [text]
     output: image
-    use_when: 生成关键帧、角色设定、B-roll 静帧
+    use_when: 키프레임, 캐릭터 설정, B-roll 정지 화면 생성
     metrics: [perceptual_similarity]
   - id: image.edit_multi_ref
     group: image
-    name: 多参考图像编辑/合成
+    name: 다중 참조 이미지 편집/합성
     inputs: [image, text]
     output: image
-    use_when: 把商品/人物/场景参考合成为首帧；换装换物；保持身份一致
+    use_when: 상품/인물/장면 참조를 첫 프레임으로 합성; 옷·물건 교체; 신원 일관성 유지
     metrics: [identity_consistency, perceptual_similarity]
-    probe: 同一商品在 5 个场景中的外观一致性
+    probe: 같은 상품의 5개 장면 외형 일관성
   - id: image.text_render
     group: image
-    name: 画内文字渲染
+    name: 화면 속 글자 렌더
     inputs: [text, image]
     output: image
-    use_when: 画面中有招牌、包装、海报等实物文字（尤其中文）
+    use_when: 화면에 간판, 포장, 포스터 같은 실물 글자가 있을 때(특히 중국어·한글)
     metrics: [text_render_accuracy]
-    probe: 20 条中文短语（含生僻字、竖排、混排）渲染正确率
+    probe: 중국어 문구 20개(희귀자, 세로쓰기, 혼합 조판 포함)의 렌더 정확도
   - id: image.storyboard_series
     group: image
-    name: 分镜组图
+    name: 콘티 이미지 세트
     inputs: [text, image]
     output: images
-    use_when: 一次产出风格一致的多张分镜关键帧供确认
+    use_when: 스타일이 일관된 콘티 키프레임 여러 장을 한 번에 만들어 확인
   - id: image.tryon
     group: image
-    name: 虚拟试穿
+    name: 가상 피팅
     inputs: [image]
     output: image
-    use_when: 服装电商换装：人物图 + 服装图 → 上身图，再进入图生视频
+    use_when: "패션 커머스 옷 교체: 인물 이미지 + 옷 이미지 → 착용 이미지, 이어서 이미지-영상"
     metrics: [identity_consistency]
 
-  # ===== 视频生成 / 编辑 =====
+  # ===== 영상 생성 / 편집 =====
   - id: video.t2v
     group: video
-    name: 文生视频
+    name: 텍스트-영상
     inputs: [text]
     output: video
-    use_when: 氛围空镜、无特定主体的 B-roll
+    use_when: 분위기용 빈 장면, 특정 주체가 없는 B-roll
     metrics: [perceptual_similarity]
   - id: video.i2v_first_frame
     group: video
-    name: 图生视频（首帧）
+    name: 이미지-영상(첫 프레임)
     inputs: [image, text]
     output: video
-    use_when: 构图/商品/人物必须准确时，先定首帧再动起来
+    use_when: 구도/상품/인물이 정확해야 할 때 첫 프레임을 먼저 정하고 움직이게 함
     metrics: [perceptual_similarity, identity_consistency]
   - id: video.i2v_first_last
     group: video
-    name: 首尾帧生成
+    name: 첫·끝 프레임 생성
     inputs: [image, image, text]
     output: video
-    use_when: 起止状态都确定的镜头；变装/转场；与上一段尾帧衔接
+    use_when: 시작과 끝 상태가 모두 정해진 샷; 변신/전환; 이전 구간의 끝 프레임과 연결
     metrics: [perceptual_similarity, identity_consistency]
   - id: video.keyframes
     group: video
-    name: 多关键帧控制
+    name: 다중 키프레임 제어
     inputs: [images, text]
     output: video
-    use_when: 复杂运镜或多个中间状态必须命中
+    use_when: 복잡한 카메라 움직임이나 여러 중간 상태를 반드시 맞춰야 할 때
     metrics: [perceptual_similarity, camera_path_error]
   - id: video.multi_reference
     group: video
-    name: 多参考生视频（主体一致）
+    name: 다중 참조 영상 생성(주체 일관)
     inputs: [images, text]
     output: video
-    use_when: 同一角色/商品跨多个镜头一致；多主体同框
+    use_when: 같은 캐릭터/상품이 여러 샷에서 일관; 여러 주체가 한 화면
     metrics: [identity_consistency]
-    probe: 3 个角色参考 × 4 个镜头的身份保持率
+    probe: 캐릭터 참조 3개 × 샷 4개의 신원 유지율
   - id: video.reference_video
     group: video
-    name: 参考视频生成（动作/运镜/特效迁移）
+    name: 참조 영상 생성(동작/카메라/효과 전이)
     inputs: [video, images, text]
     output: video
-    use_when: 原片的时间行为（动作节奏、运镜、特效演化）无法用文字和静帧描述时
+    use_when: 원본의 시간적 행동(동작 리듬, 카메라 움직임, 효과 변화)을 글과 정지 이미지로 설명할 수 없을 때
     metrics: [motion_trajectory_error, camera_path_error]
   - id: video.reference_audio
     group: video
-    name: 参考音频生成
+    name: 참조 오디오 생성
     inputs: [audio, images, text]
     output: video
-    use_when: 让画面跟随给定音频（音乐节奏、指定声音）
+    use_when: 화면이 주어진 오디오(음악 리듬, 지정 소리)를 따라가야 할 때
     metrics: [beat_alignment]
   - id: video.multi_shot
     group: video
-    name: 单次多镜头
+    name: 한 번에 멀티 샷
     inputs: [text, images]
     output: video
-    use_when: 同角色同场景的连续多个镜头，一次生成以获得一致性与自然转场
+    use_when: 같은 캐릭터·같은 장면의 연속 샷 여러 개를 한 번에 생성해 일관성과 자연스러운 전환 확보
     metrics: [cut_alignment, identity_consistency]
   - id: video.extend
     group: video
-    name: 续写延长
+    name: 이어 쓰기 연장
     inputs: [video, text]
     output: video
-    use_when: 超过单次时长上限的连续镜头
+    use_when: 1회 길이 상한을 넘는 연속 샷
   - id: video.edit_v2v
     group: video
-    name: 视频编辑（保留运动）
+    name: 영상 편집(동작 유지)
     inputs: [video, images, text]
     output: video
-    use_when: 在已有画面上换人/换物/换风格/换背景/重打光，保留原动作与时序
+    use_when: 기존 화면에서 인물/물건/스타일/배경 교체나 재조명, 원래 동작과 타이밍 유지
     metrics: [motion_trajectory_error, identity_consistency]
   - id: video.camera_control
     group: video
-    name: 运镜与镜头参数控制
+    name: 카메라 움직임과 렌즈 파라미터 제어
     inputs: [text, image, video]
     output: video
-    use_when: 需要指定推拉摇移、焦段、景深或改变已有镜头机位
+    use_when: 줌·팬·트래킹, 초점 거리, 심도를 지정하거나 기존 샷의 카메라 위치를 바꿀 때
     metrics: [camera_path_error]
   - id: video.native_audio
     group: video
-    name: 音画同出
+    name: 소리·화면 동시 생성
     inputs: [text, images, audio]
     output: video_with_audio
-    use_when: 对白/环境声与画面强耦合的镜头
+    use_when: 대사/환경음이 화면과 강하게 결합된 샷
     metrics: [lip_sync, speech_wer]
 
-  # ===== 人物驱动 =====
+  # ===== 인물 구동 =====
   - id: video.control_video
     group: video
-    name: 控制视频驱动生成
+    name: 제어 영상 구동 생성
     inputs: [video, image, text]
     output: video
-    use_when: 用深度、骨骼或线稿视频逐帧锁住动作和结构，参考图给角色外观（舞蹈、打斗的本地开源流程）
+    use_when: 깊이, 뼈대, 선화 영상으로 동작과 구조를 프레임마다 고정하고 참조 이미지로 캐릭터 외형 지정(춤, 격투의 로컬 오픈 소스 방식)
     metrics: [motion_trajectory_error, identity_consistency]
   - id: motion.transfer
     group: character
-    name: 动作迁移
+    name: 동작 전이
     inputs: [video, image]
     output: video
-    use_when: 舞蹈、变装、特定手势、卡点动作需要精确复刻到新角色
+    use_when: 춤, 변신, 특정 손동작, 박자 맞춤 동작을 새 캐릭터에 정확히 재현
     metrics: [motion_trajectory_error, identity_consistency]
   - id: avatar.audio_driven
     group: character
-    name: 音频驱动数字人
+    name: 오디오 구동 디지털 휴먼
     inputs: [image, audio, text]
     output: video
-    use_when: 正面口播、长时间讲解
+    use_when: 정면 말하기, 긴 설명
     metrics: [lip_sync, identity_consistency]
   - id: lipsync.redub
     group: character
-    name: 口型重配
+    name: 립 재더빙
     inputs: [video, audio]
     output: video
-    use_when: 已有表演换台词/换语言，只改嘴型
+    use_when: 기존 연기의 대사/언어를 바꾸고 입 모양만 수정
     metrics: [lip_sync]
 
   # ===== 3D =====
   - id: threed.image_to_3d
     group: threed
-    name: 图生 3D
+    name: 이미지-3D
     inputs: [images]
     output: mesh
-    use_when: 商品需要多角度一致、转台展示，或给视频模型提供白模参考
+    use_when: 상품에 다각도 일관성이나 턴테이블 전시가 필요하거나, 영상 모델에 흰 모델 참조를 줄 때
     metrics: [identity_consistency]
 
-  # ===== 音频 =====
+  # ===== 오디오 =====
   - id: audio.tts
     group: audio
-    name: 语音合成
+    name: 음성 합성
     inputs: [text]
     output: audio
     metrics: [speech_wer]
   - id: audio.voice_clone
     group: audio
-    name: 音色克隆
+    name: 음색 복제
     inputs: [audio, text]
     output: audio
-    use_when: 使用自己的/授权的音色做旁白或口播
+    use_when: 자신의/허가받은 음색으로 내레이션이나 말하기
     metrics: [speech_wer]
   - id: audio.tts_duration_control
     group: audio
-    name: 时长可控配音
+    name: 길이 제어 더빙
     inputs: [text, audio]
     output: audio
-    use_when: 新配音必须塞进原片时间窗（对口型、对画面）
+    use_when: 새 더빙이 원본 시간 구간에 반드시 맞아야 할 때(입 모양, 화면 맞춤)
     metrics: [audio_duration_match, speech_wer]
   - id: audio.music_gen
     group: audio
-    name: 音乐生成
+    name: 음악 생성
     inputs: [text, audio]
     output: audio
-    use_when: 需要与原片 BPM/情绪/结构相近、但可商用的新配乐
+    use_when: 원본과 BPM/정서/구조가 비슷하면서 상용 가능한 새 배경음악이 필요할 때
     metrics: [beat_alignment]
   - id: audio.sfx_gen
     group: audio
-    name: 文生音效
+    name: 텍스트-효과음
     inputs: [text]
     output: audio
   - id: audio.v2a_foley
     group: audio
-    name: 视频生音效（Foley）
+    name: 영상-효과음(Foley)
     inputs: [video, text]
     output: audio
-    use_when: 给生成画面自动配与动作同步的音效
+    use_when: 생성 화면에 동작과 동기화된 효과음을 자동으로 붙일 때
 
-  # ===== 代码渲染 =====
+  # ===== 코드 렌더 =====
   - id: render.code_graphics
     group: render
-    name: 代码渲染动效
+    name: 코드 렌더 모션
     inputs: [code, data]
     output: video_with_alpha
-    use_when: 文字、UI、图表、MG、字幕——需要 100% 准确且可改
+    use_when: 글자, UI, 차트, MG, 자막처럼 100% 정확하고 수정 가능해야 할 때
     metrics: [ocr_text_match, layout_iou, timing_curve_error, pixel_similarity]
   - id: render.web_capture
     group: render
-    name: 网页/界面录制
+    name: 웹/화면 녹화
     inputs: [url, script]
     output: video
-    use_when: 产品界面演示：直接驱动真实或重建的 UI 录屏
+    use_when: "제품 화면 시연: 실제 또는 재구성한 UI를 직접 구동해 녹화"
   - id: render.3d_scene
     group: render
-    name: 3D 场景渲染
+    name: 3D 장면 렌더
     inputs: [mesh, camera_trajectory]
     output: video
-    use_when: 商品转台、精确运镜、白模参考
+    use_when: 상품 턴테이블, 정밀 카메라 움직임, 흰 모델 참조
   - id: render.compose
     group: render
-    name: 合成与编码
+    name: 합성과 인코딩
     inputs: [video, audio, video_with_alpha]
     output: video
-    use_when: 多层叠加、转场、混音、最终编码
+    use_when: 다중 레이어 합성, 전환, 믹싱, 최종 인코딩
 
-  # ===== 后期 =====
+  # ===== 후반 =====
   - id: post.upscale
     group: post
-    name: 视频超分
+    name: 영상 초해상도
     inputs: [video]
     output: video
-    use_when: 低分辨率草稿（如 480p）确认后放大到 1080p/4K
+    use_when: "저해상도 초안(예: 480p) 확인 후 1080p/4K로 확대"
   - id: post.frame_interp
     group: post
-    name: 补帧
+    name: 프레임 보간
     inputs: [video]
     output: video
-    use_when: 帧率不足、慢动作
+    use_when: 프레임률 부족, 슬로모션
