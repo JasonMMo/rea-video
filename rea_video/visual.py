@@ -18,15 +18,16 @@ LABEL_COLOR = {
 }
 # short names for the storyboard strip (the full names are too long for a 200px cell)
 LABEL_SHORT = LangDict({
-    "live_action": "实拍", "ai_video": "AI 视频", "avatar": "数字人", "cg_3d": "3D 渲染", "code_render": "代码渲染",
-    "screen_capture": "录屏/截图", "still_motion": "静图推拉", "static_hold": "静帧", "anim_2d": "2D 动画",
-    "stop_motion": "定格动画", "film_footage": "影视片段",
+    "live_action": "실사", "ai_video": "AI 영상", "avatar": "디지털 휴먼", "cg_3d": "3D 렌더링", "code_render": "코드 렌더링",
+    "screen_capture": "녹화/캡처", "still_motion": "정지 줌", "static_hold": "정지 화면", "anim_2d": "2D 애니메이션",
+    "stop_motion": "스톱모션", "film_footage": "영상물 클립",
 }, en={
     "live_action": "Live action", "ai_video": "AI video", "avatar": "Avatar", "cg_3d": "3D render", "code_render": "Code render",
     "screen_capture": "Screen cap", "still_motion": "Pan/zoom", "static_hold": "Still", "anim_2d": "2D anim",
     "stop_motion": "Stop motion", "film_footage": "Film clip",
 })
 _FONT_CANDIDATES = [
+    "C:/Windows/Fonts/malgun.ttf", "/System/Library/Fonts/AppleSDGothicNeo.ttc",  # Hangul
     "/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/STHeiti Medium.ttc", "/System/Library/Fonts/STHeiti Light.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -141,7 +142,7 @@ def face_presence(frames: list[np.ndarray]) -> float:
 def audio_timeline(audio: dict, sfx: list[dict], cuts: list[float], duration: float, out: Path, width: int = 1200) -> Path:
     """Lanes: loudness curve, voice, music (+beats), sfx markers, picture cuts."""
     lane_h, top = 26, 24
-    lanes = [T("响度", "Level"), T("人声", "Voice"), T("音乐", "Music"), T("音效", "SFX"), T("切镜", "Cuts")]
+    lanes = [T("음량", "Level"), T("사람 목소리", "Voice"), T("음악", "Music"), T("효과음", "SFX"), T("컷 전환", "Cuts")]
     h = top + lane_h * len(lanes) + 20
     im = Image.new("RGB", (width, h), (250, 250, 249))
     d = ImageDraw.Draw(im)
