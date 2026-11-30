@@ -27,17 +27,17 @@ LABEL_ROUTE = {
     "film_footage": ("R21-film-footage", "source_footage", None),
 }
 NOTE = LangDict({
-    "ai_video": "原片为 AI 生成：用视频模型重做；和哪些镜头一起生成、喂什么（参考原片、关键帧或首尾帧）按所选模型排，见复刻方案的生成单元",
-    "live_action": "原片为实拍：按拍摄方案（景别/机位/打光）重新拍摄（若想改用 AI 生成，运行 rea-video plan --mode ai）",
-    "avatar": "数字人口播：先克隆/合成配音，再用数字人模型由人像 + 音频驱动",
-    "cg_3d": "3D 渲染：可以用视频模型近似（见复刻方案的生成单元）；需要精确多角度时走 3D 建模 + Blender 渲染",
-    "code_render": "代码渲染：让编程能力强的模型（如 Claude Opus 5.5 及以上、Gemini 4 系列）按节奏表、关键帧和版式写代码重建，可以参考 HyperFrames、Remotion 这类 HTML 视频框架；100% 可控，不需要视频模型",
-    "screen_capture": "录屏/截图：用真实界面录屏或网页截图重建",
-    "still_motion": "静态图推拉：用一张图 + 测得的缩放/平移参数在本地 ffmpeg 精确复刻",
-    "static_hold": "静帧：一张图定格即可",
-    "anim_2d": "2D 动画：先出角色设定图定画风，再用视频模型生成（见复刻方案的生成单元）；要精确口型和动作时做 AE / Live2D / Spine 工程",
-    "stop_motion": "定格动画：首选真的拍（手机固定 + 定格 App，每秒约 12 张）；AI 生成只能近似顿挫感",
-    "film_footage": "影视片段：画面剪自已有的电影/电视剧/短剧，复刻要找到原片对应片段再剪（版权属于片方，商用要授权）；不用原片时，按同样景别、机位和打光自己拍，或用 AI 做近似画面",
+    "ai_video": "원본은 AI 생성: 영상 모델로 다시 만듭니다. 어떤 샷을 함께 생성하고 무엇을 넣을지(원본 참고, 키프레임, 첫·끝 프레임)는 선택한 모델에 따라 정해지며, 재현 계획의 생성 단위 참조",
+    "live_action": "원본은 실사: 촬영 방안(샷 크기/카메라 위치/조명)대로 다시 찍습니다(AI 생성으로 바꾸려면 rea-video plan --mode ai 실행)",
+    "avatar": "디지털 휴먼 내레이션: 먼저 음성을 복제/합성한 뒤, 디지털 휴먼 모델로 인물 사진 + 오디오 구동",
+    "cg_3d": "3D 렌더링: 영상 모델로 근사할 수 있음(재현 계획의 생성 단위 참조). 정확한 다각도가 필요하면 3D 모델링 + Blender 렌더링",
+    "code_render": "코드 렌더링: 코딩 능력이 좋은 모델(예: Claude Opus 5.5 이상, Gemini 4 시리즈)에게 리듬표, 키프레임, 레이아웃대로 코드를 써서 다시 만들게 하세요. HyperFrames, Remotion 같은 HTML 영상 프레임워크를 참고할 수 있습니다. 100% 제어 가능하며 영상 모델이 필요 없음",
+    "screen_capture": "화면 녹화/캡처: 실제 화면 녹화나 웹페이지 캡처로 다시 구성",
+    "still_motion": "정지 이미지 줌: 이미지 한 장 + 측정한 줌/이동 값으로 로컬 ffmpeg에서 정확히 재현",
+    "static_hold": "정지 화면: 이미지 한 장을 고정하면 됨",
+    "anim_2d": "2D 애니메이션: 캐릭터 설정 이미지로 그림체를 먼저 정한 뒤 영상 모델로 생성(재현 계획의 생성 단위 참조). 정확한 입 모양과 동작이 필요하면 AE / Live2D / Spine 프로젝트",
+    "stop_motion": "스톱모션: 실제로 찍는 것이 가장 좋음(휴대폰 고정 + 스톱모션 앱, 초당 약 12장). AI 생성은 끊기는 느낌만 흉내 낼 수 있음",
+    "film_footage": "영상물 클립: 화면이 기존 영화/드라마/숏드라마에서 잘라 온 것이므로, 재현하려면 원본의 해당 구간을 찾아 편집해야 합니다(저작권은 제작사에 있으며 상업 이용은 허가 필요). 원본을 쓰지 않을 때는 같은 샷 크기, 카메라 위치, 조명으로 직접 찍거나 AI로 비슷한 화면 제작",
 }, en={
     "ai_video": "Source is AI-generated: remake it with a video model; which shots share a call and what it is fed (the source clip, keyframes or first / last frames) depend on the chosen model, see the generation units in the remake plan",
     "live_action": "Source is live action: reshoot per the shooting plan (shot size / camera setup / lighting); run rea-video plan --mode ai to remake with AI instead",
@@ -53,13 +53,13 @@ NOTE = LangDict({
 })
 # AI edits on filmed footage: what was done, which routing rule rebuilds it, how in one line
 AI_EDITS = {
-    "face_swap": ("换脸", "R12-owned-footage-edit", "拍好后用视频编辑模型换人，保留动作"),
-    "lip_sync": ("对口型/改台词", "R13-redub", "拍好后配新台词，再用口型重配模型改嘴型"),
-    "restyle": ("整段风格化重绘", "R12-owned-footage-edit", "拍好后用视频编辑模型按参考风格重绘，保留动作和构图"),
-    "outfit_swap": ("AI 换装", "R05-garment", "先出试穿图确认，再用视频模型或编辑模型换装"),
-    "bg_replace": ("抠像换背景", "R12-owned-footage-edit", "绿幕拍摄后抠像合成；没有绿幕时用视频编辑模型换背景"),
-    "object_edit": ("加/删/换物体", "R12-owned-footage-edit", "拍好后用视频编辑模型改画面里的物体"),
-    "beautify": ("美颜/瘦脸", None, "剪映、美颜相机等的美颜功能即可，不需要生成模型"),
+    "face_swap": ("얼굴 교체", "R12-owned-footage-edit", "촬영 후 영상 편집 모델로 인물을 바꾸고 동작은 유지"),
+    "lip_sync": ("입 모양 맞추기/대사 변경", "R13-redub", "촬영 후 새 대사를 녹음하고 립싱크 모델로 입 모양 수정"),
+    "restyle": ("전체 스타일 리드로잉", "R12-owned-footage-edit", "촬영 후 영상 편집 모델로 참고 스타일에 맞춰 다시 그리고 동작과 구도는 유지"),
+    "outfit_swap": ("AI 의상 교체", "R05-garment", "먼저 착용 이미지를 뽑아 확인한 뒤 영상 모델이나 편집 모델로 의상 교체"),
+    "bg_replace": ("누끼 배경 교체", "R12-owned-footage-edit", "그린 스크린 촬영 후 누끼 합성. 그린 스크린이 없으면 영상 편집 모델로 배경 교체"),
+    "object_edit": ("물체 추가/삭제/교체", "R12-owned-footage-edit", "촬영 후 영상 편집 모델로 화면 속 물체 수정"),
+    "beautify": ("뷰티/얼굴 보정", None, "CapCut, 뷰티 카메라 등의 보정 기능이면 충분하며 생성 모델은 필요 없음"),
 }
 AI_EDITS_EN = {  # (what was done, how) in English, same keys as AI_EDITS
     "face_swap": ("face swap", "after the shoot, swap the person with a video-editing model, keeping the motion"),
@@ -100,6 +100,8 @@ HAILUO_MOVES = {
     "跟": "[Tracking shot]", "tracking": "[Tracking shot]",
     "环绕": "[Pan right,Truck left]", "orbit": "[Pan right,Truck left]",
     "手持": "[Shake]", "handheld": "[Shake]",
+    "푸시 인": "[Push in]", "풀 아웃": "[Pull out]", "팬": "[Pan right]", "트랙": "[Tracking shot]", "팬/트랙": "[Pan right,Truck right]",
+    "풀 아웃/팬/트랙": "[Pull out,Pan right]", "팔로우": "[Tracking shot]", "오빗": "[Pan right,Truck left]", "핸드헬드": "[Shake]",
 }
 
 
@@ -146,41 +148,41 @@ def camera_move_words(shot: dict) -> tuple[str, str]:
 
     cm = ((shot.get("aspects") or {}).get("camera") or {}).get("measured") or {}
     v = shot.get("review") or shot.get("vlm") or {}
-    move = cm.get("move") or (v.get("camera_move") if v.get("camera_move") not in (None, "", "固定", "static") else None)
+    move = cm.get("move") or (v.get("camera_move") if v.get("camera_move") not in (None, "", "固定", "고정", "static") else None)
     if not move:
         feat_d = shot.get("features") or {}
         traj = feat_d.get("camera_traj")
         traj_map = {
-            "push_in": (T("镜头推近", "camera push-in"), "camera push-in"),
-            "pull_out": (T("镜头拉远", "camera pull-out"), "camera pull-out"),
-            "pan_left": (T("镜头左摇/左移", "camera pan/truck left"), "camera pan/truck left"),
-            "pan_right": (T("镜头右摇/右移", "camera pan/truck right"), "camera pan/truck right"),
-            "tilt_up": (T("镜头上摇/上移", "camera tilt/pedestal up"), "camera tilt/pedestal up"),
-            "tilt_down": (T("镜头下摇/下移", "camera tilt/pedestal down"), "camera tilt/pedestal down"),
-            "handheld": (T("手持镜头", "handheld camera"), "handheld camera"),
+            "push_in": (T("카메라 푸시 인", "camera push-in"), "camera push-in"),
+            "pull_out": (T("카메라 풀 아웃", "camera pull-out"), "camera pull-out"),
+            "pan_left": (T("카메라 왼쪽 팬/트럭", "camera pan/truck left"), "camera pan/truck left"),
+            "pan_right": (T("카메라 오른쪽 팬/트럭", "camera pan/truck right"), "camera pan/truck right"),
+            "tilt_up": (T("카메라 위 틸트/상승", "camera tilt/pedestal up"), "camera tilt/pedestal up"),
+            "tilt_down": (T("카메라 아래 틸트/하강", "camera tilt/pedestal down"), "camera tilt/pedestal down"),
+            "handheld": (T("핸드헬드 카메라", "handheld camera"), "handheld camera"),
         }
         if traj in traj_map:
             return traj_map[traj]
         feat = feat_d.get("camera")
         if feat == "handheld_like":
-            return T("手持镜头", "handheld camera"), "handheld camera"
+            return T("핸드헬드 카메라", "handheld camera"), "handheld camera"
         if feat == "smooth_move":
-            return T("镜头平滑移动", "smooth camera movement"), "smooth camera movement"
-        return T("固定镜头", "static camera"), "static camera"
+            return T("카메라 부드러운 이동", "smooth camera movement"), "smooth camera movement"
+        return T("고정 카메라", "static camera"), "static camera"
     c = canon(move)
     en_m = ZH2EN.get(c) or (move if move.isascii() else "moves")
-    return T("镜头{m}", "camera {m}", m=show(move)), f"camera {en_m}"
+    return T("카메라 {m}", "camera {m}", m=show(move)), f"camera {en_m}"
 
 
 def _where(cx: float | None, cy: float | None) -> tuple[str, str] | None:
     """Where the measured subject sits in the frame, (zh, en)."""
     if cx is None or cy is None:
         return None
-    h = ("左侧", "left") if cx < 0.38 else ("右侧", "right") if cx > 0.62 else ("中间", "centre")
-    v = ("上部", "upper") if cy < 0.38 else ("下部", "lower") if cy > 0.62 else ("", "")
+    h = ("왼쪽", "left") if cx < 0.38 else ("오른쪽", "right") if cx > 0.62 else ("중앙", "centre")
+    v = ("상단 ", "upper") if cy < 0.38 else ("하단 ", "lower") if cy > 0.62 else ("", "")
     if h[1] == "centre" and not v[1]:
-        return "主体在画面正中", "subject centred in frame"
-    return f"主体在画面{v[0]}{h[0]}".replace("上部中间", "上部正中").replace("下部中间", "下部正中"), \
+        return "피사체가 화면 정중앙", "subject centred in frame"
+    return f"피사체가 화면 {v[0]}{h[0]}".replace("상단 중앙", "상단 정중앙").replace("하단 중앙", "하단 정중앙"), \
         f"subject in the {(v[1] + ' ') if v[1] else ''}{h[1]} of the frame".replace("upper centre", "upper middle").replace("lower centre", "lower middle")
 
 
@@ -216,11 +218,11 @@ def framing_words(shot: dict) -> tuple[str, str]:
     comp = seen(shot, "framing", "composition")
     comp = comp.get("agent") or comp.get("vlm")
     where = _where(fm.get("center_x"), fm.get("center_y")) if fm.get("subject") in ("face", "focus") else None
-    move = cm.get("move") or (v.get("camera_move") if v.get("camera_move") not in (None, "", "固定", "static") else None)
+    move = cm.get("move") or (v.get("camera_move") if v.get("camera_move") not in (None, "", "固定", "고정", "static") else None)
     from .aspects.vocab import ZH2EN, canon, show
 
     loc = [x for x in (show(size), show(angle), comp or (where and (where[1] if lang() == "en" else where[0])),
-                       move and T("镜头{m}", "camera {m}", m=show(move))) if x]
+                       move and T("카메라 {m}", "camera {m}", m=show(move))) if x]
 
     def en_of(x):  # the English prompt always gets English words, whatever the report language
         c = canon(x) if x else None
@@ -248,20 +250,20 @@ def _move_words(f: dict) -> str:
     """Measured camera / whole-picture motion of a rendered shot in words (what the code camera should do)."""
     cam = f.get("camera")
     if cam in (None, "unknown", "static"):
-        return T("固定", "static")
+        return T("고정", "static")
     if cam == "static_with_subject_motion":
-        return T("固定机位，画面内元素在动", "static frame, elements move inside it")
+        return T("고정 카메라, 화면 안 요소가 움직임", "static frame, elements move inside it")
     bits = []
     zoom = f.get("zoom_per_s", 0.0)
     if abs(zoom) > 0.01:
-        bits.append(T("推近 {z:.0%}/s", "push in {z:.0%}/s", z=zoom) if zoom > 0 else T("拉远 {z:.0%}/s", "pull out {z:.0%}/s", z=-zoom))
+        bits.append(T("확대 {z:.0%}/s", "push in {z:.0%}/s", z=zoom) if zoom > 0 else T("축소 {z:.0%}/s", "pull out {z:.0%}/s", z=-zoom))
     if f.get("pan_px_per_s", 0.0) > 8:
         d = f.get("pan_dir_deg", 0.0) % 360
-        where = T("右", "right") if d < 45 or d >= 315 else T("下", "down") if d < 135 else T("左", "left") if d < 225 else T("上", "up")
-        bits.append(T("画面向{w}移", "picture drifts {w}", w=where))
+        where = T("오른쪽", "right") if d < 45 or d >= 315 else T("아래", "down") if d < 135 else T("왼쪽", "left") if d < 225 else T("위", "up")
+        bits.append(T("화면이 {w} 방향으로 이동", "picture drifts {w}", w=where))
     if abs(f.get("rot_deg_per_s", 0.0)) > 1:
-        bits.append(T("旋转", "rotates"))
-    return T("，", ", ").join(bits) or T("固定机位，画面内元素在动", "static frame, elements move inside it")
+        bits.append(T("회전", "rotates"))
+    return T("，", ", ").join(bits) or T("고정 카메라, 화면 안 요소가 움직임", "static frame, elements move inside it")
 
 
 def code_scene(shot: dict) -> dict:
@@ -317,33 +319,33 @@ def code_style(shot: dict) -> str:
 def CODE_STYLES() -> dict[str, tuple[str, str]]:
     """style -> (short name, how to build it in a Remotion / HTML project)."""
     return {
-        "particles": (T("粒子/点云", "particles / point cloud"),
-                      T("Three.js 粒子系统（点按目标形状采样，形状间插值变形，加辉光后期），用 @remotion/three 逐帧渲染",
+        "particles": (T("입자/점 구름", "particles / point cloud"),
+                      T("Three.js 파티클 시스템(목표 형태에서 점을 샘플링하고 형태 간 보간 변형, 글로우 후처리 추가), @remotion/three로 프레임별 렌더링",
                         "Three.js particle system (points sampled on the target shape, morph between shapes, bloom), rendered frame by frame with @remotion/three")),
-        "lineart": (T("线稿/点阵", "line art / dots"),
-                    T("SVG 路径用 stroke-dashoffset 逐帧描线，或 Canvas 按噪声场画流线 / 按目标形状排点；线宽、颜色、密度按画面量",
+        "lineart": (T("선화/점 배열", "line art / dots"),
+                    T("SVG 경로를 stroke-dashoffset으로 프레임별 선 긋기, 또는 Canvas에서 노이즈 장을 따라 유선 그리기 / 목표 형태대로 점 배치. 선 두께, 색, 밀도는 화면을 재서 정함",
                       "SVG paths drawn on with stroke-dashoffset, or Canvas flow lines from a noise field / dots placed on a target shape; "
                       "match stroke width, colour and density from the frame")),
-        "procedural": (T("程序生成色场", "procedural colour field"),
-                       T("GLSL 片元着色器（分形/噪声/plasma），Three.js ShaderMaterial 或 WebGL canvas，时间作 uniform 逐帧驱动",
+        "procedural": (T("프로그램 생성 색장", "procedural colour field"),
+                       T("GLSL 프래그먼트 셰이더(프랙털/노이즈/plasma), Three.js ShaderMaterial 또는 WebGL canvas, 시간을 uniform으로 프레임별 구동",
                          "GLSL fragment shader (fractal / noise / plasma) via Three.js ShaderMaterial or a WebGL canvas, time passed as a uniform each frame")),
-        "neon": (T("暗底辉光", "glow on dark"),
-                 T("深色底 + 渐变填充文字/线条，CSS drop-shadow 或 SVG feGaussianBlur 叠两层做辉光，亮度随帧轻微呼吸",
+        "neon": (T("어두운 바탕 발광", "glow on dark"),
+                 T("어두운 바탕 + 그라데이션 채움 글자/선, CSS drop-shadow 또는 SVG feGaussianBlur를 두 겹 겹쳐 발광, 밝기는 프레임에 따라 살짝 호흡",
                    "Dark ground + gradient-filled text / lines, glow from two stacked CSS drop-shadows or an SVG feGaussianBlur, brightness breathing per frame")),
-        "data": (T("数据图表", "data chart"),
-                 T("SVG/D3 比例尺画坐标和图形，数字用 interpolate() 逐帧计数，柱/线按 spring() 生长",
+        "data": (T("데이터 차트", "data chart"),
+                 T("SVG/D3 스케일로 좌표와 도형을 그리고, 숫자는 interpolate()로 프레임별 카운트, 막대/선은 spring()으로 성장",
                    "SVG / D3 scales for axes and marks, numbers counted up with interpolate(), bars / lines grown with spring()")),
-        "ui": (T("界面/文档", "UI / document"),
-               T("HTML/CSS 按截图还原卡片和版式（圆角、阴影、字号），元素用 spring() 进场；真界面可直接录屏",
+        "ui": (T("UI/문서", "UI / document"),
+               T("HTML/CSS로 캡처대로 카드와 레이아웃 복원(모서리 둥글기, 그림자, 글자 크기), 요소는 spring()으로 등장. 실제 UI는 바로 화면 녹화 가능",
                  "HTML / CSS cards and layout matched to the frame (radius, shadow, type sizes), elements enter with spring(); a real UI can be screen-recorded")),
-        "gradient": (T("渐变/色块", "gradients / colour fields"),
-                     T("CSS 线性/径向渐变，或几个大圆加 filter: blur() 慢速漂移；毛玻璃卡片用 backdrop-filter",
+        "gradient": (T("그라데이션/색 블록", "gradients / colour fields"),
+                     T("CSS 선형/방사형 그라데이션, 또는 큰 원 몇 개에 filter: blur()를 걸어 천천히 흘림. 간유리 카드는 backdrop-filter",
                        "CSS linear / radial gradients, or a few large circles with filter: blur() drifting slowly; glass cards with backdrop-filter")),
-        "type": (T("文字动效", "kinetic type"),
-                 T("逐词/逐字 spring() 进场（位移+缩放+透明度），强调词加色块；字体、字号、行距按画面量",
+        "type": (T("글자 모션", "kinetic type"),
+                 T("단어별/글자별 spring() 등장(이동+크기+투명도), 강조어에는 색 블록 추가. 글꼴, 글자 크기, 줄 간격은 화면을 재서 정함",
                    "Word-by-word spring() entrances (offset + scale + opacity), highlight boxes on key words; match font, size and leading from the frame")),
-        "shapes": (T("矢量图形", "vector shapes"),
-                   T("SVG 图形 + interpolate()/spring() 关键帧，按画面量出位置和节奏",
+        "shapes": (T("벡터 도형", "vector shapes"),
+                   T("SVG 도형 + interpolate()/spring() 키프레임, 위치와 리듬은 화면을 재서 정함",
                      "SVG shapes + interpolate() / spring() keyframes, positions and timing measured from the frame")),
     }
 
@@ -400,18 +402,18 @@ class Planner:
         return out
 
     def plan_shot(self, label: str, shot: dict, video: dict, engine: str = "minimax-h3") -> dict:
-        rule_id, executor, gen_type = LABEL_ROUTE.get(label, ("R14-ambient-broll", "capsule_cinema", "text_to_video"))
+        rule_id, executor, _ = LABEL_ROUTE.get(label, ("R14-ambient-broll", "capsule_cinema", "text_to_video"))
         from .dance import move_of
 
         moved = move_of({**shot, "base": {"label": label}})
         if moved:  # the moves are the point: driven from the source clip; capsule-cinema keeps the original until then
-            rule_id, executor, gen_type = "R04-precise-motion", "motion_drive", None
+            rule_id, executor = "R04-precise-motion", "motion_drive"
         rule = self.rules.get(rule_id, {})
         candidates = [{"id": m, "name": model_name(self.models[m]["name"]), "status": self.models[m]["status"]}
                       for m in rule.get("prefer", []) if m in self.models and self.models[m]["status"] != "shutdown"]
         plan = {"label": label, "rule": rule_id, "route": rule.get("route", []), "candidates": candidates,
                 "verify": rule.get("verify", []), "executor": executor,
-                "note": T("动作是看点：用原片这段当动作驱动（`rea-video drive` 出驱动视频，见复刻方案「动作驱动」），不用首尾帧生成",
+                "note": T("동작이 핵심: 원본의 이 구간을 동작 구동 소재로 사용(`rea-video drive`로 구동 영상 제작, 재현 계획의 「동작 구동」 참조), 첫·끝 프레임 생성은 쓰지 않음",
                           "the moves are the point: drive them from this stretch of the source (`rea-video drive` writes the drive clips, see “Motion drive” "
                           "in the remake plan) instead of first / last frame generation") if moved else NOTE.get(label, "")}
         dur = float(shot["duration"])
@@ -419,19 +421,19 @@ class Planner:
         user_assets = []
         for it in mat.get("items", []):
             if it.get("real_material"):
-                where = T("整个画面", "whole frame") if it.get("region") == "full" else (
-                    T("画面局部 x{:.0%} y{:.0%} 宽{:.0%} 高{:.0%}", "part of the frame x{:.0%} y{:.0%} w{:.0%} h{:.0%}").format(*it["bbox"])
-                    if it.get("bbox") else T("画面局部", "part of the frame"))
+                where = T("화면 전체", "whole frame") if it.get("region") == "full" else (
+                    T("화면 일부 x{:.0%} y{:.0%} 너비{:.0%} 높이{:.0%}", "part of the frame x{:.0%} y{:.0%} w{:.0%} h{:.0%}").format(*it["bbox"])
+                    if it.get("bbox") else T("화면 일부", "part of the frame"))
                 user_assets.append({"kind": it["kind"], "kind_zh": it.get("kind_zh", it["kind"]), "where": where,
                                     "description": it.get("description", ""), "reference": shot.get("assets", {}).get("first_frame")})
         if user_assets:
             plan["user_assets"] = user_assets
-            plan["note"] += semi() + T("需要用户提供真实素材：", "real material the user must supply: ") \
+            plan["note"] += semi() + T("사용자가 제공해야 할 실제 소재: ", "real material the user must supply: ") \
                 + join(T("{k}（{w}）", "{k} ({w})", k=a["kind_zh"], w=a["where"]) for a in user_assets)
         refs = mat.get("references") or []
         if refs:
             plan["references"] = refs
-            plan["note"] += semi() + T("生成时作参考：", "references for generation: ") + join(dict.fromkeys(r["kind_zh"] for r in refs))
+            plan["note"] += semi() + T("생성할 때 참고: ", "references for generation: ") + join(dict.fromkeys(r["kind_zh"] for r in refs))
         if executor == "local_ffmpeg":
             m = shot.get("features", {})
             plan["local"] = {"zoom_per_s": m.get("zoom_per_s", 0.0), "pan_px_per_s": m.get("pan_px_per_s", 0.0),
