@@ -2,7 +2,7 @@
 
 Chinese is the source language of every user-facing string; English sits next to it. Two helpers:
 
-  T("中文", "English")          pick the string for the current report language (optional .format kwargs)
+  T("한국어", "English")          pick the string for the current report language (optional .format kwargs)
   LangDict(zh={...}, en={...})  a code -> text mapping that resolves per language, so existing `X_ZH[code]`
                                 lookups (and the `*_zh` fields they fill in breakdown.json) follow the language
 
@@ -18,7 +18,7 @@ from collections.abc import Mapping
 from typing import Iterator
 
 LANGS = ("zh", "en")
-LANG_NAMES = {"zh": "中文", "en": "English"}
+LANG_NAMES = {"zh": "한국어", "en": "English"}
 _lang: contextvars.ContextVar[str] = contextvars.ContextVar("rea_video_lang", default="zh")
 _ui_lang: contextvars.ContextVar[str] = contextvars.ContextVar("rea_video_ui_lang", default="zh")
 
@@ -82,7 +82,7 @@ def U(zh: str, en: str, **kw) -> str:
 def model_name(name: str | None) -> str | None:
     if not name or _lang.get() == "zh":
         return name
-    return re.sub(r"\s*（([^）]*)）", lambda m: "" if re.search(r"[\u3400-\u9fff]", m[1]) else f" ({m[1]})", name)
+    return re.sub(r"\s*（([^）]*)）", lambda m: "" if re.search(r"[\u3400-\u9fff\uac00-\ud7a3]", m[1]) else f" ({m[1]})", name)
 
 
 def sep() -> str:
