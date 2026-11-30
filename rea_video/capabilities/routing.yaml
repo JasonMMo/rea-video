@@ -1,72 +1,72 @@
-# rea-video 路由规则：镜头特征（signals）→ 原语链（route）→ 候选模型（prefer，按优先级）
-# 规则只引用原语和模型 id；校验脚本会检查引用完整性和"模型确实支持该原语"。
-# 选模型时：跳过 status=shutdown；对 regions_excluded 和 license 做过滤；同等条件按成本排序。
+# rea-video 라우팅 규칙: 샷 특징(signals) → 원시 기능 체인(route) → 후보 모델(prefer, 우선순위순)
+# 규칙은 원시 기능과 모델 id만 참조; 검증 스크립트가 참조 무결성과 "모델이 실제로 그 원시 기능을 지원하는지"를 확인.
+# 모델 선택 시: status=shutdown은 건너뜀; regions_excluded와 license로 거름; 조건이 같으면 비용순.
 
 version: 0.1.0
 updated: 2026-10-29
 
 modes:
-  fidelity: 高保真复刻。结构、节奏、运镜、文字、动效逐项对齐，用 scorecard 衡量
-  adapt: 创意改编。保留原片"为什么有效"的关系（钩子、揭示、节奏），内容按新主题重写
-  # 两种模式可以按层混用，例如 {rhythm: fidelity, camera: fidelity, people: adapt, copy: adapt}
+  fidelity: 고충실도 재현. 구조, 리듬, 카메라 움직임, 글자, 모션을 항목별로 맞추고 scorecard로 측정
+  adapt: 창의적 각색. 원본이 "왜 통했는지"의 관계(훅, 공개, 리듬)는 남기고 내용은 새 주제로 다시 씀
+  # 두 모드는 레이어별로 섞을 수 있음. 예: {rhythm: fidelity, camera: fidelity, people: adapt, copy: adapt}
 
-# ---------------------------------------------------------------- 信号
-# 拉片阶段要检测的镜头特征，以及由哪些分析原语提供证据
+# ---------------------------------------------------------------- 신호
+# 샷 분해 단계에서 감지할 샷 특징과, 어떤 분석 원시 기능이 근거를 주는지
 signals:
-  text_or_ui_dominant: {detected_by: [analyze.ocr_text_track, analyze.video_understanding], desc: "文字/UI/图表/MG 是画面主体；字边锐利、像素对齐、轨迹规整"}
-  screen_ui:           {detected_by: [analyze.video_understanding, analyze.ocr_text_track], desc: 软件或网页界面的操作演示}
-  talking_head_frontal: {detected_by: [analyze.video_understanding, analyze.asr_word_align, analyze.camera_motion], desc: 正面口播，机位基本固定}
-  dialogue_coupled:    {detected_by: [analyze.asr_word_align, analyze.video_understanding], desc: 对白与画面强耦合的非正面镜头（多人对话、边做边说）}
-  precise_motion:      {detected_by: [analyze.video_understanding, analyze.segmentation, analyze.beat_tempo], desc: 舞蹈、变装、卡点手势等动作本身就是看点}
-  garment_change:      {detected_by: [analyze.video_understanding], desc: 服装电商的换装或展示}
-  physical_text_zh:    {detected_by: [analyze.ocr_text_track], desc: 画面中的实物文字（招牌、包装、屏幕），尤其中文}
-  product_hero:        {detected_by: [analyze.video_understanding, analyze.segmentation], desc: 商品外观或构图必须准确}
-  product_multiview:   {detected_by: [analyze.video_understanding, analyze.camera_motion], desc: 商品旋转、多角度展示}
-  complex_camera:      {detected_by: [analyze.camera_motion, analyze.shot_boundary], desc: 复杂运镜、遮挡转场、瞬间变换}
-  lens_look:           {detected_by: [analyze.video_understanding], desc: 鲜明的焦段、景深、畸变等镜头感}
-  recurring_character: {detected_by: [analyze.video_understanding, analyze.segmentation], desc: 同一角色或商品出现在多个镜头}
-  owned_footage_edit:  {detected_by: [], desc: 用户有权使用的已有素材，只需要换人、换物、换背景}
-  redub_only:          {detected_by: [analyze.asr_word_align], desc: 表演保留，只换台词或语言}
-  ambient_broll:       {detected_by: [analyze.video_understanding], desc: 氛围空镜，没有特定主体}
-  reusable_footage:    {detected_by: [], desc: 用户自有素材可直接复用}
-  still_image_motion:  {detected_by: [analyze.camera_motion], desc: 整帧是一张静态图做推拉摇移（Ken Burns），可测出缩放/平移参数}
-  static_hold:         {detected_by: [analyze.shot_boundary], desc: 静帧定格（图片或卡片停留）}
-  anim_2d:             {detected_by: [analyze.video_understanding], desc: 2D 动画（手绘逐帧、Live2D、AE/Spine 角色动画），工具测不出，靠看图}
-  stop_motion:         {detected_by: [analyze.video_understanding], desc: 定格动画（实物/黏土/纸偶逐帧拍摄），工具测不出，靠看图}
-  film_footage:        {detected_by: [analyze.video_understanding], desc: 剪进来的电影/电视剧/短剧画面（影视解说、混剪、名场面），像素上和实拍、AI 分不开，工具只给线索（黑边版式、24/25fps 源），靠看图}
-  ai_edited_footage:   {detected_by: [analyze.video_understanding], desc: 实拍画面被 AI 二次加工（换脸、对口型、风格化、换装、换背景）}
+  text_or_ui_dominant: {detected_by: [analyze.ocr_text_track, analyze.video_understanding], desc: "글자/UI/차트/MG가 화면의 주체; 글자 가장자리가 선명하고 픽셀에 정렬되며 궤적이 규칙적"}
+  screen_ui:           {detected_by: [analyze.video_understanding, analyze.ocr_text_track], desc: 소프트웨어나 웹 화면의 조작 시연}
+  talking_head_frontal: {detected_by: [analyze.video_understanding, analyze.asr_word_align, analyze.camera_motion], desc: "정면 말하기, 카메라 위치는 거의 고정"}
+  dialogue_coupled:    {detected_by: [analyze.asr_word_align, analyze.video_understanding], desc: "대사와 화면이 강하게 결합된 비정면 샷(여러 명의 대화, 하면서 말하기)"}
+  precise_motion:      {detected_by: [analyze.video_understanding, analyze.segmentation, analyze.beat_tempo], desc: "춤, 변신, 박자 맞춤 손동작처럼 동작 자체가 볼거리"}
+  garment_change:      {detected_by: [analyze.video_understanding], desc: 패션 커머스의 옷 갈아입기나 전시}
+  physical_text_zh:    {detected_by: [analyze.ocr_text_track], desc: "화면 속 실물 글자(간판, 포장, 스크린), 특히 중국어·한글"}
+  product_hero:        {detected_by: [analyze.video_understanding, analyze.segmentation], desc: 상품 외형이나 구도가 반드시 정확해야 함}
+  product_multiview:   {detected_by: [analyze.video_understanding, analyze.camera_motion], desc: "상품 회전, 다각도 전시"}
+  complex_camera:      {detected_by: [analyze.camera_motion, analyze.shot_boundary], desc: "복잡한 카메라 움직임, 가림 전환, 순간 변화"}
+  lens_look:           {detected_by: [analyze.video_understanding], desc: "뚜렷한 초점 거리, 심도, 왜곡 같은 렌즈 느낌"}
+  recurring_character: {detected_by: [analyze.video_understanding, analyze.segmentation], desc: 같은 캐릭터나 상품이 여러 샷에 등장}
+  owned_footage_edit:  {detected_by: [], desc: "사용 권한이 있는 기존 소재에서 인물, 물건, 배경만 바꾸면 됨"}
+  redub_only:          {detected_by: [analyze.asr_word_align], desc: "연기는 남기고 대사나 언어만 교체"}
+  ambient_broll:       {detected_by: [analyze.video_understanding], desc: "분위기용 빈 장면, 특정 주체 없음"}
+  reusable_footage:    {detected_by: [], desc: 사용자 소유 소재를 그대로 재사용 가능}
+  still_image_motion:  {detected_by: [analyze.camera_motion], desc: "화면 전체가 정지 이미지 한 장에 줌·팬을 준 것(Ken Burns), 확대/이동 파라미터 측정 가능"}
+  static_hold:         {detected_by: [analyze.shot_boundary], desc: "정지 프레임 고정(이미지나 카드가 머묾)"}
+  anim_2d:             {detected_by: [analyze.video_understanding], desc: "2D 애니메이션(손그림 프레임, Live2D, AE/Spine 캐릭터 애니), 도구로는 못 재고 눈으로 판단"}
+  stop_motion:         {detected_by: [analyze.video_understanding], desc: "스톱모션(실물/점토/종이 인형을 프레임별 촬영), 도구로는 못 재고 눈으로 판단"}
+  film_footage:        {detected_by: [analyze.video_understanding], desc: "편집해 넣은 영화/TV/숏드라마 화면(영화 해설, 혼합 편집, 명장면); 픽셀만으로는 실사·AI와 구별이 안 되고 도구는 단서만 줌(레터박스 형태, 24/25fps 원본), 눈으로 판단"}
+  ai_edited_footage:   {detected_by: [analyze.video_understanding], desc: "AI로 2차 가공한 실사 화면(얼굴 교체, 립싱크, 스타일화, 옷 교체, 배경 교체)"}
 
-# ---------------------------------------------------------------- 拆分
+# ---------------------------------------------------------------- 분할
 segmentation:
   levels:
-    edit_shot: 剪辑镜头，由切镜检测得到，是客观事实
-    generation_unit: 生成单元，即一次模型调用的产物，与剪辑镜头不一一对应
-    layer: 同一画面内的纵向分层（代码层 / 生成层 / 素材层 / 字幕层）
+    edit_shot: "편집 샷, 컷 감지로 얻는 객관적 사실"
+    generation_unit: "생성 단위, 모델 호출 1회의 결과물이며 편집 샷과 일대일 대응하지 않음"
+    layer: "한 화면 안의 층 구분(코드 레이어 / 생성 레이어 / 소재 레이어 / 자막 레이어)"
   defaults:
     generation_unit_s: {min: 4, max: 15}
-    multishot_hardcut_s: {prefer: 8, max: 10}   # S06：单个生成单元内连续硬切的时长
-    motion_segment_s: {prefer: 10, max: 15, min: 3}   # 动作驱动视频每段的长度：在停顿处切，短段手脚更稳
-    same_scene_distance: 0.5                    # 相邻镜头首尾帧颜色分布距离（Bhattacharyya）低于它算同一场景
+    multishot_hardcut_s: {prefer: 8, max: 10}   # S06: 생성 단위 하나 안에서 연속 하드컷의 길이
+    motion_segment_s: {prefer: 10, max: 15, min: 3}   # 동작 구동 영상 구간별 길이: 멈춤에서 자름, 짧을수록 손발이 안정적
+    same_scene_distance: 0.5                    # 이웃 샷의 첫·끝 프레임 색 분포 거리(Bhattacharyya)가 이보다 작으면 같은 장면
   rules:
     - id: S01-merge-multishot
-      do: 同角色、同场景的连续镜头，若总时长不超过候选模型上限，就合并为一个生成单元，用 video.multi_shot 一次生成
-      why: 一致性和自然转场由模型内部解决
+      do: "같은 캐릭터·같은 장면의 연속 샷은 총 길이가 후보 모델 상한 이내면 생성 단위 하나로 합쳐 video.multi_shot으로 한 번에 생성"
+      why: 일관성과 자연스러운 전환을 모델 내부에서 해결
     - id: S02-split-duration
-      do: 镜头超过候选模型的单次上限时，在动作停顿处切开，后一段以前一段的尾帧作首帧（video.i2v_first_frame 或 i2v_first_last）
+      do: "샷이 후보 모델의 1회 상한을 넘으면 동작이 멈추는 곳에서 자르고, 뒤 구간은 앞 구간의 끝 프레임을 첫 프레임으로 사용(video.i2v_first_frame 또는 i2v_first_last)"
     - id: S03-split-transition
-      do: 遮挡转场、变装瞬间、强动作变化点单独切开，用首尾帧或关键帧精确控制
-      why: 例如风扇叶遮挡时换装，时机错一点就会穿帮
+      do: "가림 전환, 변신 순간, 큰 동작 변화점은 따로 잘라 첫·끝 프레임이나 키프레임으로 정밀 제어"
+      why: "예: 선풍기 날개가 가릴 때 옷을 바꾸면 타이밍이 조금만 어긋나도 티가 남"
     - id: S04-vertical-layers
-      do: 文字、UI、图形、字幕抽成代码层；底下的画面走生成或素材层；最后合成
-      why: 生成模型重绘文字必然出错，代码层 100% 准确且方便修改
+      do: "글자, UI, 그래픽, 자막은 코드 레이어로 분리; 아래 화면은 생성이나 소재 레이어로; 마지막에 합성"
+      why: "생성 모델이 글자를 다시 그리면 반드시 틀리고, 코드 레이어는 100% 정확하며 수정이 쉬움"
     - id: S05-end-state
-      do: 每个生成单元的提示词写清"动作过程 + 结束状态"，结束状态作为下一单元的衔接条件
+      do: "생성 단위마다 프롬프트에 \"동작 과정 + 끝 상태\"를 분명히 쓰고, 끝 상태를 다음 단위의 연결 조건으로 삼음"
     - id: S06-hardcut-guard
-      do: 单个生成单元内连续硬切画面不超过约 8 秒（实践经验，超过约 10 秒常出问题）
+      do: "생성 단위 하나 안의 연속 하드컷 화면은 약 8초를 넘기지 않음(실전 경험, 약 10초를 넘으면 자주 문제)"
     - id: S07-long-video
-      do: 长视频先按叙事段落切成多段分别处理，再拼接；拼接处检查商品外观一致、字幕与卖点对应、动作衔接
+      do: "긴 영상은 서사 단락별로 나눠 각각 처리한 뒤 이어 붙임; 이음새에서 상품 외형 일관성, 자막과 판매 포인트 대응, 동작 연결을 확인"
 
-# ---------------------------------------------------------------- 画面路由
+# ---------------------------------------------------------------- 화면 라우팅
 rules:
   - id: R01-code-graphics
     layer: overlay
@@ -74,7 +74,7 @@ rules:
     route: [render.code_graphics]
     prefer: [remotion, html-gsap-playwright, motion-canvas]
     verify: [ocr_text_match, layout_iou, timing_curve_error, pixel_similarity]
-    why: 文字和动效要求像素级准确且可改；生成模型做不到
+    why: "글자와 모션은 픽셀 수준으로 정확하고 수정 가능해야 함; 생성 모델은 못 함"
 
   - id: R02-screen-demo
     layer: base
@@ -82,14 +82,14 @@ rules:
     route: [render.web_capture, render.code_graphics]
     prefer: [html-gsap-playwright, remotion]
     verify: [ocr_text_match, layout_iou]
-    why: 用真实或重建的界面驱动录屏，比生成更准确
+    why: "실제 또는 재구성한 화면을 구동해 녹화하는 편이 생성보다 정확"
 
   - id: R03-talking-head
     layer: base
     when: [talking_head_frontal]
     route: [audio.voice_clone, avatar.audio_driven]
     prefer: [minimax-speech-2.8, omnihuman-2.0, kling-avatar-v2, heygen-avatar-v, ltx-2.3-lipsync]
-    alternatives: 短镜头可改用音画同出模型加声音参考（R16）
+    alternatives: "짧은 샷은 소리·화면 동시 생성 모델에 목소리 참조를 더하는 방식도 가능(R16)"
     verify: [lip_sync, identity_consistency, speech_wer]
 
   - id: R04-precise-motion
@@ -98,9 +98,9 @@ rules:
     route: [motion.transfer, video.reference_video, analyze.depth_video, analyze.pose_track, video.control_video, analyze.body_mocap, render.3d_scene]
     prefer: [kling-motion-control, seedance-2.5, wan-2.2-animate, wan-animate-2, video-depth-anything, dwpose, wan-vace, rokoko-vision, blender]
     verify: [motion_trajectory_error, identity_consistency, beat_alignment]
-    why: 动作的时间行为无法用文字和静帧描述；首尾帧只锁两端，中间的编舞全靠模型猜
-    alternatives: 原片人物的外观或体型被带出来时，改用深度视频（换人换景、保留运镜）或骨骼视频（目标体型差很多）当驱动；要改机位或反复用这套动作时，单目动捕转白模，在 Blender 里重设机位渲染，再用白模参考生成
-    guard: 驱动视频先擦掉字幕、贴纸（会被当成画面的一部分学进去），按停顿切成短段（手脚和转身在短段里更稳）；用别人的舞蹈视频驱动要注意肖像权与版权
+    why: "동작의 시간적 행동은 글과 정지 이미지로 설명할 수 없음; 첫·끝 프레임은 양끝만 고정하고 중간 안무는 모델의 추측에 맡김"
+    alternatives: "원본 인물의 외형이나 체형이 따라 나오면 깊이 영상(인물·장면 교체, 카메라 유지)이나 뼈대 영상(목표 체형 차이가 큼)을 구동에 사용; 카메라 위치를 바꾸거나 동작을 반복 사용하려면 단안 모션 캡처로 흰 모델에 옮겨 Blender에서 카메라를 다시 놓고 렌더한 뒤 흰 모델 참조로 생성"
+    guard: "구동 영상은 먼저 자막과 스티커를 지우고(화면의 일부로 학습됨), 멈춤에 맞춰 짧게 자름(짧은 구간에서 손발과 회전이 안정적); 남의 춤 영상으로 구동할 때는 초상권과 저작권에 주의"
 
   - id: R05-garment
     layer: base
@@ -108,7 +108,7 @@ rules:
     route: [image.tryon, video.i2v_first_frame, motion.transfer]
     prefer: [fashn-tryon-max, kling-virtual-tryon-3, fashn-v1.6, seedance-2.5, kling-3.0, kling-motion-control]
     verify: [identity_consistency, perceptual_similarity]
-    why: 先出试穿图并确认，再动起来，比直接让视频模型换装稳定
+    why: "착용 이미지를 먼저 만들어 확인한 뒤 움직이게 하면 영상 모델에 바로 옷을 갈아입히는 것보다 안정적"
 
   - id: R06-physical-text-zh
     layer: base
@@ -116,7 +116,7 @@ rules:
     route: [image.text_render, video.i2v_first_frame]
     prefer: [gpt-image-2.5, gpt-image-2.6, qwen-image-3.0-pro, seedream-5.5, seedream-5.0, seedance-2.5, kling-3.0]
     verify: [text_render_accuracy, ocr_text_match]
-    guard: 文字需要长时间清晰稳定、或镜头运动大时，改走 R01 代码叠加（运动中视频模型会扭曲文字）
+    guard: "글자가 오래 선명해야 하거나 카메라 움직임이 크면 R01 코드 오버레이로 전환(움직이는 중에는 영상 모델이 글자를 왜곡)"
 
   - id: R07-product-hero
     layer: base
@@ -124,7 +124,7 @@ rules:
     route: [image.edit_multi_ref, video.i2v_first_frame, video.i2v_first_last]
     prefer: [gpt-image-2.5, gpt-image-2.6, nano-banana-2.1, seedream-5.5, seedream-5.0, seedance-2.5, kling-3.0, veo-3.1]
     verify: [identity_consistency, perceptual_similarity]
-    why: 先用商品图合成首帧并确认，锁定外观后再生成运动
+    why: "상품 이미지로 첫 프레임을 먼저 합성해 확인하고, 외형을 고정한 뒤 움직임 생성"
 
   - id: R08-product-multiview
     layer: base
@@ -132,7 +132,7 @@ rules:
     route: [threed.image_to_3d, render.3d_scene, video.reference_video]
     prefer: [hunyuan-3d, rodin-gen-2.5, blender, seedance-2.5]
     verify: [identity_consistency, camera_path_error]
-    why: 3D 模型保证多角度一致；可以直接渲染，也可以把白模渲染作为 Seedance 2.5 的参考
+    why: "3D 모델은 다각도 일관성을 보장; 직접 렌더하거나 흰 모델 렌더를 Seedance 2.5의 참조로 사용"
 
   - id: R09-complex-camera
     layer: base
@@ -140,7 +140,7 @@ rules:
     route: [video.keyframes, video.i2v_first_last]
     prefer: [kling-4.0, kling-3.0, veo-3.1, runway-gen-4.5, minimax-h3]
     verify: [camera_path_error, cut_alignment]
-    guard: 仍不可控时，在遮挡点切开（见 S03）
+    guard: "그래도 제어가 안 되면 가림 지점에서 자름(S03 참조)"
 
   - id: R10-lens-look
     layer: base
@@ -176,7 +176,7 @@ rules:
     route: [video.t2v]
     prefer: [minimax-h3, hailuo-2.3, seedance-2.0, wan-2.2, seedance-2.5]
     verify: [perceptual_similarity]
-    why: 最便宜的路线，按成本排序
+    why: "가장 저렴한 경로, 비용순 정렬"
 
   - id: R15-reuse-footage
     layer: base
@@ -191,7 +191,7 @@ rules:
     route: [image.edit_multi_ref, render.compose]
     prefer: [gpt-image-2.5, seedream-5.0, ffmpeg]
     verify: [camera_path_error, perceptual_similarity]
-    why: 拆解阶段已测出缩放/平移曲线，用一张图 + 本地 ffmpeg 就能精确复刻运动，不需要视频模型
+    why: "분해 단계에서 확대/이동 곡선을 이미 측정했으므로 이미지 한 장 + 로컬 ffmpeg로 움직임을 정확히 재현, 영상 모델 불필요"
 
   - id: R18-static-hold
     layer: base
@@ -206,7 +206,7 @@ rules:
     route: [image.t2i, video.i2v_first_last, video.multi_reference]
     prefer: [kling-3.0, seedance-2.5, vidu-q3]
     verify: [identity_consistency, perceptual_similarity]
-    why: 先用图像模型定角色和画风（一张设定图），再首尾帧生成；要逐帧精确的口型和动作时，改走 AE / Live2D / Spine 工程
+    why: "이미지 모델로 캐릭터와 그림체를 먼저 정하고(설정 이미지 1장) 첫·끝 프레임으로 생성; 프레임 단위로 정확한 입 모양과 동작이 필요하면 AE / Live2D / Spine 작업으로 전환"
 
   - id: R20-stop-motion
     layer: base
@@ -214,7 +214,7 @@ rules:
     route: [video.i2v_first_frame]
     prefer: [kling-3.0, seedance-2.5, vidu-q3]
     verify: [perceptual_similarity]
-    why: 首选真的拍：手机固定 + 定格 App 每秒 12 张；AI 生成只能近似定格的顿挫感，提示词写明 stop-motion、12fps
+    why: "실제 촬영이 최선: 휴대폰 고정 + 스톱모션 앱으로 초당 12장; AI 생성은 끊기는 느낌을 흉내 낼 뿐이며 프롬프트에 stop-motion, 12fps를 명시"
 
   - id: R21-film-footage
     layer: base
@@ -222,7 +222,7 @@ rules:
     route: [render.compose]
     prefer: [ffmpeg]
     verify: [perceptual_similarity]
-    why: 画面来自已有影视作品，复刻是找到原片对应片段再剪（版权属于片方，商用要授权）；不用原片时按同样景别、机位、打光自己拍，或用 AI 近似（R07）
+    why: "화면이 기존 영상 작품에서 왔으므로 재현은 원작에서 해당 구간을 찾아 자르는 것(저작권은 제작사 소유, 상용은 허가 필요); 원작을 쓰지 않으면 같은 숏 크기, 카메라 위치, 조명으로 직접 찍거나 AI로 근사(R07)"
 
   - id: R16-dialogue-coupled
     layer: base
@@ -231,69 +231,69 @@ rules:
     prefer: [seedance-2.5, kling-3.0, veo-3.1, gemini-omni-flash, kling-4.0]
     verify: [lip_sync, speech_wer, identity_consistency]
 
-# ---------------------------------------------------------------- 音频路由
+# ---------------------------------------------------------------- 오디오 라우팅
 audio_rules:
   - id: A01-narration
-    when: 有旁白或口播
+    when: 내레이션이나 말하기가 있음
     route: [analyze.asr_word_align, audio.voice_clone, audio.tts]
     prefer: [funasr-sensevoice, whisperx, minimax-speech-2.8, cosyvoice-3, qwen3-tts, elevenlabs-v3]
     verify: [speech_wer]
-    note: 中文优先用 MiniMax 克隆；英文情感优先用 ElevenLabs
+    note: "중국어는 MiniMax 복제 우선; 영어 감정 표현은 ElevenLabs 우선"
   - id: A02-fit-time-window
-    when: 新配音必须塞进原片时间窗（对口型、对画面）
+    when: "새 더빙이 원본 시간 구간에 반드시 맞아야 함(입 모양, 화면 맞춤)"
     route: [audio.tts_duration_control]
     prefer: [indextts-2]
     verify: [audio_duration_match, speech_wer]
   - id: A03-music
-    when: 有背景音乐
+    when: 배경음악이 있음
     route: [analyze.audio_separation, analyze.beat_tempo, audio.music_gen]
     prefer: [demucs, librosa-madmom, lyria-3-pro, minimax-music-2.5]
     verify: [beat_alignment]
-    note: 不直接搬运原曲；生成 BPM 和情绪相近的新曲，或使用授权曲库。Suno 没有 API，只适合手动
+    note: "원곡을 그대로 가져오지 않음; BPM과 정서가 비슷한 새 곡을 생성하거나 허가된 음원 라이브러리 사용. Suno는 API가 없어 수동 작업에만 적합"
   - id: A04-sfx
-    when: 有动作音效或环境声
+    when: 동작 효과음이나 환경음이 있음
     route: [audio.v2a_foley, audio.sfx_gen]
     prefer: [hunyuanvideo-foley, elevenlabs-sfx]
     verify: [beat_alignment]
-    note: HunyuanVideo-Foley 的许可排除欧盟、英国、韩国；MMAudio 权重不能商用
+    note: "HunyuanVideo-Foley 라이선스는 EU, 영국, 한국 제외; MMAudio 가중치는 상용 불가"
   - id: A05-lip-mismatch
-    when: 生成画面的口型和新音频不同步
+    when: 생성 화면의 입 모양이 새 오디오와 맞지 않음
     route: [lipsync.redub]
     prefer: [sync-3, sync-react-1]
     verify: [lip_sync]
 
-# ---------------------------------------------------------------- 后期
+# ---------------------------------------------------------------- 후반
 post_rules:
   - id: P01-upscale
-    when: 草稿分辨率低于交付分辨率
+    when: 초안 해상도가 납품 해상도보다 낮음
     route: [post.upscale]
     prefer: [seedvr2, flashvsr, topaz-video]
-    note: 不推荐 Real-ESRGAN 处理生成视频（有方块伪影）
+    note: "생성 영상에 Real-ESRGAN은 권장하지 않음(블록 결함 발생)"
   - id: P02-interp
-    when: 帧率不足或需要慢动作
+    when: 프레임률 부족 또는 슬로모션 필요
     route: [post.frame_interp]
     prefer: [rife, topaz-video]
 
-# ---------------------------------------------------------------- 成本与确认
+# ---------------------------------------------------------------- 비용과 확인
 cost_policy:
-  - 每个生成单元先估算成本（时长 × usd_per_s），汇总后在 G1 由用户确认预算
-  - 先出关键帧图或试穿图（便宜），确认后再生成视频（贵）
-  - 先以 480p 或 720p 出草稿，确认后超分到交付分辨率（实测可以明显降本）
-  - 同一角色的多个镜头优先合并成一次多镜头生成（S01）
-  - 已产出的生成单元按（输入哈希 + 模型 + 参数）缓存，改写时只重跑受影响的单元
+  - "생성 단위마다 비용을 먼저 추정(길이 × usd_per_s)하고 합산해 G1에서 사용자가 예산 확인"
+  - "키프레임 이미지나 착용 이미지를 먼저 만들고(저렴), 확인 후 영상 생성(비쌈)"
+  - "먼저 480p나 720p로 초안을 내고 확인 후 납품 해상도로 초해상도(실측상 비용이 확실히 줄어듦)"
+  - "같은 캐릭터의 여러 샷은 되도록 한 번의 멀티 샷 생성으로 합침(S01)"
+  - "만든 생성 단위는 (입력 해시 + 모델 + 파라미터)로 캐시하고, 수정 시 영향받는 단위만 다시 실행"
 
 confirm_gates:
-  G1: 需求、模式（fidelity/adapt）、预算与账号
-  G2: 分镜表 + 关键帧图 / 试穿图 / 首帧
-  G3: 低清草稿成片
-  G4: 超分成片与 scorecard
+  G1: "요구 사항, 모드(fidelity/adapt), 예산과 계정"
+  G2: "콘티 표 + 키프레임 이미지 / 착용 이미지 / 첫 프레임"
+  G3: 저화질 초안 완성본
+  G4: "초해상도 완성본과 scorecard"
 
-# ---------------------------------------------------------------- 提示词纪律
-# 通用规则；各模型的具体写法在 prompting.yaml，两边不一致时以那边为准
+# ---------------------------------------------------------------- 프롬프트 규율
+# 공통 규칙; 모델별 작성법은 prompting.yaml에 있으며 서로 다르면 그쪽이 기준
 prompting_rules:
-  - 只写想要的内容；不写否定句（写 "no phone" 反而会画出手机）
-  - 写清"动作过程 + 结束状态"
-  - 每个输入标注职责：身份参考、商品事实、动作或运镜参考、声音参考、台词
-  - 避免比喻性措辞，模型会把比喻画成字面上的物体或事件
-  - 精确数量（手指比数字等）交给字幕或 MG，不要让模型表演
-  - 给表演一个可执行的态度，而不是罗列动作
+  - "원하는 내용만 씀; 부정문은 쓰지 않음(\"no phone\"이라고 쓰면 오히려 휴대폰이 그려짐)"
+  - "\"동작 과정 + 끝 상태\"를 분명히 씀"
+  - "입력마다 역할 표시: 신원 참조, 상품 사실, 동작이나 카메라 참조, 목소리 참조, 대사"
+  - "비유적 표현 피하기: 모델은 비유를 글자 그대로의 물체나 사건으로 그림"
+  - "정확한 수량(손가락으로 숫자 표시 등)은 자막이나 MG에 맡기고 모델에게 연기시키지 않음"
+  - "동작을 나열하지 말고 실행 가능한 태도 하나를 연기에 부여"
