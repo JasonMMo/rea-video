@@ -29,8 +29,8 @@ T_HOP = HOP / SR
 _KS_MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
 _KS_MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 _NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-SFX_TYPE_ZH = LangDict({"whoosh": "嗖/转场呼啸", "ding": "叮/提示音", "pop": "啵/弹出", "click": "咔哒/点击", "impact": "重击/低频冲击",
-                        "typing": "打字/连续点击", "hit": "打点/敲击"},
+SFX_TYPE_ZH = LangDict({"whoosh": "휙/전환 바람 소리", "ding": "띵/알림음", "pop": "뽁/팝", "click": "딸깍/클릭", "impact": "둔탁한 타격/저주파 임팩트",
+                        "typing": "타이핑/연속 클릭", "hit": "톡/두드림"},
                        en={"whoosh": "whoosh / transition swish", "ding": "ding / notification", "pop": "pop", "click": "click",
                            "impact": "impact / low-end hit", "typing": "typing / rapid clicks", "hit": "hit / tap"})
 
@@ -539,10 +539,10 @@ def merge_audio_with_vlm(audio: dict, whole: dict | None) -> dict:
     plan = []
     if voice.get("present") or n.get("type") in ("tts", "human", "mixed"):
         plan.append({"track": "voice", "rule": "A01-narration",
-                     "what": ((T("TTS 旁白", "TTS voice-over") if n.get('type') == 'tts' else T("真人口播/对白", "human talking head / dialogue") if n.get('type') == 'human' else T("人声", "voice"))
+                     "what": ((T("TTS 내레이션", "TTS voice-over") if n.get('type') == 'tts' else T("실제 인물 토크/대사", "human talking head / dialogue") if n.get('type') == 'human' else T("목소리", "voice"))
                              + f"{T('，', ', ')}{n.get('voice') or voice.get('gender_hint') or ''}{T('，', ', ')}{n.get('style') or ''}").strip(T("，", ", ")),
-                     "how": T("capsule-cinema DoubaoTTSTool / UniversalTTSTool（或 MiniMax 克隆音色）；需要卡原时间窗时用时长可控 TTS；"
-                              "按「脚本」里每句的语气生成，只在情绪转折的句子加语气标签，台词按说话的样子写（停顿、语气词），不按书面稿念",
+                     "how": T("capsule-cinema DoubaoTTSTool / UniversalTTSTool(또는 MiniMax 클론 음색); 원래 시간 창에 맞춰야 하면 길이 조절 가능한 TTS 사용; "
+                              "「대본」의 문장별 어조대로 생성하고 감정이 꺾이는 문장에만 어조 태그를 붙입니다. 대사는 문어체가 아니라 말하는 그대로(멈춤, 감탄사) 씁니다",
                               "capsule-cinema DoubaoTTSTool / UniversalTTSTool (or a MiniMax cloned voice); use duration-controlled TTS when it must fit the original time window; "
                               "follow each line's delivery in the script, add tone tags only on the lines where the emotion turns, and write lines the way they are spoken (pauses, fillers), not as written copy"),
                      "segments": voice.get("segments", [])[:40], "lines": n.get("lines", [])[:60],
@@ -551,22 +551,22 @@ def merge_audio_with_vlm(audio: dict, whole: dict | None) -> dict:
         src = m.get("source_guess") or "unknown"
         plan.append({"track": "music", "rule": "A03-music",
                      "what": semi().join(x for x in [m.get("style") or m.get("genre") or "", m.get("mood") or "",
-                                                   (T("无明显节拍", "no clear beat") if music.get("no_beat") and not m.get("bpm_estimate")
+                                                   (T("뚜렷한 박자 없음", "no clear beat") if music.get("no_beat") and not m.get("bpm_estimate")
                                                     else f"{music.get('tempo_bpm') or m.get('bpm_estimate') or '?'} BPM"),
                                                    (f"{music['key']['tonic']} {music['key']['mode']}" if music.get("key") else "")] if x),
-                     "how": (T("疑似知名歌曲，需要授权或换成风格相近的授权曲/生成曲", "Possibly a well-known song: needs a licence, or swap in a licensed / generated track in a similar style") if src == "popular_song" else
-                             T("capsule-cinema UniversalMusicGenerationTool（Suno）或曲库：按 BPM/调性/情绪选曲，在段落变化点对齐镜头",
+                     "how": (T("유명한 곡으로 추정: 라이선스를 받거나 분위기가 비슷한 라이선스 곡/생성 곡으로 교체", "Possibly a well-known song: needs a licence, or swap in a licensed / generated track in a similar style") if src == "popular_song" else
+                             T("capsule-cinema UniversalMusicGenerationTool(Suno) 또는 음원 라이브러리: BPM/조성/분위기로 곡을 고르고 구성 변화 지점에 샷을 맞춤",
                                "capsule-cinema UniversalMusicGenerationTool (Suno) or a stock library: pick by BPM / key / mood and line up the shots with the section changes")),
                      "segments": music.get("segments", []), "section_changes": music.get("section_changes", []),
                      "source_guess": src, "song_guess": m.get("song_guess", ""),
                      "beat_synced_cuts": bool(audio.get("beat_synced_edit") or m.get("beat_synced_cuts"))})
     if sfx:
-        plan.append({"track": "sfx", "rule": "A04-sfx", "what": T("{n} 个音效", "{n} SFX", n=len(sfx)),
-                     "how": T("按时间点摆放：capsule-cinema SoundEffectsTool / 音效库，或像 plush 配方那样程序合成（音高对齐 BGM 调性）",
+        plan.append({"track": "sfx", "rule": "A04-sfx", "what": T("효과음 {n}개", "{n} SFX", n=len(sfx)),
+                     "how": T("시간 지점에 배치: capsule-cinema SoundEffectsTool / 효과음 라이브러리, 또는 plush 레시피처럼 프로그램 합성(음높이를 BGM 조성에 맞춤)",
                               "Place by timestamp: capsule-cinema SoundEffectsTool / an SFX library, or synthesise procedurally like the plush recipe (pitched to the music key)"),
                      "events": sfx[:200]})
     if whole.get("ambience"):
-        plan.append({"track": "ambience", "rule": "A04-sfx", "what": whole["ambience"], "how": T("环境声素材或视频生音效模型", "Ambience stock or a video-to-audio model")})
+        plan.append({"track": "ambience", "rule": "A04-sfx", "what": whole["ambience"], "how": T("환경음 소재 또는 영상-효과음 모델", "Ambience stock or a video-to-audio model")})
     return {"sfx_merged": sfx[:300], "plan": plan, "mix": whole.get("mix", "")}
 
 
