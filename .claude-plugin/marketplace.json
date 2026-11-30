@@ -1,12 +1,12 @@
 {
   "name": "rea-video",
   "owner": { "name": "June" },
-  "metadata": { "description": "拆解一条视频是怎么做出来的，给出复刻方案。" },
+  "metadata": { "description": "영상이 어떻게 만들어졌는지 분해하고 재현 방안을 제시한다." },
   "plugins": [
     {
       "name": "rea-video",
       "source": "./",
-      "description": "逆向拆解视频：逐镜头判断制作方式，拆剪辑包装、声音和真实素材，给出复刻方案。"
+      "description": "영상 역분해: 샷마다 제작 방식을 판단하고, 편집 패키징, 소리, 실사 소재를 분해해 재현 방안을 제시한다."
     }
   ]
 }
