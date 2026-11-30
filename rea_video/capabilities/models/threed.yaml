@@ -1,4 +1,4 @@
-# 3D 生成（商品多角度一致 / 转台 / 白模参考）
+# 3D 생성(상품 다각도 일관성 / 턴테이블 / 화이트 모델 참조)
 
 models:
   - id: hunyuan-3d
@@ -9,10 +9,10 @@ models:
     access: [api, open-weights]
     primitives: [threed.image_to_3d]
     strengths:
-      - 三者中最稳定，很少出现破面
-      - 支持指定视角输入；可选 PBR 材质，4K PBR 纹理需额外付费
-      - 最适合高保真商品展示
-    license: {commercial: true, note: 托管版可商用；开源权重许可需单独核对}
+      - 셋 중 가장 안정적이며 깨진 면이 거의 없음
+      - 지정 시점 입력 지원; PBR 재질 선택 가능, 4K PBR 텍스처는 추가 요금
+      - 고충실도 상품 전시에 가장 적합
+    license: {commercial: true, note: 호스팅판은 상용 가능; 오픈 가중치 라이선스는 별도 확인 필요}
     sources:
       - https://www.3daistudio.com/blog/rodin-2-5-vs-tripo-vs-hunyuan-3d-comparison
     verified: {date: 2026-10-29, basis: third-party}
@@ -26,8 +26,8 @@ models:
     access: [api, app]
     primitives: [threed.image_to_3d]
     strengths:
-      - 5 档质量；接受 2–5 张视角图
-      - 可去除原图的烘焙光照；有对称开关，适合车辆等对称物体
+      - 품질 5단계; 시점 이미지 2–5장 입력
+      - 원본의 구워진 조명 제거 가능; 대칭 옵션이 있어 차량 등 대칭 물체에 적합
     license: {commercial: true}
     sources:
       - https://www.3daistudio.com/blog/rodin-2-5-vs-tripo-vs-hunyuan-3d-comparison
@@ -42,9 +42,9 @@ models:
     access: [api, app]
     primitives: [threed.image_to_3d]
     strengths:
-      - 网格干净（约 2 万面以内），带 PBR 纹理；适合游戏用的低模
+      - 메시가 깔끔함(약 2만 면 이내), PBR 텍스처 포함; 게임용 로우폴리에 적합
     weaknesses:
-      - 不适合高保真商品展示
+      - 고충실도 상품 전시에는 부적합
     license: {commercial: true}
     sources:
       - https://www.3daistudio.com/blog/rodin-2-5-vs-tripo-vs-hunyuan-3d-comparison
