@@ -112,7 +112,7 @@ def seq_times(f0: float, f1: float, fps: float, key: float | None = None, n: int
 
 def diagram(video: str, steps: list[dict], box, title: str, sub: str, notes: list[tuple[str, str]], out: Path,
             seq: list[float] | None = None, seq_title: str = "", key: float | None = None, pw: int = 480, cols: int = 3,
-            seq_labels: tuple[str, str] = ("前 ", "后 ")) -> None:
+            seq_labels: tuple[str, str] = ("전 ", "후 ")) -> None:
     """Numbered frames of the steps, zoomed, ringed, captioned; then `seq` frame by frame (the key one in red);
     notes = [(kind, text)], kind seen / guess / why."""
     cols = min(cols, max(1, len(steps)))
