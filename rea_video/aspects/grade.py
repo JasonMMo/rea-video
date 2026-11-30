@@ -61,38 +61,38 @@ def words(m: dict) -> dict:
     if not m:
         return {}
     sat, con, black = m["sat"], m["contrast"], m["black"]
-    sat_w = (T("接近黑白", "near monochrome") if sat < 0.06 else T("低饱和", "low saturation") if sat < 0.2
-             else T("高饱和", "high saturation") if sat > 0.45 else T("饱和度正常", "normal saturation"))
-    con_w = T("低对比", "low contrast") if con < 0.16 else T("高对比", "high contrast") if con > 0.28 else T("对比正常", "normal contrast")
+    sat_w = (T("거의 흑백", "near monochrome") if sat < 0.06 else T("저채도", "low saturation") if sat < 0.2
+             else T("고채도", "high saturation") if sat > 0.45 else T("채도 정상", "normal saturation"))
+    con_w = T("저대비", "low contrast") if con < 0.16 else T("고대비", "high contrast") if con > 0.28 else T("대비 정상", "normal contrast")
     lifted = black > 12
     split = m["shadow_b"] < -5 and m["highlight_b"] > 8  # strict: dark blue / green objects tint shadows a little too
     warm = m["mean_b"] > 12
-    tone = T("偏暖", "warm") if warm else T("偏冷", "cool") if m["mean_b"] < 2 else T("中性", "neutral")
+    tone = T("따뜻한 편", "warm") if warm else T("차가운 편", "cool") if m["mean_b"] < 2 else T("중성", "neutral")
     if sat < 0.06:
-        look = T("黑白", "black and white")
+        look = T("흑백", "black and white")
     elif split:
-        look = T("青橙电影感（暗部偏青、亮部偏暖）", "teal-orange cinematic (teal shadows, warm highlights)")
+        look = T("틸&오렌지 영화 느낌(암부는 청록, 명부는 따뜻함)", "teal-orange cinematic (teal shadows, warm highlights)")
     elif lifted and m["mean_l"] > 55 and sat < 0.3:
-        look = T("日系清新（明亮、低饱和、黑位抬高）", "airy Japanese-style (bright, low saturation, lifted blacks)")
+        look = T("일본풍 산뜻함(밝고 저채도, 블랙 리프트)", "airy Japanese-style (bright, low saturation, lifted blacks)")
     elif lifted and warm:
-        look = T("复古胶片（黑位抬高、偏暖）", "vintage film (lifted blacks, warm)")
+        look = T("빈티지 필름(블랙 리프트, 따뜻한 편)", "vintage film (lifted blacks, warm)")
     elif m["mean_l"] < 35 and sat < 0.3:
-        look = T("暗调低饱和（电影感）", "dark and desaturated (cinematic)")
+        look = T("어두운 저채도(영화 느낌)", "dark and desaturated (cinematic)")
     elif sat > 0.45 and con > 0.2:
-        look = T("高饱和鲜艳", "vivid, high saturation")
+        look = T("고채도 선명", "vivid, high saturation")
     else:
-        look = T("自然（接近原色）", "natural (close to the original colours)")
+        look = T("자연스러움(원색에 가까움)", "natural (close to the original colours)")
     return {"look": look, "saturation": sat_w, "contrast": con_w,
-            "black": T("黑位抬高（发灰的暗部）", "lifted blacks (greyish shadows)") if lifted else T("黑位正常", "normal blacks"), "tone": tone}
+            "black": T("블랙 리프트(뿌연 암부)", "lifted blacks (greyish shadows)") if lifted else T("블랙 레벨 정상", "normal blacks"), "tone": tone}
 
 
 class Grade(Aspect):
     def __init__(self):
-        super().__init__(key="grade", title="调色", title_en="Grade", shot_fields=[
-            Field("color_grade", "调色风格", "调色风格：自然 / 青橙电影感 / 日系清新 / 复古胶片 / 黑白 / 高饱和 / 暗调…，写依据（暗部颜色、黑位、饱和度）",
+        super().__init__(key="grade", title="색보정", title_en="Grade", shot_fields=[
+            Field("color_grade", "색보정 스타일", "색보정 스타일: 자연스러움 / 틸&오렌지 / 일본풍 산뜻함 / 빈티지 필름 / 흑백 / 고채도 / 어두운 톤…, 근거 기재(암부 색, 블랙 레벨, 채도)",
                   prefer="measured", en="colour grade"),
         ], video_fields=[
-            Field("grade_overall", "整体调色", "整片调色风格，是否用了 LUT / 滤镜（剪映滤镜、胶片模拟），不同段落是否不同", prefer="seen", en="overall grade"),
+            Field("grade_overall", "전체 색보정", "영상 전체의 색보정 스타일, LUT / 필터(CapCut 필터, 필름 시뮬레이션) 사용 여부, 구간별 차이", prefer="seen", en="overall grade"),
         ])
 
     def measure(self, ctx: ShotCtx) -> dict:
@@ -110,7 +110,7 @@ class Grade(Aspect):
         ms = [(r["aspects"][self.key]["measured"], r["duration"]) for r in main]
         med = {k: weighted_median([(m.get(k), w) for m, w in ms]) for k in MEASURES}
         w = words(med)
-        lines = [T("调色：{l}", "Grade: {l}", l=w["look"]) + semi() + join((w["saturation"], w["contrast"], w["black"], T("整体{t}", "overall {t}", t=w["tone"])))]
+        lines = [T("색보정: {l}", "Grade: {l}", l=w["look"]) + semi() + join((w["saturation"], w["contrast"], w["black"], T("전체 {t}", "overall {t}", t=w["tone"])))]
         return {"result": {"look": w["look"].split("（")[0].split(" (")[0]}, "measured": {k: round(v, 3) for k, v in med.items() if v is not None},
                 "words": w, "lines": lines, "fields": field_table(self, main, b, {"color_grade": w["look"]})}
 
