@@ -1,45 +1,45 @@
-name: 求拆解 / Request a breakdown
-description: 有条视频想知道是怎么做的？贴链接，我们拆完发成案例。/ Want to know how a video was made? Paste the link and we'll publish the breakdown as a case.
-title: "[求拆解] "
-labels: ["求拆解"]
+name: 분해 요청 / Request a breakdown
+description: 어떤 영상이 어떻게 만들어졌는지 궁금한가요? 링크를 붙여 넣으면 분해한 뒤 사례로 올려 드릴게요. / Want to know how a video was made? Paste the link and we'll publish the breakdown as a case.
+title: "[분해 요청] "
+labels: ["분해 요청"]
 body:
   - type: markdown
     attributes:
       value: |
-        拆完的结果会发到 [docs/cases.md](https://github.com/JuneYaooo/rea-video/blob/main/docs/cases.md)，附逐镜头拼帧和报告。请只提交你有权分享的公开视频。
+        분해 결과는 [docs/cases.md](https://github.com/JuneYaooo/rea-video/blob/main/docs/cases.md)에 올라가며, 샷별 프레임 콜라주와 보고서가 함께 실린다. 공유할 권한이 있는 공개 영상만 제출해 주세요.
 
         The result goes to [docs/cases.md](https://github.com/JuneYaooo/rea-video/blob/main/docs/cases.md) with per-shot contact sheets and a report. Please only submit public videos you are allowed to share.
   - type: input
     id: link
     attributes:
-      label: 视频链接 / Video link
-      description: 抖音、B 站、小红书、YouTube、TikTok 都行。没有链接就说明怎么找到它。/ Douyin, Bilibili, Xiaohongshu, YouTube, TikTok all work. No link? Tell us how to find it.
+      label: 영상 링크 / Video link
+      description: 더우인, 빌리빌리, 샤오홍슈, YouTube, TikTok 모두 가능합니다. 링크가 없다면 어떻게 찾을 수 있는지 알려 주세요. / Douyin, Bilibili, Xiaohongshu, YouTube, TikTok all work. No link? Tell us how to find it.
       placeholder: https://
     validations:
       required: true
   - type: dropdown
     id: want
     attributes:
-      label: 最想知道什么 / What do you most want to know
+      label: 가장 알고 싶은 것 / What do you most want to know
       multiple: true
       options:
-        - 是实拍、AI 还是代码做的 / Live action, AI or code-rendered
-        - 实拍怎么拍（机位、布光、调色）/ How the live footage was shot (camera, lighting, grading)
-        - AI 镜头的提示词和用哪个模型 / Prompts and models for the AI shots
-        - 字幕、花字、剪辑节奏 / Captions, text effects and editing rhythm
-        - 配乐和音效是怎么来的 / Where the music and sound effects came from
-        - 整条怎么复刻、要花多少钱 / How to remake it and what it costs
+        - 실사, AI, 코드로 만든 것 중 무엇인지 / Live action, AI or code-rendered
+        - 실사는 어떻게 찍었는지(카메라 위치, 조명, 색보정) / How the live footage was shot (camera, lighting, grading)
+        - AI 샷의 프롬프트와 사용한 모델 / Prompts and models for the AI shots
+        - 자막, 꾸밈 글자, 편집 리듬 / Captions, text effects and editing rhythm
+        - 배경음악과 효과음은 어디서 왔는지 / Where the music and sound effects came from
+        - 영상 전체를 어떻게 재현하고 비용은 얼마인지 / How to remake it and what it costs
     validations:
       required: true
   - type: textarea
     id: guess
     attributes:
-      label: 你自己的判断 / Your own take
-      description: 可不填。你觉得它是怎么做的、哪里看不出来，写下来方便对照。/ Optional. How you think it was made and what you can't tell, so we can compare.
+      label: 내 생각 / Your own take
+      description: 비워 두어도 됩니다. 어떻게 만들어졌다고 생각하는지, 어디서 판단이 안 서는지 적어 주시면 비교하기 편합니다. / Optional. How you think it was made and what you can't tell, so we can compare.
   - type: checkboxes
     id: publish
     attributes:
-      label: 发布 / Publication
+      label: 공개 / Publication
       options:
-        - label: 同意把拆解结果作为公开案例发在仓库里 / I agree to publish the breakdown as a public case in this repository
+        - label: 분해 결과를 저장소에 공개 사례로 올리는 데 동의합니다 / I agree to publish the breakdown as a public case in this repository
           required: true
