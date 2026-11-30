@@ -27,7 +27,7 @@ SIGNATURES: list[tuple[str, str, str]] = [
     (r"pixverse", "generator", "PixVerse"),
     (r"luma|dream ?machine", "generator", "Luma"),
     (r"wanx|tongyi|万相", "generator", "Wan/Tongyi"),
-    (r"capcut|剪映|jianying", "editor", "CapCut/剪映"),
+    (r"capcut|剪映|jianying", "editor", "CapCut"),
     (r"premiere|adobe", "editor", "Adobe"),
     (r"final ?cut|imovie", "editor", "Apple editor"),
     (r"davinci|resolve", "editor", "DaVinci Resolve"),
@@ -106,7 +106,7 @@ def _scan_bytes(path: Path, limit: int = 8 << 20) -> bytes:
     return head_bytes + tail
 
 
-AIGC_LABEL_ZH = LangDict({"1": "属于 AI 生成合成内容", "2": "可能为 AI 生成合成内容", "3": "疑似 AI 生成合成内容"},
+AIGC_LABEL_ZH = LangDict({"1": "AI 생성·합성 콘텐츠에 해당", "2": "AI 생성·합성 콘텐츠일 수 있음", "3": "AI 생성·합성 콘텐츠로 의심"},
                          en={"1": "labelled as AI-generated synthetic content", "2": "possibly AI-generated synthetic content", "3": "suspected AI-generated synthetic content"})
 
 
@@ -125,7 +125,7 @@ def parse_aigc(value: str) -> dict | None:
     if not isinstance(data, dict):
         return None
     label = str(data.get("Label", data.get("label", ""))).strip()
-    return {"label": label, "meaning": AIGC_LABEL_ZH.get(label, T("未知取值", "unknown value")),
+    return {"label": label, "meaning": AIGC_LABEL_ZH.get(label, T("알 수 없는 값", "unknown value")),
             "content_producer": data.get("ContentProducer", ""), "produce_id": data.get("ProduceID", ""),
             "content_propagator": data.get("ContentPropagator", ""), "propagate_id": data.get("PropagateID", "")}
 
@@ -151,16 +151,16 @@ def provenance(info: VideoInfo) -> dict:
         if parsed and not is_aigc_key and short in FREE_TEXT_KEYS and parsed["label"] not in ("1", "2", "3"):
             parsed = None  # typed text that mentions AIGC; a real label in a comment tag carries a valid value
         if parsed or is_aigc_key:
-            cand = parsed or {"label": "", "meaning": T("无法解析", "could not be parsed"), "raw": value[:200]}
+            cand = parsed or {"label": "", "meaning": T("해석할 수 없음", "could not be parsed"), "raw": value[:200]}
             strong = cand.get("label") in ("1", "2", "3")
             if aigc is None or strong or not aigc.get("label"):
                 aigc = cand
-            evidence.append({"kind": "aigc_label", "detail": T("AIGC 隐式标识 Label={l}（{m}），生成服务方编码 {p}",
+            evidence.append({"kind": "aigc_label", "detail": T("AIGC 암묵 표식 Label={l}({m}), 생성 서비스 제공자 코드 {p}",
                                                                "Implicit AIGC label Label={l} ({m}), content producer code {p}",
                                                                l=cand.get('label'), m=cand.get('meaning'), p=cand.get('content_producer') or '—'),
                              "weight": "strong" if strong else "weak"})
             if cand.get("label") == "1":
-                hints["generator"].append(T("AIGC 标识（{m}）", "AIGC label ({m})", m=cand.get('meaning')))
+                hints["generator"].append(T("AIGC 표식({m})", "AIGC label ({m})", m=cand.get('meaning')))
 
     # tags a tool writes about itself (encoder, handler, software ...) versus text a person typed (title,
     # description, comment ...): a generator named in typed text is what the video is about, not how it was made
@@ -174,23 +174,23 @@ def provenance(info: VideoInfo) -> dict:
         starts = rf"(?<![a-z0-9])(?:{pattern})"
         if re.search(starts, blob, re.I) or (cat != "generator" and re.search(starts, prose, re.I)):
             hints[cat].append(label)
-            evidence.append({"kind": f"{cat}_signature", "detail": T("元数据包含 {l}", "Metadata contains {l}", l=label), "weight": "medium"})
+            evidence.append({"kind": f"{cat}_signature", "detail": T("메타데이터에 {l} 포함", "Metadata contains {l}", l=label), "weight": "medium"})
         elif cat == "generator" and re.search(starts, prose, re.I):
             # shown in the report only: it moves no score and does not pair with a C2PA manifest
-            evidence.append({"kind": "generator_text", "detail": T("标题/描述里提到 {l}", "Title / description mentions {l}", l=label), "weight": "weak"})
+            evidence.append({"kind": "generator_text", "detail": T("제목/설명에 {l} 언급", "Title / description mentions {l}", l=label), "weight": "weak"})
         elif cat in ("generator", "renderer", "editor") and re.search(rf"\b(?:{pattern})\b", strings, re.I):
             # weaker: readable string inside container boxes (udta/uuid/xmp); a generator name here is only a hint
             # for the report, it does not move the score (short names like "veo" also occur by chance)
             hints[f"{cat}_weak" if cat == "generator" else cat].append(f"{label}?")
-            evidence.append({"kind": f"{cat}_bytes", "detail": T("容器内可读字符串出现 {l}", "Readable string {l} found inside the container", l=label), "weight": "weak"})
+            evidence.append({"kind": f"{cat}_bytes", "detail": T("컨테이너의 읽을 수 있는 문자열에 {l} 등장", "Readable string {l} found inside the container", l=label), "weight": "weak"})
 
     if b"c2pa" in raw_bytes or b"jumb" in raw_bytes:
         # cameras (Pixel, Leica ...) sign C2PA too: only a generator named alongside the manifest counts as AI
         named = hints["generator_weak"]
-        evidence.append({"kind": "c2pa", "detail": T("发现 C2PA/JUMBF 内容凭证盒", "C2PA / JUMBF content-credential box found")
+        evidence.append({"kind": "c2pa", "detail": T("C2PA/JUMBF 콘텐츠 자격 증명 박스 발견", "C2PA / JUMBF content-credential box found")
                          + (T("（{n}）", " ({n})", n=", ".join(named)) if named else ""), "weight": "strong" if named else "medium"})
         if named:
-            hints["generator"].append(T("C2PA 凭证", "C2PA credential") + T("：", ": ") + ", ".join(n.rstrip("?") for n in named))
+            hints["generator"].append(T("C2PA 자격 증명", "C2PA credential") + T("：", ": ") + ", ".join(n.rstrip("?") for n in named))
     if hints["camera"]:
         evidence.append({"kind": "camera_tags", "detail": "; ".join(hints["camera"][:4]), "weight": "strong"})
 
