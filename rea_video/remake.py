@@ -5,7 +5,7 @@
 - still_motion / static_hold shots  -> rebuilt locally from one image using the measured
                                        zoom/pan (deterministic, no model call)
 - everything else                    -> original footage kept (marked in the compare video)
-- with overlays=True, the measured subtitles / 花字 / titles are laid back on over the replaced shots only (kept
+- with overlays=True, the measured subtitles / 꾸밈 글자 / titles are laid back on over the replaced shots only (kept
   original footage already carries them)
 Outputs remake.mp4 (original audio) and compare.mp4 (original | remake side by side)."""
 from __future__ import annotations
@@ -397,7 +397,7 @@ def assemble(breakdown_path: Path, results_path: Path, out_dir: Path | None = No
     for sh in b["shots"]:
         first, n = bounds[sh["index"]]
         dur = n / fps
-        seg = seg_dir / f"shot_{int(sh['index']):03d}.mp4"  # 不用 JSON 里的 id 拼路径，防 ../
+        seg = seg_dir / f"shot_{int(sh['index']):03d}.mp4"  # JSON의 id로 경로를 조립하지 않음(../ 방지)
         res = results.get(str(sh["index"])) or {}
         job = jobs.get(sh["index"], {})
         if res.get("video") and Path(res["video"]).is_file():
@@ -496,30 +496,30 @@ def _next_step(sh: dict, plan: dict | None = None) -> str:
     lab = sh["base"]["label"]
     plan = plan or {}
     need = _needs(sh)
-    tail = T("（要准备：{a}）", " (bring: {a})", a="、".join(need)) if need else ""
+    tail = T("(준비할 것: {a})", " (bring: {a})", a="、".join(need)) if need else ""
     unit = next((u for u in plan.get("units") or [] if sh["index"] in u.get("shots", [])), None)
     scene = next((s for s in plan.get("shoot") or [] if sh["index"] in s.get("shots", [])), None)
     if (sh.get("replication") or {}).get("executor") == "motion_drive":
-        return T("动作驱动：rea-video drive 出驱动视频，按报告「动作驱动」的路线逐段生成，再 drive --join",
+        return T("동작 구동: rea-video drive로 구동 영상을 만들고, 보고서 「동작 구동」의 경로대로 구간별 생성 후 drive --join",
                  "motion drive: rea-video drive for the drive clips, generate each segment by a route under “Motion drive”, then drive --join")
     if lab in GENERATED:
         if unit:
-            return T("生成 {u}：用报告「生成单元」{u} 的提示词生成", "generate {u}: use the prompt of generation unit {u} in the report", u=unit["id"]) + tail
-        return T("生成：用报告「生成单元」的提示词在网页上手动生成，或交给 Capsule Cinema 生成（计费，先 --dry-run）",
+            return T("생성 {u}: 보고서 「생성 단위」 {u}의 프롬프트로 생성", "generate {u}: use the prompt of generation unit {u} in the report", u=unit["id"]) + tail
+        return T("생성: 보고서 「생성 단위」의 프롬프트로 웹에서 직접 생성하거나 Capsule Cinema에 맡겨 생성(과금, 먼저 --dry-run)",
                  "generate: paste the report's generation-unit prompt into a video model, or have Capsule Cinema generate it (paid; --dry-run first)") + tail
     if lab == "live_action":
         if scene:
-            return T("拍摄 {s}：按报告「拍摄场次」{s} 拍", "shoot {s}: follow shooting scene {s} in the report", s=scene["id"]) + tail
-        return T("拍摄：按报告的拍摄方案拍", "shoot it: follow the report's shooting plan") + tail
+            return T("촬영 {s}: 보고서 「촬영 회차」 {s}대로 촬영", "shoot {s}: follow shooting scene {s} in the report", s=scene["id"]) + tail
+        return T("촬영: 보고서의 촬영 방안대로 촬영", "shoot it: follow the report's shooting plan") + tail
     if lab == "screen_capture":
-        return T("录屏：按原片的操作重录一遍", "record the screen: redo the same steps")
+        return T("화면 녹화: 원본의 조작대로 다시 녹화", "record the screen: redo the same steps")
     if lab == "film_footage":
-        return T("影视片段：找到原片对应片段（有版权），或换成自己拍的", "film clip: find it in the source (rights apply) or shoot your own")
+        return T("영상물 클립: 원본의 해당 구간을 찾거나(저작권 있음) 직접 찍은 것으로 교체", "film clip: find it in the source (rights apply) or shoot your own")
     if lab == "code_render":
-        return T("代码渲染：让编程能力强的模型按 video/rhythm.md 的节奏和关键帧写代码重做（可参考 HyperFrames、Remotion），做好的片段写进 mine.json；要快速草稿加 --code",
+        return T("코드 렌더링: 코딩 능력이 좋은 모델에게 video/rhythm.md의 리듬과 키프레임대로 코드를 써서 다시 만들게 하고(HyperFrames, Remotion 참고 가능), 만든 구간은 mine.json에 기입. 빠른 초안이 필요하면 --code 추가",
                  "code render: have a strong coding model rebuild it in code (HyperFrames or Remotion can help) from the rhythm and key frames in video/rhythm.md "
                  "and add the clip to mine.json; --code makes a quick draft")
-    return T("提供素材", "provide the footage") + tail
+    return T("소재 제공", "provide the footage") + tail
 
 
 CODE_DRAFT = 0.6  # a redrawn scene scoring below this against the source is a starting point, not a finished shot
@@ -570,8 +570,8 @@ def remake(out: Path, code: bool = False, overlays: bool = True) -> dict:
     log = json.loads(assemble(out / "breakdown.json", rdir / "results.json", rdir, overlays=overlays,
                               code_video=code_video if code_video.is_file() else None, extra=extra))
     how = dict(log["legend"])
-    HOW = {"generated": T("生成 / 你的素材", "generated / your footage"), "code": T("代码重画", "redrawn in code"),
-           "local_still": T("静图按测得的运动重建", "still rebuilt with the measured move"), "original": T("原片占位", "original as stand-in")}
+    HOW = {"generated": T("생성 / 내 소재", "generated / your footage"), "code": T("코드로 다시 그림", "redrawn in code"),
+           "local_still": T("정지 이미지를 측정한 움직임으로 재구성", "still rebuilt with the measured move"), "original": T("원본으로 자리 채움", "original as stand-in")}
     plan = b.get("production_plan") or {}
     scores = _code_scores(out)
     rows, todo = [], []
@@ -582,18 +582,18 @@ def remake(out: Path, code: bool = False, overlays: bool = True) -> dict:
             sc = _code_score(scores, sh)
             if sc and sc.get("score") is not None and sc["score"] < CODE_DRAFT:
                 h = "code_draft"
-                nxt = T("代码重画只是初稿（和原片对比 {p:.0%}）：在 `code/spec.json` 里改，或照报告「代码合成」重写；{adv}",
+                nxt = T("코드로 다시 그린 것은 초안일 뿐(원본과 비교 {p:.0%}): `code/spec.json`에서 고치거나 보고서 「코드 합성」대로 다시 작성; {adv}",
                         "the code redraw is a first draft ({p:.0%} match): edit `code/spec.json` or rewrite it from “Code composition”; {adv}",
-                        p=sc["score"], adv="；".join(sc.get("advice") or []) or T("对照 compare.mp4 看差在哪", "compare with compare.mp4"))
+                        p=sc["score"], adv="；".join(sc.get("advice") or []) or T("compare.mp4와 비교해 어디가 다른지 확인", "compare with compare.mp4"))
                 need = _needs(sh)
                 if need:
-                    nxt += T("；直接换成你的：{a}", "; use your own: {a}", a="、".join(need))
+                    nxt += T("; 바로 내 것으로 교체: {a}", "; use your own: {a}", a="、".join(need))
         rows.append({"shot": sh["index"], "start": sh["start"], "end": sh["end"], "label": sh["base"]["label"], "now": h, "next": nxt})
         if nxt:
             todo.append(sh["index"])
     done = sum(r["end"] - r["start"] for r in rows if r["now"] not in ("original", "code_draft"))
     total = sum(r["end"] - r["start"] for r in rows) or 1.0
-    HOW["code_draft"] = T("代码重画（初稿）", "redrawn in code (draft)")
+    HOW["code_draft"] = T("코드로 다시 그림(초안)", "redrawn in code (draft)")
     from .classify import LABEL_ZH
     from .i18n import shot_ids
 
@@ -602,19 +602,19 @@ def remake(out: Path, code: bool = False, overlays: bool = True) -> dict:
     for r in rows:
         if r["next"]:
             groups.setdefault(r["next"], []).append(r["shot"])
-    L = [T("# 复刻进度", "# Remake status"), "",
-         T(f"已经做好 {done / total:.0%} 时长；成片 `remake/{Path(log['remake']).name}`，左右对比 `remake/compare.mp4`（没做的镜头先用原片占位）。",
+    L = [T("# 재현 진행 상황", "# Remake status"), "",
+         T(f"완료 {done / total:.0%} 분량; 결과 영상 `remake/{Path(log['remake']).name}`, 좌우 비교 `remake/compare.mp4`(아직 안 한 샷은 원본으로 채움).",
            f"{done / total:.0%} of the running time is done; video `remake/{Path(log['remake']).name}`, side by side `remake/compare.mp4` (shots not done yet show the original)."), ""]
     if groups:
-        L += [T("## 还要做", "## Still to do"), ""]
+        L += [T("## 남은 작업", "## Still to do"), ""]
         for k, (what, shots_) in enumerate(groups.items(), 1):
             secs = sum(r["end"] - r["start"] for r in rows if r["shot"] in shots_)
-            L.append(T("{k}. {w}（镜头 {s}，共 {t:.1f}s）", "{k}. {w} (shots {s}, {t:.1f}s)", k=k, w=what, s=shot_ids(shots_), t=secs))
+            L.append(T("{k}. {w}(샷 {s}, 총 {t:.1f}s)", "{k}. {w} (shots {s}, {t:.1f}s)", k=k, w=what, s=shot_ids(shots_), t=secs))
         L.append("")
-    L += [T("拿到新的镜头视频（生成的或用户自己的）就写进 `remake/mine.json`：`{\"results\": {\"镜头号\": {\"video\": \"绝对路径\"}}}`，再跑一次 `rea-video remake <目录>`。",
+    L += [T('새 샷 영상(생성한 것이나 사용자가 만든 것)을 받으면 `remake/mine.json`에 `{\\"results\\": {\\"샷 번호\\": {\\"video\\": \\"절대 경로\\"}}}` 형태로 쓰고 `rea-video remake <디렉터리>`를 다시 실행.',
            "When a clip comes in (generated or the user's own), add it to `remake/mine.json`: `{\"results\": {\"<shot>\": {\"video\": \"<absolute path>\"}}}`, then run `rea-video remake <folder>` again."),
-         "", T("## 逐镜", "## Shot by shot"), "",
-         T("| 镜头 | 时间 | 画面类型 | 现在 |", "| Shot | Time | Picture | Now |"), "|---|---|---|---|"]
+         "", T("## 샷별", "## Shot by shot"), "",
+         T("| 샷 | 시간 | 화면 유형 | 현재 |", "| Shot | Time | Picture | Now |"), "|---|---|---|---|"]
     for r in rows:
         L.append(f"| #{r['shot']} | {r['start']:.1f}–{r['end']:.1f}s | {LABEL_ZH.get(r['label'], r['label'])} | {HOW[r['now']]} |")
     (rdir / "status.md").write_text("\n".join(L) + "\n", encoding="utf-8")
