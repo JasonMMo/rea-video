@@ -11,17 +11,19 @@ from __future__ import annotations
 
 from .i18n import LangDict
 
-ROLE_ZH = LangDict({"hook": "抓注意", "context": "交代背景", "info": "补信息", "proof": "给证据", "turn": "转折",
-                    "payoff": "给结论", "cta": "引导行动", "mood": "渲染情绪"},
+ROLE_ZH = LangDict({"hook": "주의 끌기", "context": "배경 설명", "info": "정보 보충", "proof": "근거 제시", "turn": "전환",
+                    "payoff": "결론 제시", "cta": "행동 유도", "mood": "분위기 연출"},
                    en={"hook": "grab attention", "context": "set the scene", "info": "add information", "proof": "show evidence",
                        "turn": "turn", "payoff": "deliver the conclusion", "cta": "call to action", "mood": "set the mood"})
 ROLES = tuple(ROLE_ZH)
 # one line per role, shared by the VLM prompt and the review instructions so both readers use the same words
-ROLE_GUIDE = ("hook 抓注意（开头的悬念、反差、提问、痛点）｜context 交代背景（是谁、在哪、什么情况）｜info 补信息（讲解、步骤、卖点、数据）｜"
-              "proof 给证据（案例、对比、演示、前后效果）｜turn 转折（反转、意外、“但是”）｜payoff 给结论（答案、观点、结果揭晓）｜"
-              "cta 引导行动（关注、下单、评论）｜mood 渲染情绪（空镜、氛围、过渡，不推进信息）")
+ROLE_GUIDE = ("hook 주의 끌기(도입부의 궁금증, 대비, 질문, 고민거리)｜context 배경 설명(누가, 어디서, 어떤 상황)｜info 정보 보충(설명, 단계, 장점, 데이터)｜"
+              "proof 근거 제시(사례, 비교, 시연, 전후 효과)｜turn 전환(반전, 뜻밖의 일, “하지만”)｜payoff 결론 제시(답, 관점, 결과 공개)｜"
+              "cta 행동 유도(팔로우, 주문, 댓글)｜mood 분위기 연출(빈 화면, 분위기, 전환 컷, 정보 진전 없음)")
 
 _ALIASES = {**{v: k for k, v in ROLE_ZH._zh.items()}, **{v: k for k, v in ROLE_ZH._en.items()},
+            "抓注意": "hook", "交代背景": "context", "补信息": "info", "给证据": "proof", "转折": "turn", "给结论": "payoff", "引导行动": "cta", "渲染情绪": "mood",
+            "훅": "hook", "배경": "context", "정보": "info", "증거": "proof", "반전": "turn", "결론": "payoff", "행동 유도": "cta", "분위기": "mood",
             "钩子": "hook", "背景": "context", "铺垫": "context", "信息": "info", "证据": "proof", "反转": "turn",
             "结论": "payoff", "conclusion": "payoff", "行动号召": "cta", "情绪": "mood", "过渡": "mood"}
 
