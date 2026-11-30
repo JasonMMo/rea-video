@@ -299,7 +299,7 @@ def _picture_run(lit: np.ndarray, gap: int) -> tuple[int, int] | None:
 
 def picture_box(frames: list[np.ndarray]) -> dict | None:
     """A picture sitting inside black bars that stay put for the whole shot: a film or TV clip letterboxed into a
-    vertical frame (the usual 影视解说 layout, a title in the top bar and subtitles under the picture), or a
+    vertical frame (the usual movie recap layout, a title in the top bar and subtitles under the picture), or a
     widescreen film inside a 16:9 frame. Returns the box (0-1 x, y, w, h) and its aspect ratio, or None.
     A picture line is lit across most of its width in at least one sampled frame (a dark scene lights up somewhere
     in the shot); a bar line is dark in every frame apart from text, which lights only a small part of a line."""
