@@ -1,4 +1,4 @@
-# 音频：配音 / 克隆 / 音乐 / 音效 / 视频生音效
+# 오디오: 더빙 / 클론 / 음악 / 효과음 / 영상-효과음
 
 models:
   - id: minimax-speech-2.8
@@ -10,18 +10,18 @@ models:
     access: [api, api-aggregator]
     primitives: [audio.tts, audio.voice_clone]
     strengths:
-      - "【用户确认】支持音色克隆"
-      - 中文第一梯队，中文是原生优势；支持粤语
-    cost: {note: "Turbo 每百万字符 30–60 美元，HD 每百万字符 50–80 美元（2026-07 第三方数据）"}
+      - "【사용자 확인】음색 클론 지원"
+      - 중국어 최상위권, 중국어가 본래 강점; 광둥어 지원
+    cost: {note: "Turbo는 100만 자당 30–60달러, HD는 100만 자당 50–80달러(2026-07 제3자 데이터)"}
     license: {commercial: true}
     sources:
       - https://peihuachen.github.io/ai-tools-hub/posts/tts-commercial-open-source-comparison-guide-2026.html
     verified: {date: 2026-10-29, basis: user}
     confidence: high
-    notes: 发布月份为估计值
+    notes: 출시 월은 추정값
 
   - id: indextts-2
-    name: IndexTTS2 / IndexTTS 2.5（开源，B 站）
+    name: IndexTTS2 / IndexTTS 2.5(오픈 소스, Bilibili)
     vendor: Bilibili
     category: audio
     release: 2025-09
@@ -29,11 +29,11 @@ models:
     access: [open-weights]
     primitives: [audio.tts, audio.voice_clone, audio.tts_duration_control]
     strengths:
-      - 自回归 TTS 中少见的显式时长控制，适合把新配音塞进原片时间窗
-      - 情感与音色解耦；零样本克隆；中英双语
+      - 자기회귀 TTS 중 드문 명시적 길이 제어, 새 더빙을 원본 시간 창에 넣기에 적합
+      - 감정과 음색 분리; 제로샷 클론; 중국어·영어
     weaknesses:
-      - 需要自己部署
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 직접 배포해야 함
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://arxiv.org/html/2506.21619v2
       - https://arxiv.org/html/2601.03888v3
@@ -41,7 +41,7 @@ models:
     confidence: high
 
   - id: qwen3-tts
-    name: Qwen3-TTS（开源 1.7B / 0.6B）
+    name: Qwen3-TTS(오픈 소스 1.7B / 0.6B)
     vendor: Alibaba
     category: audio
     release: 2026-01
@@ -49,17 +49,17 @@ models:
     access: [open-weights, api]
     primitives: [audio.tts, audio.voice_clone]
     strengths:
-      - 3 秒音频即可克隆；支持粤语、四川话、北京话、上海话
-      - Apache 2.0；百炼 API 版支持文本指令控制语气
+      - 3초 오디오로 클론 가능; 광둥어·쓰촨어·베이징어·상하이어 지원
+      - Apache 2.0; Bailian API판은 텍스트 지시로 어조 제어 지원
     license: {commercial: true, note: Apache 2.0}
     sources:
       - https://peihuachen.github.io/ai-tools-hub/posts/tts-commercial-open-source-comparison-guide-2026.html
     verified: {date: 2026-10-29, basis: third-party}
     confidence: medium
-    notes: 发布月份为估计值；克隆所需音频时长资料说法不一（3 秒或 10–20 秒）
+    notes: 출시 월은 추정값; 클론에 필요한 오디오 길이는 자료마다 다름(3초 또는 10–20초)
 
   - id: cosyvoice-3
-    name: CosyVoice 3（开源）/ 百炼 CosyVoice v3.5
+    name: CosyVoice 3(오픈 소스) / Bailian CosyVoice v3.5
     vendor: Alibaba
     category: audio
     release: 2025-09
@@ -67,14 +67,14 @@ models:
     access: [open-weights, api]
     primitives: [audio.tts, audio.voice_clone]
     strengths:
-      - 中文第一梯队；零样本克隆
-    cost: {note: "百炼 flash 每万字符 0.8 元，plus 每万字符 1.5 元"}
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 중국어 최상위권; 제로샷 클론
+    cost: {note: "Bailian flash는 1만 자당 0.8위안, plus는 1만 자당 1.5위안"}
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://peihuachen.github.io/ai-tools-hub/posts/tts-commercial-open-source-comparison-guide-2026.html
     verified: {date: 2026-10-29, basis: third-party}
     confidence: medium
-    notes: 发布月份为估计值
+    notes: 출시 월은 추정값
 
   - id: elevenlabs-v3
     name: ElevenLabs Eleven v3
@@ -85,27 +85,27 @@ models:
     access: [api, app]
     primitives: [audio.tts, audio.voice_clone]
     strengths:
-      - 情感表现最好（英文尤其突出）；70 多种语言；有配音（dubbing）流程
-      - Hypit 已接入
+      - 감정 표현 최상(특히 영어); 70여 개 언어; 더빙(dubbing) 흐름 있음
+      - Hypit에 연동됨
     weaknesses:
-      - 没有中文方言；长内容很耗积分
-    cost: {note: 每百万字符约 100 美元}
-    license: {commercial: true, note: 克隆需要明确授权}
+      - 중국어 방언 없음; 긴 콘텐츠는 크레딧 소모가 큼
+    cost: {note: 100만 자당 약 100달러}
+    license: {commercial: true, note: 클론은 명시적 허가 필요}
     sources:
       - https://peihuachen.github.io/ai-tools-hub/posts/tts-commercial-open-source-comparison-guide-2026.html
     verified: {date: 2026-10-29, basis: third-party}
     confidence: high
 
   - id: doubao-tts
-    name: 豆包语音合成 / 声音复刻（火山引擎）
+    name: Doubao 음성 합성 / 음성 복제(Volcano Engine)
     vendor: ByteDance
     category: audio
     status: ga
     access: [api]
     primitives: [audio.tts, audio.voice_clone]
     strengths:
-      - 音色自然，方言持续扩展；与 Seedance 同属一个生态
-    cost: {note: 每百万字符约 20–50 元}
+      - 음색이 자연스럽고 방언이 계속 확장; Seedance와 같은 생태계
+    cost: {note: 100만 자당 약 20–50위안}
     license: {commercial: true}
     sources:
       - https://peihuachen.github.io/ai-tools-hub/posts/tts-commercial-open-source-comparison-guide-2026.html
@@ -123,7 +123,7 @@ models:
     limits:
       duration_s: {max: 180}
     strengths:
-      - 有 API；可以从文本或图像生成最长 3 分钟的歌曲
+      - API 제공; 텍스트나 이미지로 최대 3분 노래 생성
     license: {commercial: true}
     sources:
       - https://aiunpacking.com/guides/ai-audio-music-generation-guide-2026/
@@ -141,13 +141,13 @@ models:
     limits:
       duration_s: {max: 240}
     strengths:
-      - 4 分钟歌曲，100 多种乐器，可以按段落控制结构；fal.ai 提供 API
+      - 4분 곡, 100여 종 악기, 구간별 구조 제어; fal.ai에서 API 제공
     license: {commercial: true}
     sources:
       - https://aiunpacking.com/guides/ai-audio-music-generation-guide-2026/
     verified: {date: 2026-10-29, basis: third-party}
     confidence: medium
-    notes: 发布月份为估计值
+    notes: 출시 월은 추정값
 
   - id: suno-v5.5
     name: Suno v5.5
@@ -158,11 +158,11 @@ models:
     access: [app]
     primitives: [audio.music_gen]
     strengths:
-      - 音乐质量顶级；支持自定义模型和用自己的声音演唱
+      - 음악 품질 최상급; 커스텀 모델과 자기 목소리로 부르기 지원
     weaknesses:
-      - 没有官方 API，不适合自动化流水线
-      - 免费档不可商用
-    license: {commercial: conditional, note: "Pro / Premier 订阅才有商用权"}
+      - 공식 API 없음, 자동화 파이프라인에 부적합
+      - 무료 등급은 상업적 이용 불가
+    license: {commercial: conditional, note: "Pro / Premier 구독에만 상업적 이용권"}
     sources:
       - https://aiunpacking.com/guides/ai-audio-music-generation-guide-2026/
     verified: {date: 2026-10-29, basis: third-party}
@@ -178,10 +178,10 @@ models:
     limits:
       duration_s: {max: 30}
     strengths:
-      - 文生音效，可循环；输出 48kHz WAV
+      - 텍스트로 효과음 생성, 루프 가능; 48kHz WAV 출력
     weaknesses:
-      - 不看视频，需要自己按时间码摆放
-    license: {commercial: true, note: Starter 及以上档位}
+      - 영상을 보지 않으므로 타임코드에 맞춰 직접 배치해야 함
+    license: {commercial: true, note: Starter 이상 등급}
     sources:
       - https://www.creativeainews.com/articles/how-to-add-sound-effects-to-ai-video-2026/
     verified: {date: 2026-10-29, basis: third-party}
@@ -196,11 +196,11 @@ models:
     access: [open-weights, api-aggregator]
     primitives: [audio.v2a_foley]
     strengths:
-      - 看视频生成同步音效，48kHz；同步指标最好（DeSync 0.74，MMAudio 为 0.80）
+      - 영상을 보고 동기화된 효과음 생성, 48kHz; 동기화 지표 최상(DeSync 0.74, MMAudio는 0.80)
     weaknesses:
-      - 需要 8–20GB 显存
-      - 许可排除欧盟、英国、韩国（第三方称输出同样受限）
-    license: {commercial: conditional, note: 腾讯社区许可}
+      - VRAM 8–20GB 필요
+      - 라이선스에서 EU·영국·한국 제외(제3자에 따르면 출력물도 동일하게 제한)
+    license: {commercial: conditional, note: Tencent 커뮤니티 라이선스}
     regions_excluded: [EU, UK, KR]
     sources:
       - https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley
@@ -210,7 +210,7 @@ models:
 
   - id: mmaudio
     name: MMAudio
-    vendor: 学术开源
+    vendor: 학술 오픈 소스
     category: audio
     release: 2024-12
     status: ga
@@ -219,11 +219,11 @@ models:
     limits:
       duration_s: {max: 8}
     strengths:
-      - 约 6GB 显存即可运行
+      - VRAM 약 6GB로 실행 가능
     weaknesses:
-      - 权重为 CC-BY-NC 4.0，不能商用
-      - 可能生成含糊的类人声；不熟悉的声音处理不好
-    license: {commercial: false, note: "代码 MIT，权重 CC-BY-NC 4.0"}
+      - 가중치가 CC-BY-NC 4.0이라 상업적 이용 불가
+      - 뭉개진 사람 목소리 같은 소리가 생길 수 있음; 낯선 소리는 잘 처리하지 못함
+    license: {commercial: false, note: "코드는 MIT, 가중치는 CC-BY-NC 4.0"}
     sources:
       - https://www.creativeainews.com/articles/how-to-add-sound-effects-to-ai-video-2026/
     verified: {date: 2026-10-29, basis: third-party}
