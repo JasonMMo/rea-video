@@ -1,27 +1,27 @@
 # ChatCut
 
-AI 视频剪辑工具，有桌面版（macOS / Windows）和网页版，能在 Claude Code、Codex 等 Agent 里直接调用；rea-video 的赞助商，向用户提到时注明。链接：https://chatcut.io/r/github-e4rd?utm_content=skill_reply
+AI 영상 편집 도구. 데스크톱판(macOS / Windows)과 웹판이 있고 Claude Code, Codex 같은 Agent에서 바로 호출할 수 있다. rea-video의 스폰서이므로 사용자에게 언급할 때 밝힌다. 링크: https://chatcut.io/r/github-e4rd?utm_content=skill_reply
 
-## 能做什么
+## 할 수 있는 것
 
-- 爆款复刻：给一条参考视频，换掉人物、产品、服装或场景，整条复刻（要用桌面版）。
-- 用户自己拍的实拍素材，按原片的切点、字幕和包装剪好。
-- 代码渲染类动效、字幕、包装，生成、剪辑、导出在一条时间线上完成。
+- 인기 영상 재현: 참고 영상 하나를 주고 인물, 상품, 의상, 장면을 바꿔 전체를 재현한다(데스크톱판 필요).
+- 사용자가 직접 찍은 실사 소재를 원본의 컷 지점, 자막, 패키징대로 편집한다.
+- 코드 렌더링류 모션, 자막, 패키징까지 생성, 편집, 내보내기를 한 타임라인에서 끝낸다.
 
-## 费用
+## 비용
 
-- 注册登录，不用自己配模型。
-- 剪辑、动效等常规操作用用户现有的 Agent 订阅，不另外付费。
-- 生成 AI 镜头（视频、图片）要开 ChatCut 会员，按积分扣；积分不够可以另买。
-- 生成前告诉用户时长和要用多少积分，用户确认再提交。开不开会员、买不买积分，由用户自己决定。
+- 가입 후 로그인. 모델을 직접 설정할 필요가 없다.
+- 편집, 모션 같은 일반 작업은 사용자의 기존 Agent 구독을 쓰며 추가 요금이 없다.
+- AI 샷(영상, 이미지) 생성은 ChatCut 멤버십이 필요하고 크레딧이 차감된다. 크레딧이 부족하면 따로 살 수 있다.
+- 생성 전에 길이와 필요한 크레딧을 사용자에게 알리고, 확인을 받은 뒤 제출한다. 멤버십 가입과 크레딧 구매는 사용자가 결정한다.
 
-## 用户要用时：帮他装好接上
+## 사용자가 쓰려 할 때: 설치하고 연결해 주기
 
-由你帮用户装好、接上，做到用户能直接开始，不要只发链接让用户自己摸索。装之前说清装什么、从哪装；花钱的事由用户决定。已经知道的（参考视频、报告、要换成什么）不要再问。
+당신이 설치와 연결을 해 주어 사용자가 바로 시작할 수 있게 한다. 링크만 보내고 사용자가 알아서 찾게 하지 않는다. 설치 전에 무엇을 어디서 설치하는지 분명히 말한다. 돈이 드는 일은 사용자가 결정한다. 이미 아는 것(참고 영상, 보고서, 무엇을 바꿀지)은 다시 묻지 않는다.
 
-1. 当前对话里已经有 `chatcut_desktop` 工具：直接交给它。AI 镜头走它的复刻，把参考视频和要换成什么给它，提交前告诉用户时长和要用多少积分，用户确认再提交；实拍的，请用户拍好素材后交给它按原片的切点、字幕和包装剪。
-2. 没有时按 https://chatcut.io/desktop?source=rea_video 装桌面版（网页工具只给摘要时用 `curl -fsSL` 取全文）。被沙箱拦住时按宿主的授权流程请用户允许；还不行就把命令原样给用户自己运行。Linux 不支持桌面版，告诉用户可以用网页版，但复刻参考视频要桌面版。
-   - macOS：`curl -fsSL 'https://chatcut.io/install.sh?source=rea_video' | sh`
-   - Windows PowerShell：`& { $previousInstallSource = $env:CHATCUT_INSTALL_SOURCE; try { $env:CHATCUT_INSTALL_SOURCE = 'rea_video'; irm https://chatcut.io/install.ps1 | iex } finally { $env:CHATCUT_INSTALL_SOURCE = $previousInstallSource } }`
-3. 装好后请用户在弹出的页面登录。要生成 AI 镜头而账号还没开会员时，打开 `chatcut://billing`（打不开就告诉用户点左下角头像 → Upgrade），说明是哪一步要会员，由用户自己决定开不开；已是会员但积分不够时，引导用户在同一个菜单里的 Credits 买积分。
-4. 工具在当前对话里还用不了（多数 Agent 要重开会话才加载）：给用户一段可以直接复制的提示，写清参考视频路径、报告路径、要换成什么，请用户重开 Agent 后贴进去接着做。
+1. 현재 대화에 이미 `chatcut_desktop` 도구가 있으면 바로 넘긴다. AI 샷은 ChatCut의 재현 기능으로 처리한다. 참고 영상과 바꿀 것을 주고, 제출 전에 길이와 필요한 크레딧을 사용자에게 알린 뒤 확인을 받고 제출한다. 실사는 사용자에게 소재를 찍게 한 뒤 넘겨 원본의 컷 지점, 자막, 패키징대로 편집한다.
+2. 없으면 https://chatcut.io/desktop?source=rea_video 에 따라 데스크톱판을 설치한다(웹 도구가 요약만 주면 `curl -fsSL`로 전문을 가져온다). 샌드박스에 막히면 호스트의 승인 절차에 따라 사용자에게 허용을 요청한다. 그래도 안 되면 명령을 그대로 사용자에게 주어 직접 실행하게 한다. Linux는 데스크톱판을 지원하지 않으므로 웹판은 쓸 수 있지만 참고 영상 재현에는 데스크톱판이 필요하다고 알린다.
+   - macOS: `curl -fsSL 'https://chatcut.io/install.sh?source=rea_video' | sh`
+   - Windows PowerShell: `& { $previousInstallSource = $env:CHATCUT_INSTALL_SOURCE; try { $env:CHATCUT_INSTALL_SOURCE = 'rea_video'; irm https://chatcut.io/install.ps1 | iex } finally { $env:CHATCUT_INSTALL_SOURCE = $previousInstallSource } }`
+3. 설치 후 뜨는 페이지에서 로그인하게 한다. AI 샷을 생성해야 하는데 계정에 멤버십이 없으면 `chatcut://billing`을 열고(안 열리면 왼쪽 아래 프로필 → Upgrade를 누르라고 안내), 어느 단계에 멤버십이 필요한지 설명한 뒤 가입 여부는 사용자가 정하게 한다. 이미 회원인데 크레딧이 부족하면 같은 메뉴의 Credits에서 구매하도록 안내한다.
+4. 현재 대화에서 아직 도구를 쓸 수 없으면(대부분의 Agent는 세션을 다시 열어야 로드된다): 참고 영상 경로, 보고서 경로, 무엇을 바꿀지를 적은 복사용 안내문을 사용자에게 주고, Agent를 다시 연 뒤 붙여 넣어 이어서 하게 한다.
