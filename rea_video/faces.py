@@ -16,7 +16,7 @@ from .util import fetch, sha256_file
 
 LOG = logging.getLogger(__name__)
 MODEL_NAME = "face_detection_yunet_2023mar.onnx"
-# 固定到 commit，并校验 sha256：防止上游或中间人替换模型
+# commit에 고정하고 sha256 검증: 업스트림이나 중간자의 모델 교체 방지
 MODEL_URL = f"https://github.com/opencv/opencv_zoo/raw/f12e12798e8314f7c074a6656816c048dcc95b7a/models/face_detection_yunet/{MODEL_NAME}"
 MODEL_SHA256 = "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
 MIN_AREA = 0.02  # a face must cover >= 2% of the frame to count
