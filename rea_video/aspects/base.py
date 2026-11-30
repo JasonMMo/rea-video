@@ -125,7 +125,7 @@ def seen(shot: dict, aspect: str, field_key: str) -> dict[str, str]:
     for src, rk in (("agent", "review"), ("vlm", "vlm")):
         r = shot.get(rk) or {}
         v = _fields_of(r.get("aspects"), aspect).get(field_key)
-        if v and str(v).strip().lower() not in ("不适用", "unknown", "无法判断", "n/a", "not applicable"):
+        if v and str(v).strip().lower() not in ("不适用", "해당 없음", "unknown", "无法判断", "판단 불가", "n/a", "not applicable"):
             out[src] = str(v).strip()
     return out
 
