@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""校验 rea-video 能力地图，并可生成能力矩阵。
+"""rea-video 능력 지도를 검증하고, 능력 매트릭스를 생성할 수 있다.
 
-用法:
-  python3 scripts/validate_capabilities.py            # 只校验
-  python3 scripts/validate_capabilities.py --matrix   # 校验并写出 rea_video/capabilities/MATRIX.md
+사용법:
+  python3 scripts/validate_capabilities.py            # 검증만 수행
+  python3 scripts/validate_capabilities.py --matrix   # 검증 후 rea_video/capabilities/MATRIX.md 작성
 
-检查项:
-  1. 每个模型条目符合 rea_video/capabilities/schema.json
-  2. 模型 id 全局唯一；primitives 引用都存在
-  3. 每个原语至少有一个可用（非 shutdown）模型，分析/渲染类除外的空缺会报 warning
-  4. routing.yaml 中 signals/route/prefer/verify 引用都存在
-  5. prefer 中的每个模型至少支持 route 链中的一个原语
-  6. verified.date 超过 90 天给 warning（提示需要复核）
-  7. prompting.yaml（各模型的提示词写法）里的模型 id、字段和来源
+검사 항목:
+  1. 각 모델 항목이 rea_video/capabilities/schema.json을 따르는지
+  2. 모델 id가 전역적으로 유일하고, primitives 참조가 모두 존재하는지
+  3. 각 원시 기능에 사용 가능한(shutdown이 아닌) 모델이 하나 이상 있는지. 분석/렌더링류를 제외한 공백은 warning으로 보고한다
+  4. routing.yaml의 signals/route/prefer/verify 참조가 모두 존재하는지
+  5. prefer의 각 모델이 route 체인의 원시 기능 중 하나 이상을 지원하는지
+  6. verified.date가 90일을 넘으면 warning을 준다(재검토 필요 안내)
+  7. prompting.yaml(모델별 프롬프트 작성법)의 모델 id, 필드, 출처
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from pathlib import Path
 import yaml
 try:
     from jsonschema import Draft202012Validator as SchemaValidator
-except ImportError:  # 旧版 jsonschema
+except ImportError:  # 구버전 jsonschema
     from jsonschema import Draft7Validator as SchemaValidator
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +33,7 @@ STALE_DAYS = 90
 
 
 def _normalize(x):
-    """YAML 会把 2026-10-29 解析成 date，这里统一转回字符串。"""
+    """YAML은 2026-10-29를 date로 파싱하므로, 여기서 문자열로 다시 바꾼다."""
     if isinstance(x, (dt.date, dt.datetime)):
         return x.isoformat()
     if isinstance(x, dict):
@@ -59,11 +59,11 @@ def main() -> int:
     metrics = set(prim_doc["metrics"].keys())
     primitives = {p["id"]: p for p in prim_doc["primitives"]}
     if len(primitives) != len(prim_doc["primitives"]):
-        errors.append("primitives.yaml 中存在重复的原语 id")
+        errors.append("primitives.yaml에 중복된 원시 기능 id가 있습니다")
     for p in prim_doc["primitives"]:
         for m in p.get("metrics", []):
             if m not in metrics:
-                errors.append(f"原语 {p['id']} 引用了未定义的指标 {m}")
+                errors.append(f"원시 기능 {p['id']}이(가) 정의되지 않은 지표 {m}을(를) 참조합니다")
 
     models: dict[str, dict] = {}
     model_file: dict[str, str] = {}
@@ -73,19 +73,19 @@ def main() -> int:
             mid = m.get("id", "<missing id>")
             for e in validator.iter_errors(m):
                 loc = "/".join(str(x) for x in e.absolute_path)
-                errors.append(f"{f.name}:{mid}: schema 错误 {loc}: {e.message}")
+                errors.append(f"{f.name}:{mid}: schema 오류 {loc}: {e.message}")
             if mid in models:
-                errors.append(f"模型 id 重复: {mid}（{model_file[mid]} 与 {f.name}）")
+                errors.append(f"모델 id 중복: {mid}({model_file[mid]} 와 {f.name})")
             models[mid] = m
             model_file[mid] = f.name
             for pid in m.get("primitives", []):
                 if pid not in primitives:
-                    errors.append(f"{f.name}:{mid}: 未知原语 {pid}")
+                    errors.append(f"{f.name}:{mid}: 알 수 없는 원시 기능 {pid}")
             d = m.get("verified", {}).get("date")
             if d:
                 age = (dt.date.today() - dt.date.fromisoformat(d)).days
                 if age > STALE_DAYS:
-                    warnings.append(f"{mid}: 验证日期 {d} 已超过 {STALE_DAYS} 天，需要复核")
+                    warnings.append(f"{mid}: 검증 날짜 {d}가 {STALE_DAYS}일을 넘었으니 재검토가 필요합니다")
 
     live = {k: v for k, v in models.items() if v.get("status") != "shutdown"}
     by_prim: dict[str, list[str]] = {p: [] for p in primitives}
@@ -95,59 +95,59 @@ def main() -> int:
                 by_prim[pid].append(mid)
     for pid, ms in by_prim.items():
         if not ms:
-            warnings.append(f"原语 {pid} 目前没有可用模型")
+            warnings.append(f"원시 기능 {pid}에 현재 사용 가능한 모델이 없습니다")
 
     routing = load_yaml(CAP / "routing.yaml")
     signals = set(routing.get("signals", {}).keys())
     for sname, s in routing.get("signals", {}).items():
         for pid in s.get("detected_by", []):
             if pid not in primitives:
-                errors.append(f"signal {sname}: 未知原语 {pid}")
+                errors.append(f"signal {sname}: 알 수 없는 원시 기능 {pid}")
 
     def check_rule(r: dict, kind: str) -> None:
         rid = r.get("id", "<no id>")
         for s in (r.get("when") if isinstance(r.get("when"), list) else []):
             if s not in signals:
-                errors.append(f"{kind} {rid}: 未知 signal {s}")
+                errors.append(f"{kind} {rid}: 알 수 없는 signal {s}")
         route = r.get("route", [])
         for pid in route:
             if pid not in primitives:
-                errors.append(f"{kind} {rid}: 未知原语 {pid}")
+                errors.append(f"{kind} {rid}: 알 수 없는 원시 기능 {pid}")
         for mid in r.get("prefer", []):
             if mid not in models:
-                errors.append(f"{kind} {rid}: 未知模型 {mid}")
+                errors.append(f"{kind} {rid}: 알 수 없는 모델 {mid}")
                 continue
             if models[mid].get("status") == "shutdown":
-                errors.append(f"{kind} {rid}: 引用了已关停模型 {mid}")
+                errors.append(f"{kind} {rid}: 서비스 종료된 모델 {mid}을(를) 참조합니다")
             if not set(models[mid]["primitives"]) & set(route):
-                errors.append(f"{kind} {rid}: 模型 {mid} 不支持 route 中任何原语 {route}")
+                errors.append(f"{kind} {rid}: 모델 {mid}이(가) route의 어떤 원시 기능 {route}도 지원하지 않습니다")
         for met in r.get("verify", []):
             if met not in metrics:
-                errors.append(f"{kind} {rid}: 未知指标 {met}")
+                errors.append(f"{kind} {rid}: 알 수 없는 지표 {met}")
         for pid in route:
             if pid in by_prim and not by_prim[pid]:
-                errors.append(f"{kind} {rid}: 原语 {pid} 没有任何可用模型")
+                errors.append(f"{kind} {rid}: 원시 기능 {pid}에 사용 가능한 모델이 없습니다")
 
     for key in ("rules", "audio_rules", "post_rules"):
         ids = [r.get("id") for r in routing.get(key, [])]
         if len(ids) != len(set(ids)):
-            errors.append(f"routing.{key} 中存在重复 id")
+            errors.append(f"routing.{key}에 중복된 id가 있습니다")
         for r in routing.get(key, []):
             check_rule(r, key)
 
-    # ---------- 提示词写法 ----------
+    # ---------- 프롬프트 작성법 ----------
     notes = load_yaml(CAP / "prompting.yaml") or {}
     text_keys = {"structure", "language", "length", "multi_shot", "references", "dialogue", "negatives", "camera", "frame_mode", "frames", "rewriter"}
     list_keys = {"pitfalls", "unverified", "sources"}
     if not all(isinstance(x, str) for x in notes.get("keyframes", [])):
-        errors.append("prompting.yaml: keyframes 每一条都应是字符串")
+        errors.append("prompting.yaml: keyframes의 각 항목은 문자열이어야 합니다")
     for mid, n in (notes.get("models") or {}).items():
         if mid not in models:
-            errors.append(f"prompting.yaml: 未知模型 {mid}")
+            errors.append(f"prompting.yaml: 알 수 없는 모델 {mid}")
         if n.get("basis") not in ("probe", "user", "vendor", "third-party", "knowledge"):
-            errors.append(f"prompting.yaml:{mid}: basis 缺失或取值不对")
+            errors.append(f"prompting.yaml:{mid}: basis가 없거나 값이 잘못되었습니다")
         if not n.get("sources") or not all(str(u).startswith("http") for u in n["sources"]):
-            errors.append(f"prompting.yaml:{mid}: sources 至少一个 http(s) 链接")
+            errors.append(f"prompting.yaml:{mid}: sources에는 http(s) 링크가 하나 이상 있어야 합니다")
         for k, x in n.items():
             if k == "basis":
                 continue
@@ -156,7 +156,7 @@ def main() -> int:
                     isinstance(f, dict) and f.get("re") and f.get("why") and set(f) <= {"re", "why", "when", "level"}
                     and f.get("when") in (None, "refs") and f.get("level") in (None, "error", "warn") for f in x.get("forbid") or [])
                 if not ok:
-                    errors.append(f"prompting.yaml:{mid}: lint 格式不对")
+                    errors.append(f"prompting.yaml:{mid}: lint 형식이 잘못되었습니다")
                 continue
             if k == "draft":  # the layout of the tool's prompt draft for this model (rea_video/generation.py _draft)
                 keys = {"lang", "head", "shot", "first_shot", "remix_shot", "join", "image_tag", "video_tag",
@@ -175,26 +175,26 @@ def main() -> int:
                         except (KeyError, IndexError, ValueError):
                             ok = False
                 if not ok:
-                    errors.append(f"prompting.yaml:{mid}: draft 格式不对")
+                    errors.append(f"prompting.yaml:{mid}: draft 형식이 잘못되었습니다")
                 continue
             if k in text_keys and not isinstance(x, str) or k in list_keys and not (isinstance(x, list) and all(isinstance(i, str) for i in x)):
-                errors.append(f"prompting.yaml:{mid}: 字段 {k} 类型不对")
+                errors.append(f"prompting.yaml:{mid}: 필드 {k}의 타입이 잘못되었습니다")
             elif k not in text_keys | list_keys:
-                errors.append(f"prompting.yaml:{mid}: 未知字段 {k}")
+                errors.append(f"prompting.yaml:{mid}: 알 수 없는 필드 {k}")
         if mid in models:
             m_aud = (models[mid].get("audio") or {}).get("native")
             dlg = str(n.get("dialogue") or "")
             if m_aud is True and ("没有音频" in dlg or "没有原生音频" in dlg or "오디오 없음" in dlg):
-                errors.append(f"{mid}: models 标了 audio.native=true，但 prompting.yaml 写无原生音频")
+                errors.append(f"{mid}: models에는 audio.native=true로 표시됐지만 prompting.yaml에는 원생 오디오 없음으로 적혀 있습니다")
             if m_aud is False and "video.native_audio" in (models[mid].get("primitives") or []):
-                errors.append(f"{mid}: audio.native=false 但 primitives 含 video.native_audio")
+                errors.append(f"{mid}: audio.native=false인데 primitives에 video.native_audio가 포함되어 있습니다")
     for mid, m in live.items():
         if m.get("category") == "video" and mid not in (notes.get("models") or {}):
-            warnings.append(f"{mid}: 还没有提示词写法（prompting.yaml）")
+            warnings.append(f"{mid}: 아직 프롬프트 작성법(prompting.yaml)이 없습니다")
 
-    # ---------- 输出 ----------
-    print(f"原语 {len(primitives)} 个，指标 {len(metrics)} 个，模型 {len(models)} 个（可用 {len(live)}），"
-          f"画面规则 {len(routing.get('rules', []))} 条，音频规则 {len(routing.get('audio_rules', []))} 条")
+    # ---------- 출력 ----------
+    print(f"원시 기능 {len(primitives)}개, 지표 {len(metrics)}개, 모델 {len(models)}개(사용 가능 {len(live)}개), "
+          f"화면 규칙 {len(routing.get('rules', []))}개, 오디오 규칙 {len(routing.get('audio_rules', []))}개")
     for w in warnings:
         print(f"WARN  {w}")
     for e in errors:
@@ -202,12 +202,12 @@ def main() -> int:
 
     if "--matrix" in sys.argv and not errors:
         write_matrix(primitives, models, by_prim)
-        print("已写出 rea_video/capabilities/MATRIX.md")
+        print("rea_video/capabilities/MATRIX.md를 작성했습니다")
 
     if errors:
-        print(f"\n校验失败：{len(errors)} 个错误")
+        print(f"\n검증 실패: 오류 {len(errors)}개")
         return 1
-    print("\n校验通过")
+    print("\n검증 통과")
     return 0
 
 
