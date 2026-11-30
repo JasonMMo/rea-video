@@ -1,6 +1,6 @@
-# 分析侧（拉片）：VLM 负责语义，确定性工具负责精确的时间与位置
-# 原则：VLM 不擅长逐帧精度和计数（video-replicate-studio 实测让 VLM 数手指，14 张只对 7 张），
-#       精确量一律交给确定性工具，VLM 只做解释和提示词草稿。
+# 분석 쪽(영상 분해): VLM은 의미를, 결정적 도구는 정확한 시간과 위치를 담당
+# 원칙: VLM은 프레임 단위 정밀도와 개수 세기에 약함(video-replicate-studio 실측: VLM에 손가락을 세게 하니 14장 중 7장만 맞음),
+#       정확한 수치는 모두 결정적 도구에 맡기고 VLM은 설명과 프롬프트 초안만 담당.
 
 models:
   # ---------- VLM ----------
@@ -14,9 +14,9 @@ models:
     limits:
       duration_s: {max: 10800}
     strengths:
-      - 视频理解综合第一；最长 3 小时；音画联合理解
+      - 영상 이해 종합 1위; 최장 3시간; 음성·화면 통합 이해
     weaknesses:
-      - 闭源；时间戳精度未公开，需要用确定性工具校准
+      - 비공개 소스; 타임스탬프 정밀도 미공개, 결정적 도구로 보정 필요
     license: {commercial: true}
     sources:
       - https://usefulai.com/models/video-understanding
@@ -33,9 +33,9 @@ models:
     limits:
       duration_s: {max: 10800}
     strengths:
-      - 更快更便宜，适合批量的初筛拉片
+      - 더 빠르고 저렴, 대량 1차 선별 분해에 적합
     weaknesses:
-      - 困难的时序推理不如 3.1 Pro
+      - 어려운 시계열 추론은 3.1 Pro보다 약함
     license: {commercial: true}
     sources:
       - https://usefulai.com/models/video-understanding
@@ -43,17 +43,17 @@ models:
     confidence: medium
 
   - id: doubao-seed-2.0-pro
-    name: Doubao Seed 2.0 Pro（豆包）
+    name: Doubao Seed 2.0 Pro
     vendor: ByteDance
     category: analysis
     status: ga
     access: [api]
     primitives: [analyze.video_understanding]
     strengths:
-      - 音画分析；综合分接近 Gemini，价格更低
-      - 国内可直接调用，适合中文内容
+      - 음성·화면 분석; 종합 점수는 Gemini에 근접하고 가격은 더 낮음
+      - 중국 내에서 직접 호출 가능, 중국어 콘텐츠에 적합
     weaknesses:
-      - 最大时长未公开
+      - 최대 길이 미공개
     license: {commercial: true}
     sources:
       - https://usefulai.com/models/video-understanding
@@ -70,9 +70,9 @@ models:
     limits:
       duration_s: {max: 7200}
     strengths:
-      - 直接输出带时间戳的摘要、章节和结构化 JSON
+      - 타임스탬프가 있는 요약, 챕터, 구조화 JSON을 바로 출력
     weaknesses:
-      - 开放式内容问答较弱
+      - 개방형 내용 질의응답은 약함
     license: {commercial: true}
     sources:
       - https://usefulai.com/models/video-understanding
@@ -80,34 +80,34 @@ models:
     confidence: medium
 
   - id: qwen3.5-397b-a17b
-    name: Qwen3.5 397B-A17B（开源）
+    name: Qwen3.5 397B-A17B(오픈 소스)
     vendor: Alibaba
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.video_understanding]
     strengths:
-      - 开源权重中视频理解分最高，可私有化部署
+      - 오픈 가중치 중 영상 이해 점수 최고, 자체 서버 배포 가능
     weaknesses:
-      - 需要服务器级算力；音频需要单独处理
-    license: {commercial: conditional, note: 以模型许可为准}
+      - 서버급 연산 필요; 오디오는 따로 처리
+    license: {commercial: conditional, note: 모델 라이선스 기준}
     sources:
       - https://usefulai.com/models/video-understanding
     verified: {date: 2026-10-29, basis: third-party}
     confidence: medium
 
-  # ---------- 确定性工具 ----------
+  # ---------- 결정적 도구 ----------
   - id: pyscenedetect
     name: PySceneDetect
-    vendor: 开源
+    vendor: 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.shot_boundary]
     strengths:
-      - 轻量；内容检测或阈值检测都能快速给出硬切
+      - 가벼움; 내용 감지나 임계값 감지 모두 하드 컷을 빠르게 찾음
     weaknesses:
-      - 溶解和遮挡转场容易漏检，漏检的切点用 SSIM 二分定位到帧
+      - 디졸브와 가림 전환은 놓치기 쉬움, 놓친 컷은 SSIM 이분 탐색으로 프레임까지 특정
     license: {commercial: true, note: BSD-3-Clause}
     sources:
       - https://github.com/Breakthrough/PySceneDetect
@@ -116,13 +116,13 @@ models:
 
   - id: transnetv2
     name: TransNetV2
-    vendor: 开源
+    vendor: 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.shot_boundary]
     strengths:
-      - 学习式切镜检测，对渐变转场比阈值法更稳
+      - 학습 기반 컷 감지, 점진 전환에는 임계값 방식보다 안정적
     license: {commercial: true, note: MIT}
     sources:
       - https://github.com/soCzech/TransNetV2
@@ -131,16 +131,16 @@ models:
 
   - id: whisperx
     name: WhisperX
-    vendor: 开源
+    vendor: 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.asr_word_align]
     strengths:
-      - 字级时间对齐；Hypit 用它作为语义时间的基础
+      - 글자 단위 시간 정렬; Hypit이 의미 시간의 기반으로 사용
     weaknesses:
-      - 生造词和陌生专名容易识别错
-      - 中文需要单独准备对齐资源
+      - 신조어와 낯선 고유명사는 잘못 인식하기 쉬움
+      - 중국어는 정렬 리소스를 따로 준비해야 함
     license: {commercial: true, note: BSD-2-Clause}
     sources:
       - https://github.com/m-bain/whisperX
@@ -149,14 +149,14 @@ models:
 
   - id: funasr-sensevoice
     name: FunASR / SenseVoice
-    vendor: Alibaba（开源）
+    vendor: Alibaba(오픈 소스)
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.asr_word_align]
     strengths:
-      - 中文识别与时间戳强；SenseVoice 同时输出情感和音频事件标签
-    license: {commercial: conditional, note: 以模型许可为准}
+      - 중국어 인식과 타임스탬프에 강함; SenseVoice는 감정과 오디오 이벤트 라벨도 출력
+    license: {commercial: conditional, note: 모델 라이선스 기준}
     sources:
       - https://github.com/modelscope/FunASR
       - https://github.com/FunAudioLLM/SenseVoice
@@ -165,14 +165,14 @@ models:
 
   - id: paddleocr
     name: PaddleOCR
-    vendor: Baidu（开源）
+    vendor: Baidu(오픈 소스)
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.ocr_text_track]
     strengths:
-      - 中文 OCR 强，同时给出文字框
-      - 逐帧识别后按 IoU 关联，就得到文字轨迹（出现、移动、消失）
+      - 중국어 OCR에 강하며 글자 상자도 제공
+      - 프레임별 인식 후 IoU로 연결하면 글자 궤적(등장, 이동, 소멸)을 얻음
     license: {commercial: true, note: Apache 2.0}
     sources:
       - https://github.com/PaddlePaddle/PaddleOCR
@@ -180,15 +180,15 @@ models:
     confidence: high
 
   - id: sam-video
-    name: SAM 系列（SAM 2 / SAM 3）
-    vendor: Meta（开源）
+    name: SAM 시리즈(SAM 2 / SAM 3)
+    vendor: Meta(오픈 소스)
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.segmentation]
     strengths:
-      - 视频目标分割与跟踪；SAM 3 支持文本提示
-    license: {commercial: conditional, note: 以各版本许可为准}
+      - 영상 객체 분할과 추적; SAM 3은 텍스트 프롬프트 지원
+    license: {commercial: conditional, note: 버전별 라이선스 기준}
     sources:
       - https://github.com/facebookresearch/sam2
     verified: {date: 2026-10-29, basis: knowledge}
@@ -196,14 +196,14 @@ models:
 
   - id: matanyone-2
     name: MatAnyone 2
-    vendor: 学术开源
+    vendor: 학술 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.matting]
     strengths:
-      - 基于记忆传播的稳定视频抠像，发丝边缘好；ComfyUI 有节点
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 메모리 전파 기반의 안정적 영상 매팅, 머리카락 경계가 좋음; ComfyUI 노드 있음
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://studio.aifilms.ai/blog/matanyone-2-video-matting
     verified: {date: 2026-10-29, basis: third-party}
@@ -211,28 +211,28 @@ models:
 
   - id: robust-video-matting
     name: RobustVideoMatting（RVM）
-    vendor: 开源
+    vendor: 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.matting]
     strengths:
-      - 轻量实时人像抠像；video-replicate-studio 在用
-    license: {commercial: conditional, note: "GPL-3.0，与闭源产品集成要注意"}
+      - 가벼운 실시간 인물 매팅; video-replicate-studio에서 사용 중
+    license: {commercial: conditional, note: "GPL-3.0, 비공개 소스 제품에 통합할 때 주의"}
     sources:
       - https://github.com/PeterL1n/RobustVideoMatting
     verified: {date: 2026-10-29, basis: knowledge}
     confidence: medium
 
   - id: volcengine-matting
-    name: 火山引擎人像视频抠像
+    name: Volcano Engine 인물 영상 매팅
     vendor: ByteDance
     category: analysis
     status: ga
     access: [api, api-aggregator]
     primitives: [analyze.matting]
     strengths:
-      - 托管 API，输出带透明通道的 WEBM/MOV；Hypit 已接入
+      - 호스팅 API, 알파 채널 WEBM/MOV 출력; Hypit에 연동됨
     license: {commercial: true}
     sources:
       - https://github.com/hypit-ai/hypit/blob/main/packages/provider-hypihub/README.md
@@ -241,37 +241,37 @@ models:
 
   - id: video-depth-anything
     name: Video Depth Anything
-    vendor: ByteDance（开源）
+    vendor: ByteDance(오픈 소스)
     category: analysis
     release: 2025-01
     status: ga
     access: [open-weights]
     primitives: [analyze.depth_video]
     strengths:
-      - 长视频深度估计，帧间稳定，不像逐帧深度那样闪
-      - 有 Small / Base / Large 三档，Small 消费级显卡就能跑
+      - 긴 영상 깊이 추정, 프레임 간이 안정적이라 프레임별 깊이처럼 깜빡이지 않음
+      - Small / Base / Large 세 단계, Small은 소비자용 그래픽카드로 실행 가능
     weaknesses:
-      - 快速转身、手部交叠和遮挡处仍可能缺肢体，出驱动前要整段看一遍
-    license: {commercial: conditional, note: Small 为 Apache 2.0；Base / Large 为 CC BY-NC 4.0，不能商用}
+      - 빠른 회전, 손 겹침, 가림에서는 여전히 팔다리가 빠질 수 있으니 구동 영상을 내기 전에 전체를 확인
+    license: {commercial: conditional, note: Small은 Apache 2.0; Base / Large는 CC BY-NC 4.0으로 상업적 이용 불가}
     sources:
       - https://github.com/DepthAnything/Video-Depth-Anything
       - https://aiidelist.com/blog/remake-viral-video-codex-depth-maps-minimax-h3
     verified: {date: 2026-11-14, basis: third-party}
     confidence: medium
-    notes: 深度驱动复刻的做法见 aiidelist 的流程：原片转灰度深度视频，再和角色设定图一起交给视频模型
+    notes: "깊이 구동 재현 방법은 aiidelist 흐름 참고: 원본을 흑백 깊이 영상으로 바꾼 뒤 캐릭터 설정 이미지와 함께 영상 모델에 입력"
 
   - id: dwpose
     name: DWPose
-    vendor: IDEA Research（开源）
+    vendor: IDEA Research(오픈 소스)
     category: analysis
     release: 2023-07
     status: ga
     access: [open-weights]
     primitives: [analyze.pose_track]
     strengths:
-      - 全身含手指和脸部关键点；ComfyUI 的 controlnet_aux 有现成节点，出骨骼视频接 Wan VACE
+      - 손가락과 얼굴 키포인트까지 포함한 전신; ComfyUI의 controlnet_aux에 노드가 있고 뼈대 영상을 Wan VACE에 연결
     weaknesses:
-      - 只有 2D 关键点，转身和前后遮挡时左右容易翻
+      - 2D 키포인트뿐이라 회전과 앞뒤 가림에서 좌우가 뒤집히기 쉬움
     license: {commercial: true, note: Apache 2.0}
     sources:
       - https://github.com/IDEA-Research/DWPose
@@ -286,10 +286,10 @@ models:
     access: [app]
     primitives: [analyze.body_mocap]
     strengths:
-      - 上传一段视频就出清理过的 3D 动作，导出 FBX / BVH（HIK、Mixamo 骨架），能直接进 Blender
+      - 영상 하나를 올리면 정리된 3D 동작을 FBX / BVH(HIK, Mixamo 골격)로 내보내며 Blender에 바로 사용 가능
     weaknesses:
-      - 免费额度很少；BVH 导出要付费档
-    license: {commercial: conditional, note: 以平台条款为准}
+      - 무료 한도가 매우 적음; BVH 내보내기는 유료 등급
+    license: {commercial: conditional, note: 플랫폼 약관 기준}
     sources:
       - https://rokoko.com/products/video
     verified: {date: 2026-11-14, basis: vendor}
@@ -297,14 +297,14 @@ models:
 
   - id: megasam
     name: MegaSaM
-    vendor: 学术开源（CVPR 2025）
+    vendor: 학술 오픈 소스(CVPR 2025)
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.camera_motion]
     strengths:
-      - 从随手拍的动态视频中反解相机位姿与深度，对动态场景鲁棒
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 손으로 찍은 동적 영상에서 카메라 자세와 깊이를 역산, 동적 장면에 강건
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://arxiv.org/abs/2412.04463
     verified: {date: 2026-10-29, basis: vendor}
@@ -312,13 +312,13 @@ models:
 
   - id: demucs
     name: Demucs（htdemucs）
-    vendor: Meta（开源）
+    vendor: Meta(오픈 소스)
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.audio_separation]
     strengths:
-      - 人声、鼓、贝斯、其他四轨分离，效果是业界基线
+      - 보컬, 드럼, 베이스, 기타 4트랙 분리, 업계 기준선 성능
     license: {commercial: true, note: MIT}
     sources:
       - https://github.com/facebookresearch/demucs
@@ -327,14 +327,14 @@ models:
 
   - id: librosa-madmom
     name: librosa / madmom
-    vendor: 开源
+    vendor: 오픈 소스
     category: analysis
     status: ga
     access: [open-weights]
     primitives: [analyze.beat_tempo]
     strengths:
-      - 检测节拍、BPM 和 onset，建立剪辑节奏的节拍锚点
-    license: {commercial: true, note: "librosa 为 ISC；madmom 代码 BSD，模型 CC-BY-NC-SA"}
+      - 박자, BPM, onset을 감지해 편집 리듬의 박자 기준점 설정
+    license: {commercial: true, note: "librosa는 ISC; madmom 코드는 BSD, 모델은 CC-BY-NC-SA"}
     sources:
       - https://github.com/librosa/librosa
       - https://github.com/CPJKU/madmom
