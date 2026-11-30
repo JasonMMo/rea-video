@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# 把 rea-video skill 链接到常见 agent 的 skills 目录，并安装 CLI。可重复运行。
-# PYTHON_BIN=python3.12 bash scripts/install_skill.sh   # 指定解释器
+# rea-video skill을 흔한 agent의 skills 디렉터리에 링크하고 CLI를 설치한다. 여러 번 실행해도 된다.
+# PYTHON_BIN=python3.12 bash scripts/install_skill.sh   # 인터프리터 지정
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 # ---- ffmpeg ----
 if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
-  echo "⚠ 没找到 ffmpeg / ffprobe，rea-video 跑不起来。安装：macOS 'brew install ffmpeg'，Ubuntu/Debian 'sudo apt install ffmpeg'，Windows 'winget install Gyan.FFmpeg'" >&2
+  echo "⚠ ffmpeg / ffprobe을 찾을 수 없어 rea-video를 실행할 수 없습니다. 설치: macOS 'brew install ffmpeg', Ubuntu/Debian 'sudo apt install ffmpeg', Windows 'winget install Gyan.FFmpeg'" >&2
 fi
 
 # ---- Python >= 3.10 ----
-# 依赖 onnxruntime 只给已发布的 Python 版本出预编译包；太新的解释器（如刚发布的 3.15）装不上。
-# 自动选择时优先 3.10–3.14，没有才退回更新的版本。
+# onnxruntime은 이미 출시된 Python 버전에만 사전 빌드 패키지를 제공한다. 너무 새로운 인터프리터(예: 막 출시된 3.15)에는 설치할 수 없다.
+# 자동 선택 시 3.10–3.14를 우선하고, 없을 때만 더 새로운 버전으로 넘어간다.
 py_ok() { "$1" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; }
 py_known() { "$1" -c 'import sys; sys.exit(not ((3, 10) <= sys.version_info[:2] <= (3, 14)))' 2>/dev/null; }
 CANDIDATES="python3 python3.14 python3.13 python3.12 python3.11 python3.10"
@@ -25,39 +25,39 @@ if [ -z "$PY" ]; then
   for c in $CANDIDATES; do
     if command -v "$c" >/dev/null 2>&1 && py_ok "$c"; then
       PY="$c"
-      echo "⚠ 只找到 $("$c" --version 2>&1)，依赖 onnxruntime 可能还没有这个版本的安装包。装不上的话装一个 3.12，再 PYTHON_BIN=python3.12 bash $0" >&2
+      echo "⚠ $("$c" --version 2>&1)만 찾았습니다. onnxruntime이 이 버전의 설치 패키지를 아직 제공하지 않을 수 있습니다. 설치되지 않으면 3.12를 설치한 뒤 PYTHON_BIN=python3.12 bash $0 으로 실행하세요." >&2
       break
     fi
   done
 fi
 if [ -z "$PY" ] || ! py_ok "$PY"; then
-  echo "✗ 需要 Python ≥ 3.10（当前 ${PY:-python3}: $("${PY:-python3}" --version 2>&1 || echo 未安装)）。" >&2
-  echo "  macOS: brew install python@3.12；Ubuntu: sudo apt install python3.12 python3.12-venv；Windows: winget install Python.Python.3.12；然后 PYTHON_BIN=python3.12 bash $0" >&2
+  echo "✗ Python ≥ 3.10이 필요합니다(현재 ${PY:-python3}: $("${PY:-python3}" --version 2>&1 || echo 미설치))." >&2
+  echo "  macOS: brew install python@3.12; Ubuntu: sudo apt install python3.12 python3.12-venv; Windows: winget install Python.Python.3.12; 그다음 PYTHON_BIN=python3.12 bash $0" >&2
   exit 1
 fi
-echo "使用 ${PY}（$("$PY" --version 2>&1)）"
+echo "사용할 인터프리터: ${PY}($("$PY" --version 2>&1))"
 install_failed() {
-  echo "✗ 安装失败，见上面的输出。" >&2
+  echo "✗ 설치에 실패했습니다. 위 출력을 확인하세요." >&2
   if ! py_known "$PY"; then
-    echo "  $("$PY" --version 2>&1) 太新，onnxruntime 等依赖可能还没有对应的安装包。换一个 3.10–3.14 的解释器：PYTHON_BIN=python3.12 bash $0" >&2
+    echo "  $("$PY" --version 2>&1)은 너무 새로워 onnxruntime 등의 의존성이 아직 해당 설치 패키지를 제공하지 않을 수 있습니다. 3.10–3.14 인터프리터로 바꾸세요: PYTHON_BIN=python3.12 bash $0" >&2
   else
-    echo "  可以换个解释器重试：PYTHON_BIN=python3.12 bash $0" >&2
+    echo "  다른 인터프리터로 다시 시도할 수 있습니다: PYTHON_BIN=python3.12 bash $0" >&2
   fi
   exit 1
 }
 
-# Python ≤ 3.12 上的 OCR 依赖 rapidocr-onnxruntime 会带上 opencv-python，和 rea-video 的 opencv-python-headless
-# 共用 cv2 目录，后装的覆盖先装的（3.13 及以上用的 rapidocr 3 不带，下面自然跳过）。
-# 只留 headless 一套：删掉 opencv-python 后强制重装 headless（删除会带走共用文件）。
-dedupe_cv() {  # 参数：能跑 pip 的命令，如 python -m pip / pipx runpip rea-video
+# Python ≤ 3.12에서 OCR 의존성인 rapidocr-onnxruntime은 opencv-python을 함께 설치하며, 이는 rea-video의 opencv-python-headless와
+# cv2 디렉터리를 공유하며, 나중에 설치된 것이 먼저 설치된 것을 덮어쓴다(3.13 이상에서 쓰는 rapidocr 3에는 없으므로 아래 과정은 자연스럽게 건너뛴다).
+# headless 한 가지만 남긴다: opencv-python을 지운 뒤 headless를 강제로 다시 설치한다(삭제하면 공유 파일도 함께 지워지기 때문).
+dedupe_cv() {  # 인자: pip을 실행할 수 있는 명령, 예: python -m pip / pipx runpip rea-video
   if "$@" show opencv-python >/dev/null 2>&1; then
     "$@" uninstall -y opencv-python >/dev/null
     "$@" install --force-reinstall --no-deps "opencv-python-headless>=4.8,<5" >/dev/null
-    echo "已去掉重复的 opencv-python，只保留 opencv-python-headless"
+    echo "중복된 opencv-python을 제거하고 opencv-python-headless만 남겼습니다"
   fi
 }
 
-# 插件目录会随升级、卸载变动：从这里装时 CLI 不引用该目录，skill 也由插件自己提供。
+# 플러그인 디렉터리는 업그레이드·제거 때 바뀐다. 여기서 설치할 때 CLI는 이 디렉터리를 참조하지 않으며, skill도 플러그인이 직접 제공한다.
 EDITABLE="-e"
 VENV="$ROOT/.venv"
 PLUGIN_COPY=0
@@ -69,13 +69,13 @@ case "$ROOT" in
     ;;
 esac
 
-# ---- 安装 CLI：pip -> (系统 Python 不让装时) pipx -> 独立 venv ----
+# ---- CLI 설치: pip -> (시스템 Python이 설치를 허용하지 않으면) pipx -> 독립 venv ----
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 if "$PY" -m pip install $EDITABLE "$ROOT[ocr]" 2>&1 | tee "$log"; [ "${PIPESTATUS[0]}" -eq 0 ]; then
   dedupe_cv "$PY" -m pip
 elif grep -qi "externally-managed" "$log"; then
-  echo "系统 Python 不允许直接 pip 安装（PEP 668），改用隔离环境。" >&2
+  echo "시스템 Python은 pip 직접 설치를 허용하지 않으므로(PEP 668), 격리된 환경을 사용합니다." >&2
   if command -v pipx >/dev/null 2>&1; then
     pipx install --force --python "$PY" $EDITABLE "$ROOT[ocr]" || install_failed
     dedupe_cv pipx runpip rea-video
@@ -86,19 +86,19 @@ elif grep -qi "externally-managed" "$log"; then
     dedupe_cv "$VENV/bin/python" -m pip
     mkdir -p "$HOME/.local/bin"
     ln -sfn "$VENV/bin/rea-video" "$HOME/.local/bin/rea-video"
-    echo "已装到 ${VENV}，命令链接到 ~/.local/bin/rea-video"
-    case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "⚠ ~/.local/bin 不在 PATH 里，把它加进 shell 配置。" >&2 ;; esac
+    echo "${VENV}에 설치했고, 명령은 ~/.local/bin/rea-video에 링크했습니다"
+    case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "⚠ ~/.local/bin이 PATH에 없습니다. shell 설정에 추가하세요." >&2 ;; esac
   fi
 else
   install_failed
 fi
 
 if [ "$PLUGIN_COPY" -eq 1 ]; then
-  echo "done. 试试：rea-video --help"
+  echo "done. 실행해 보세요: rea-video --help"
   exit 0
 fi
 
-# ---- 链接 skill：只链到已经装了的 agent（都没装就链到 ~/.claude/skills） ----
+# ---- skill 링크: 이미 설치된 agent에만 링크한다(아무것도 없으면 ~/.claude/skills에 링크) ----
 targets=()
 for home in "$HOME/.claude" "$HOME/.codex" "$HOME/.agents" "$HOME/.gemini"; do
   [ -d "$home" ] && targets+=("$home/skills")
@@ -108,11 +108,11 @@ for dir in "${targets[@]}"; do
   mkdir -p "$dir"
   dest="$dir/rea-video"
   if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-    # ln -sfn 遇到真实目录会把链接建到它里面，还报成功
-    echo "⚠ $dest 是一个真实目录（旧的手动拷贝？），跳过。删掉或改名后重跑。" >&2
+    # ln -sfn은 실제 디렉터리를 만나면 그 안에 링크를 만들고도 성공으로 보고한다
+    echo "⚠ $dest 은(는) 실제 디렉터리입니다(예전에 수동으로 복사한 것?). 건너뜁니다. 삭제하거나 이름을 바꾼 뒤 다시 실행하세요." >&2
     continue
   fi
   ln -sfn "$ROOT/skills/rea-video" "$dest"
   echo "linked $dest"
 done
-echo "done. 试试：rea-video --help"
+echo "done. 실행해 보세요: rea-video --help"
