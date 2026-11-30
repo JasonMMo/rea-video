@@ -11,7 +11,7 @@ from ..i18n import LangDict, T, join, semi
 
 from .base import Aspect, Field, ShotCtx, field_table, filmed_shots, register, seen, weighted_mode
 
-SIZES = LangDict({"ecu": "大特写", "cu": "特写", "mcu": "近景", "ms": "中景", "fs": "全景", "ls": "远景"},
+SIZES = LangDict({"ecu": "익스트림 클로즈업", "cu": "클로즈업", "mcu": "근경", "ms": "중경", "fs": "전경", "ls": "원경"},
                  en={"ecu": "extreme close-up", "cu": "close-up", "mcu": "medium close-up", "ms": "medium shot", "fs": "full shot",
                      "ls": "wide shot"})
 # face height / frame height
@@ -32,10 +32,10 @@ def shot_size(face_h: float | None) -> str | None:
 
 class Framing(Aspect):
     def __init__(self):
-        super().__init__(key="framing", title="取景", title_en="Framing", shot_fields=[
-            Field("shot_size", "景别", "特写|近景|中景|全景|远景（按画面主体，人物按头肩/半身/全身）", en="shot size"),
-            Field("camera_angle", "机位角度", "平视|略俯拍|俯拍|顶拍（正上方俯拍桌面）|略仰拍|仰拍", prefer="seen", en="camera angle"),
-            Field("composition", "构图", "主体位置与留白（居中/三分线/对称/框中框），竖屏还是横屏", prefer="seen", en="composition"),
+        super().__init__(key="framing", title="구도", title_en="Framing", shot_fields=[
+            Field("shot_size", "샷 크기", "클로즈업|근경|중경|전경|원경(화면의 주 피사체 기준, 인물은 머리·어깨/반신/전신 기준)", en="shot size"),
+            Field("camera_angle", "카메라 각도", "눈높이|약간 부감|부감|탑뷰(책상 바로 위에서 내려다봄)|약간 앙각|앙각", prefer="seen", en="camera angle"),
+            Field("composition", "구도", "피사체 위치와 여백(중앙/삼분할선/대칭/프레임 속 프레임), 세로 화면인지 가로 화면인지", prefer="seen", en="composition"),
         ])
 
     def measure(self, ctx: ShotCtx) -> dict:
@@ -58,7 +58,7 @@ class Framing(Aspect):
         elif kind == "focus":
             out["shot_size"] = size_from(AREA_SIZES, area)
             out["shot_size_rough"] = True
-        out["position"] = T("居中", "centred") if abs(cx - 0.5) < 0.12 else (T("偏左", "left of centre") if cx < 0.5 else T("偏右", "right of centre"))
+        out["position"] = T("중앙", "centred") if abs(cx - 0.5) < 0.12 else (T("왼쪽 치우침", "left of centre") if cx < 0.5 else T("오른쪽 치우침", "right of centre"))
         return out
 
     def interpret(self, shot: dict) -> dict:
@@ -80,11 +80,11 @@ class Framing(Aspect):
         size, sizes = weighted_mode([(res[r["index"]].get("shot_size"), r["duration"]) for r in main])
         angle, angles = weighted_mode([(res[r["index"]].get("camera_angle"), r["duration"]) for r in main])
         subj, subjects = weighted_mode([(res[r["index"]].get("subject"), r["duration"]) for r in main])
-        lines = [T("取景：景别 ", "Framing: shot size ") + (join(f"{k} {v:.0%}" for k, v in list(sizes.items())[:3] if v >= 0.01) or T("未测出", "not measured"))
-                 + (semi() + T("机位角度 {a}", "camera angle {a}", a=angle) if angle else "")
-                 + {"face": semi() + T("主体是人脸（按脸高算景别）", "subject is a face (shot size from face height)"),
-                    "focus": semi() + T("主体是画面清晰区域（没有人脸，景别为估算）", "subject is the in-focus region (no face; shot size is an estimate)"),
-                    "frame": semi() + T("没找到明确主体", "no clear subject found")}.get(subj, "")]
+        lines = [T("구도: 샷 크기 ", "Framing: shot size ") + (join(f"{k} {v:.0%}" for k, v in list(sizes.items())[:3] if v >= 0.01) or T("측정 못 함", "not measured"))
+                 + (semi() + T("카메라 각도 {a}", "camera angle {a}", a=angle) if angle else "")
+                 + {"face": semi() + T("피사체는 얼굴(얼굴 높이로 샷 크기 계산)", "subject is a face (shot size from face height)"),
+                    "focus": semi() + T("피사체는 화면의 선명한 영역(얼굴 없음, 샷 크기는 추정)", "subject is the in-focus region (no face; shot size is an estimate)"),
+                    "frame": semi() + T("뚜렷한 피사체를 찾지 못함", "no clear subject found")}.get(subj, "")]
         return {"result": {"shot_size": size, "camera_angle": angle, "subject": subj},
                 "shot_sizes": sizes, "angles": angles, "subjects": subjects, "seconds": round(tot, 2), "lines": lines,
                 "fields": field_table(self, main, b, {"shot_size": size})}
