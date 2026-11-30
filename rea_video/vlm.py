@@ -53,7 +53,7 @@ class VLMConfig:
                    video_part=_video_part_from_env(), reasoning_effort=_effort_from_env())
 
     def describe(self) -> str:
-        host = re.sub(r"^https?://", "", self.base_url).split("/")[0].rsplit("@", 1)[-1]  # 去掉 user:pass@
+        host = re.sub(r"^https?://", "", self.base_url).split("/")[0].rsplit("@", 1)[-1]  # user:pass@ 제거
         return f"{','.join(self.models)} @ {host}"
 
 
@@ -90,8 +90,8 @@ def _effort_from_env() -> str:
     return effort
 
 
-SETUP_HINT = ("建议配置 VLM：设置 GEMINI_API_KEY 直接用 Gemini；用其他多模态模型（GPT-4o、豆包、Qwen-VL 等）时，"
-              "设置 REA_VLM_BASE_URL、REA_VLM_API_KEY、REA_VLM_MODEL。配好后加 --vlm 重跑")
+SETUP_HINT = ("VLM 설정 권장: GEMINI_API_KEY를 설정하면 Gemini를 바로 사용하고, 다른 멀티모달 모델(GPT-4o, Doubao, Qwen-VL 등)을 쓸 때는 "
+              "REA_VLM_BASE_URL, REA_VLM_API_KEY, REA_VLM_MODEL을 설정하세요. 설정한 뒤 --vlm을 붙여 다시 실행")
 SETUP_HINT_EN = ("configure a VLM: set GEMINI_API_KEY to use Gemini directly; for another multimodal model (GPT-4o, Doubao, Qwen-VL...), "
                  "set REA_VLM_BASE_URL, REA_VLM_API_KEY and REA_VLM_MODEL. Then rerun with --vlm")
 
@@ -102,7 +102,7 @@ def vlm_note(info: dict, review: dict | None = None) -> str:
 
     base = _vlm_note(info)
     if review and review.get("shots"):
-        seen = T("由 {by} 看图复核 {n}/{of} 个镜头，已并入结论", "{by} reviewed {n}/{of} shots by eye; merged into the verdict",
+        seen = T("{by}이(가) 그림을 보고 {n}/{of}개 샷을 재확인했으며 결론에 반영됨", "{by} reviewed {n}/{of} shots by eye; merged into the verdict",
                  by=review.get("by", "agent"), n=review["shots"], of=review.get("of", "?"))
         return seen if (info.get("status") or "off") == "off" else f"{base.split(semi())[0]}{semi()}{seen}"
     return base
@@ -114,24 +114,24 @@ def _vlm_note(info: dict) -> str:
     status = info.get("status") or ("ok" if info.get("used") else "off")
     asked, total = info.get("asked_shots", 0), info.get("total_shots", 0)
     # more shots than the call cap: the rest never went to the VLM, which "active" alone would hide
-    capped = T("；只送了 {a}/{n} 个镜头，其余只靠确定性取证（--max-vlm-shots 可调）",
+    capped = T("; 샷 {a}/{n}개만 전송했고 나머지는 결정적 분석에만 의존함(--max-vlm-shots로 조정 가능)",
                "; only {a}/{n} shots were sent, the rest rely on deterministic forensics (raise --max-vlm-shots)", a=asked, n=total) if 0 < asked < total else ""
     if status == "ok":
-        return T("VLM 已生效（{m}）", "VLM active ({m})", m=info.get("model", "")) + capped
+        return T("VLM 적용됨({m})", "VLM active ({m})", m=info.get("model", "")) + capped
     if status == "partial":
-        return T("VLM 部分生效（{m}：{ok}/{asked} 个镜头有结果，整片分析{w}）；失败的镜头只靠确定性取证",
+        return T("VLM 일부 적용({m}: {ok}/{asked}개 샷에 결과 있음, 전체 분석 {w}); 실패한 샷은 결정적 분석에만 의존",
                  "VLM partly active ({m}: {ok}/{asked} shots answered, whole-video pass {w}); failed shots rely on deterministic forensics only",
                  m=info.get("model", ""), ok=info.get("ok_shots", 0), asked=info.get("asked_shots", 0),
-                 w=(T("有", "succeeded") if info.get("whole_ok") else T("失败", "failed"))) + capped
-    limited = T("实拍/AI/3D 的区分只靠像素统计，可信度有限", "live action / AI / 3D are told apart from pixel statistics only, so confidence is limited")
+                 w=(T("있음", "succeeded") if info.get("whole_ok") else T("실패", "failed"))) + capped
+    limited = T("실사/AI/3D 구분이 픽셀 통계에만 의존하므로 신뢰도에 한계가 있음", "live action / AI / 3D are told apart from pixel statistics only, so confidence is limited")
     if status == "failed":
         err = (info.get("errors") or [""])[0]
-        return T("VLM 已请求但全部调用失败（{m}：{e}），本次等同未开 VLM；{l}。可稍后重试或换模型",
+        return T("VLM을 요청했지만 호출이 모두 실패({m}: {e}), 이번에는 VLM을 켜지 않은 것과 같음; {l}. 나중에 다시 시도하거나 모델 변경",
                  "VLM requested but every call failed ({m}: {e}), so this run is the same as no VLM; {l}. Retry later or switch models",
                  m=info.get("model", ""), e=err[:80], l=limited)
     if status == "not_configured":
-        return T("VLM 已请求但没找到配置，本次未开 VLM；{l}。{h}", "VLM requested but no configuration found, so this run had no VLM; {l}. {h}", l=limited, h=T(SETUP_HINT, SETUP_HINT_EN))
-    return T("未开 VLM；{l}。能看图的 agent：运行 rea-video review 逐镜看图并 apply-review 并入；否则{h}",
+        return T("VLM을 요청했지만 설정을 찾지 못해 이번에는 VLM 미사용; {l}. {h}", "VLM requested but no configuration found, so this run had no VLM; {l}. {h}", l=limited, h=T(SETUP_HINT, SETUP_HINT_EN))
+    return T("VLM 미사용; {l}. 그림을 볼 수 있는 agent: rea-video review로 샷별로 그림을 보고 apply-review로 반영; 그렇지 않으면 {h}",
              "No VLM; {l}. An agent that can see images: run rea-video review, look at each shot and merge with apply-review; otherwise {h}", l=limited, h=T(SETUP_HINT, SETUP_HINT_EN))
 
 
@@ -177,7 +177,7 @@ class VLMClient:
         self._lock = threading.Lock()
         host = re.sub(r"^https?://", "", cfg.base_url).split("/")[0].rsplit("@", 1)[-1].split(":")[0]
         if cfg.base_url.lower().startswith("http://") and host not in ("localhost", "127.0.0.1", "::1", "[::1]"):
-            LOG.warning("REA_VLM_BASE_URL 不是 https，API key 会明文发送到 %s", host)
+            LOG.warning("REA_VLM_BASE_URL이 https가 아니어서 API key가 %s에 평문으로 전송됩니다", host)
         if cache_dir:
             cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -305,64 +305,64 @@ class VLMClient:
         raise RuntimeError(f"all VLM models failed: {last}")
 
 
-SHOT_PROMPT = """你是视频制作逆向工程专家。判断这个镜头的「底层画面」是用什么方式制作的，并给出可复刻的描述。
-只依据你在画面里看到的证据；不确定时如实给出概率分布。
+SHOT_PROMPT = """당신은 영상 제작 역설계 전문가입니다. 이 샷의 「기본 화면」이 어떤 방식으로 제작되었는지 판단하고, 재현할 수 있는 설명을 제공하세요.
+화면에서 직접 본 증거에만 근거하고, 확실하지 않으면 확률 분포를 솔직하게 제시하세요.
 
-底层画面类别（label_probs 的 key，概率和为 1）：
-- live_action：真实摄像机/手机实拍（真实人物与环境、真实光影与物理、传感器噪声、手持抖动、对焦呼吸、运动模糊自然）
-- ai_video：AI 生成视频（文生/图生/参考生视频）。常见破绽：物体或手指形变、纹理"沸腾"闪烁、物理不合理、文字乱码、背景人物畸形、过于完美的光线与皮肤、动作缓慢漂浮、镜头结尾定格
-- avatar：数字人口播（一张人像被音频驱动说话，嘴型驱动、头部轻微摆动、身体几乎不动）
-- cg_3d：传统 3D 渲染（Blender/C4D/UE），几何干净、材质规则、光影一致、运动精确无形变
-- code_render：代码/模板渲染的画面（MG 动效、文字排版、UI、图表、PPT 式卡片、渐变/毛玻璃/霓虹辉光背景、分形和着色器生成的色场，以及暗底上的粒子/点云/线框数据可视化：Remotion/HTML/Canvas、Three.js、Manim、AE Plexus/Trapcode 这类按参数生成的图形）
-- screen_capture：屏幕录制或网页/应用截图（真实界面元素、光标、滚动）
-- still_motion：一张静态图片做推拉摇移（Ken Burns），画面内部无独立运动
-- static_hold：静帧定格（图片或卡片停留不动）
-- anim_2d：2D 动画（手绘逐帧、Live2D、AE/Spine 角色动画、扁平插画风动画）：线条和平涂色块、角色有骨骼或逐帧动作，常见"一拍二"（每两帧才变一次）
-- stop_motion：定格动画（黏土、毛毡、纸偶、乐高等实物逐帧拍摄）：真实材质和灯光、动作一顿一顿、帧间轻微闪烁、指纹和纹理细节
-- film_footage：剪进来的已有影视作品画面（电影、电视剧、网剧、竖屏短剧的片段，影视解说、混剪、名场面合集常见）：认得出的演员或剧集、专业剧组的布光和多机位、大量群演和成套布景、片头片尾字幕、台标或平台水印、嵌在黑边里的宽画幅
+기본 화면 분류(label_probs의 key, 확률 합은 1):
+- live_action: 실제 카메라/휴대폰 실사(실제 인물과 환경, 실제 빛과 물리, 센서 노이즈, 손떨림, 초점 호흡, 자연스러운 모션 블러)
+- ai_video: AI 생성 영상(텍스트/이미지/참조 기반 생성). 흔한 허점: 물체나 손가락 변형, 텍스처가 "끓는" 깜빡임, 물리적 부자연스러움, 깨진 글자, 배경 인물 기형, 지나치게 완벽한 조명과 피부, 느리게 떠다니는 동작, 샷 끝에서 멈춤
+- avatar: 디지털 휴먼 내레이션(인물 사진 한 장이 오디오로 구동되어 말함, 입 모양 구동, 머리가 살짝 흔들리고 몸은 거의 안 움직임)
+- cg_3d: 전통적 3D 렌더링(Blender/C4D/UE), 깔끔한 지오메트리, 규칙적인 재질, 일관된 빛과 그림자, 변형 없는 정확한 움직임
+- code_render: 코드/템플릿으로 렌더링한 화면(MG 모션, 글자 조판, UI, 차트, PPT식 카드, 그라데이션/간유리/네온 글로우 배경, 프랙털과 셰이더로 만든 색장, 어두운 바탕의 입자/점 구름/와이어프레임 데이터 시각화: Remotion/HTML/Canvas, Three.js, Manim, AE Plexus/Trapcode처럼 매개변수로 생성한 그래픽)
+- screen_capture: 화면 녹화나 웹/앱 캡처(실제 UI 요소, 커서, 스크롤)
+- still_motion: 정지 이미지 한 장을 줌/팬(Ken Burns)한 것, 화면 내부에 독립적인 움직임 없음
+- static_hold: 정지 화면 고정(이미지나 카드가 움직이지 않음)
+- anim_2d: 2D 애니메이션(손그림 프레임, Live2D, AE/Spine 캐릭터 애니메이션, 플랫 일러스트풍): 선과 평면 색, 캐릭터가 본이나 프레임 단위로 움직임, 흔히 "2프레임에 한 번" 변화
+- stop_motion: 스톱모션(점토, 펠트, 종이 인형, 레고 등 실물을 한 프레임씩 촬영): 실제 재질과 조명, 끊기는 동작, 프레임 간 미세한 깜빡임, 지문과 질감 디테일
+- film_footage: 잘라 넣은 기존 영상 작품 화면(영화, 드라마, 웹드라마, 세로형 숏드라마 클립, 영상 해설·믹스·명장면 모음에 흔함): 알아볼 수 있는 배우나 작품, 전문 제작진의 조명과 다중 카메라, 많은 엑스트라와 세트, 오프닝·엔딩 자막, 방송국 로고나 플랫폼 워터마크, 검은 띠 안의 와이드 화면
 
-如果画面是实拍或写实画面，再拆「怎么拍、怎么打光」（aspects 里各项），纯图形/文字/界面画面这些字段写"不适用"。
+화면이 실사나 사실적인 화면이면 「어떻게 찍고 어떻게 조명했는지」(aspects의 각 항목)도 분석하고, 순수 그래픽/글자/UI 화면은 해당 필드에 "해당 없음"이라고 쓰세요.
 
-另外判断画面里有没有「引入的真实素材」：实拍片段、真实照片、商品实拍图、品牌 Logo、网页/App 截图或录屏。
-请在 embedded_assets 里逐个列出。注意两种情况不同：画面本身由 AI 生成 / 3D 建模 / 实拍时，里面出现的商品、Logo、人物
-只是复刻要准备的参考（照样列出，系统会归为「参考素材」）；只有贴进版式里的录屏、截图、照片、视频片段才是真实像素。
+또한 화면에 「가져다 넣은 실제 소재」가 있는지 판단하세요: 실사 클립, 실제 사진, 상품 실사 사진, 브랜드 로고, 웹/앱 캡처나 화면 녹화.
+embedded_assets에 하나씩 나열하세요. 두 경우는 다릅니다: 화면 자체가 AI 생성 / 3D 모델링 / 실사일 때 그 안에 보이는 상품, 로고, 인물은
+재현에 준비할 참고일 뿐이고(그래도 나열하면 시스템이 「참고 소재」로 분류), 레이아웃에 붙여 넣은 화면 녹화, 캡처, 사진, 영상 클립만 실제 픽셀입니다.
 
-注意区分：卡通/3D 风格的 AI 视频（形变、闪烁、不精确）与真正的 3D 渲染（几何稳定、精确）；
-AI 生成的写实视频与实拍（看手、文字、背景细节、物理）；AI 生成的动画风视频（形变、线条游移）与真正的 2D 动画（线条稳定、按帧精确）；
-AI 仿定格风格（材质在帧间漂移）与真正的定格动画（同一实物、光照不变、只有逐帧位移）；
-影视片段（剪自已有的电影/电视剧/短剧：live_action 只用于视频作者或客户自己拍的画面）与 AI 短剧（脸过于完美且千人一面、手和文字出错、群演和背景稀少、物体形变）；"影视效果""剧情需要"这类免责声明在 AI 短剧解说里也常见，不能单独作为影视片段的证据；
-暗底发光粒子拼成的器官、人体、地球、分子等科普画面是代码渲染（粒子系统），不是 3D 实体模型，也不是 AI 视频或实拍：亮部由成千上万个点或细线组成、没有连续的明暗表面，常配 HUD 式章节牌和引线标注。
-代码绘制的画面没有材质纹理：大面积平滑渐变、纯色块、辉光、毛玻璃卡片、CSS 3D 翻转卡片都是代码渲染，不是 3D 渲染（3D 渲染有布料/木纹/金属等材质、有投影和物体间的光影关系）；分形缩放、plasma 之类彩虹色场是着色器生成，不是实拍或 AI 视频。
+구분에 주의: 카툰/3D풍 AI 영상(변형, 깜빡임, 부정확)과 진짜 3D 렌더링(지오메트리 안정, 정확);
+AI가 생성한 사실적 영상과 실사(손, 글자, 배경 디테일, 물리를 확인); AI 애니메이션풍 영상(변형, 선이 흔들림)과 진짜 2D 애니메이션(선이 안정적, 프레임 단위로 정확);
+AI 가짜 스톱모션(재질이 프레임 사이에서 변함)과 진짜 스톱모션(같은 실물, 조명 불변, 프레임 단위 위치 이동만);
+영상물 클립(기존 영화/드라마/숏드라마에서 잘라 옴: live_action은 영상 제작자나 고객이 직접 찍은 화면에만 사용)과 AI 숏드라마(얼굴이 지나치게 완벽하고 비슷비슷함, 손과 글자 오류, 엑스트라와 배경이 적음, 물체 변형); "영상 효과", "극 전개상 필요" 같은 면책 문구는 AI 숏드라마 해설에도 흔하므로 그것만으로 영상물 클립의 증거가 되지 않음;
+어두운 바탕에서 빛나는 입자로 만든 장기, 인체, 지구, 분자 등의 과학 화면은 코드 렌더링(입자 시스템)이며 3D 실체 모델도 AI 영상이나 실사도 아님: 밝은 부분이 수만 개의 점이나 가는 선으로 이루어지고 연속적인 명암 표면이 없으며, 흔히 HUD식 챕터 패널과 지시선 주석이 붙음.
+코드로 그린 화면에는 재질 텍스처가 없음: 넓은 매끄러운 그라데이션, 단색 블록, 글로우, 간유리 카드, CSS 3D 뒤집기 카드는 모두 코드 렌더링이며 3D 렌더링이 아님(3D 렌더링에는 천/나뭇결/금속 같은 재질, 그림자와 물체 간 빛 관계가 있음); 프랙털 줌, plasma 같은 무지갯빛 색장은 셰이더 생성이며 실사나 AI 영상이 아님.
 
-实拍（或定格）画面如果被 AI 二次加工过，在 ai_edits 里逐个列出：换脸、对口型/改台词、整段风格化重绘、AI 换装、抠像换背景/绿幕、
-加删换物体、美颜瘦脸。依据要写看得到的破绽（脸部边缘、嘴型和下巴不跟、头发与背景交界、光线不一致）。没有就写 []。
+실사(또는 스톱모션) 화면이 AI로 2차 가공되었다면 ai_edits에 하나씩 나열하세요: 얼굴 교체, 입 모양 맞추기/대사 변경, 전체 스타일 리드로잉, AI 의상 교체, 누끼 배경 교체/그린 스크린,
+물체 추가·삭제·교체, 뷰티·얼굴 보정. 근거로 눈에 보이는 허점(얼굴 가장자리, 입 모양과 턱이 따로 놂, 머리카락과 배경 경계, 빛 불일치)을 쓰세요. 없으면 []로 쓰세요.
 
 <<PERFORMANCE>>
 
-确定性分析给出的参考信号（可能有误，以画面为准）：
+결정적 분석이 제공하는 참고 신호(틀릴 수 있으며 화면이 우선):
 {hints}
 
-只返回 JSON，不要任何其他文字：
+JSON만 반환하고 다른 글은 쓰지 마세요:
 {{
   "label_probs": {{"live_action": 0, "ai_video": 0, "avatar": 0, "cg_3d": 0, "code_render": 0, "screen_capture": 0, "still_motion": 0, "static_hold": 0, "anim_2d": 0, "stop_motion": 0, "film_footage": 0}},
   "image_source": "ai_image|photo|graphic|screenshot|unknown",
-  "evidence": ["具体可见证据，尽量指明位置/时间"],
-  "generator_guess": "可能的生成模型或工具（如 Seedance/Kling/Veo/Hailuo/Blender/Remotion/剪映 模板），无法判断写 unknown",
-  "description": "镜头内容：主体、动作、场景、景别、运镜、光线；代码渲染画面写清图形元素是什么（粒子/渐变/图表/卡片/文字/矢量图形）、拼成什么形状、颜色、怎么动（进场方式、流向、变形、镜头推/环绕）、文字和数字组件在哪",
-  "shot_size": "特写|近景|中景|全景|远景",
-  "camera_move": "固定|推|拉|摇|移|跟|环绕|手持（参考 hints 里的实测 camera_traj 与 net_zoom_pct；camera_traj 只是线索：人物前后移动、手持晃动和漏检的切镜都会让它误报，和画面对不上时以画面为准）",
-  "style": "四维画风与质感关键词：①渲染介质（严格区分：无描边 3D CG 光追硬表面/次表面渲染、真机实拍光学、2.5D 厚涂插画、2D 线稿平涂，严禁把无描边 3D CG 泛化写成二次元插画）②材质微观肌理（如皮肤毛孔、织物经纬、拉丝/磨损金属、水体植被颗粒）③光影反差（如高反差暗调逆光、柔光漫射、硬朗轮廓光）④镜头光学特征（如前景失焦遮挡、大光圈散景光斑 Bokeh、高光辉光溢出 Bloom）",
-  "overlay_text": ["后期叠加在画面上的文字（字幕/标题），不含场景里的实物文字"],
+  "evidence": ["눈에 보이는 구체적 증거, 가능하면 위치/시간 명시"],
+  "generator_guess": "추정 생성 모델이나 도구(Seedance/Kling/Veo/Hailuo/Blender/Remotion/CapCut 템플릿 등), 판단 불가면 unknown",
+  "description": "샷 내용: 피사체, 동작, 장면, 샷 크기, 카메라 움직임, 빛; 코드 렌더링 화면은 그래픽 요소가 무엇인지(입자/그라데이션/차트/카드/글자/벡터 도형), 어떤 형태를 이루는지, 색, 움직임(등장 방식, 흐름 방향, 변형, 카메라 푸시/오빗), 글자와 숫자 컴포넌트 위치를 명확히 작성",
+  "shot_size": "클로즈업|근경|중경|전경|원경",
+  "camera_move": "고정|푸시 인|풀 아웃|팬|트랙|팔로우|오빗|핸드헬드(hints의 실측 camera_traj와 net_zoom_pct 참고; camera_traj는 단서일 뿐: 인물의 전후 이동, 손떨림, 놓친 컷 때문에 오탐할 수 있으니 화면과 맞지 않으면 화면이 우선)",
+  "style": "4차원 화풍·질감 키워드: ①렌더 매체(엄격히 구분: 외곽선 없는 3D CG 레이트레이싱 하드 서피스/서브서피스 렌더, 실기 실사 광학, 2.5D 두껍게 칠한 일러스트, 2D 선화 평면 채색. 외곽선 없는 3D CG를 2차원 일러스트로 뭉뚱그리면 안 됨) ②재질의 미세 질감(피부 모공, 직물 씨실날실, 헤어라인/마모 금속, 수면·식생 입자 등) ③빛 대비(고대비 로우키 역광, 부드러운 확산광, 날카로운 윤곽광 등) ④렌즈 광학 특징(전경 흐림 가림, 대구경 보케 Bokeh, 하이라이트 번짐 Bloom)",
+  "overlay_text": ["후반에 화면에 얹은 글자(자막/제목), 장면 속 실물 글자는 제외"],
   "aspects": <<SHOT_ASPECTS>>,
-  "material_origin": "real|ai_generated|rendered|mixed（画面主要来自真实素材 / AI 生成 / 制作方渲染 / 混合）",
-  "embedded_assets": [{{"kind": "real_footage|photo|screenshot|screen_recording|product_photo|logo|ai_image", "description": "是什么、在画面哪里", "is_real_material": true}}],
-  "ai_edits": [{{"kind": "face_swap|lip_sync|restyle|outfit_swap|bg_replace|object_edit|beautify", "evidence": "看到的破绽"}}],
+  "material_origin": "real|ai_generated|rendered|mixed(화면이 주로 실제 소재 / AI 생성 / 제작자 렌더 / 혼합)",
+  "embedded_assets": [{{"kind": "real_footage|photo|screenshot|screen_recording|product_photo|logo|ai_image", "description": "무엇이며 화면 어디에 있는지", "is_real_material": true}}],
+  "ai_edits": [{{"kind": "face_swap|lip_sync|restyle|outfit_swap|bg_replace|object_edit|beautify", "evidence": "눈에 보이는 허점"}}],
   "performance": {{"who": "", "emotion": "", "intensity": "low|mid|high", "face": "", "body": "", "arc": [], "voice": "", "key": false, "move": "", "movers": 0, "full_body": null, "backdrop": "", "en": ""}},
   "replication": {{
-    "image_prompt": "复刻首帧的中文图像提示词：写清景别、机位俯仰、主体在画面中的位置与朝向，以及四维质感（渲染介质、材质微观肌理、光影反差、前景虚化/散景 Bokeh/辉光 Bloom；无描边 3D CG 须写明无黑色描边线稿），具体可执行；有人物时写首帧自然神态",
-    "video_prompt": "复刻该镜头的中文视频提示词：参考实测运动信号（camera_traj 与 motion_regime；camera_traj 只是线索：人物前后移动、手持晃动和漏检的切镜都会让它误报，和画面对不上时以画面为准）写清动作过程、环境次级物理动态、结束状态与运镜方向幅度；当 motion_regime=anchored_pose 时说明主体核心姿态与朝向保持锚定，动态主要来自运镜视差及风吹发丝衣摆/水流/光影粒子/微表情，足量写出这些次级动态但严禁脑补未发生的转身、迈步或抬手等大幅肢体动作；当 motion_regime=articulated_action 时按起止帧真实变化写清肢体动作轨迹与落幅；面部表情写克制可见肌肉变化，只写正向内容，不写否定句",
+    "image_prompt": "첫 프레임 재현용 한국어 이미지 프롬프트: 샷 크기, 카메라 앵글, 피사체의 화면 속 위치와 방향, 4차원 질감(렌더 매체, 재질 미세 질감, 빛 대비, 전경 흐림/보케 Bokeh/번짐 Bloom; 외곽선 없는 3D CG는 검은 외곽선이 없다고 명시)을 구체적이고 실행 가능하게 작성; 인물이 있으면 첫 프레임의 자연스러운 표정 작성",
+    "video_prompt": "이 샷 재현용 한국어 영상 프롬프트: 실측 움직임 신호(camera_traj와 motion_regime; camera_traj는 단서일 뿐: 인물의 전후 이동, 손떨림, 놓친 컷 때문에 오탐할 수 있으니 화면과 맞지 않으면 화면이 우선)를 참고해 동작 과정, 환경의 2차 물리 움직임, 끝 상태, 카메라 움직임의 방향과 크기를 작성; motion_regime=anchored_pose면 피사체의 핵심 자세와 방향이 고정되고 움직임은 주로 카메라 시차와 바람에 날리는 머리카락·옷자락/물 흐름/빛 입자/미세 표정에서 온다고 설명하고 이런 2차 움직임을 충분히 쓰되, 일어나지 않은 돌아서기, 걷기, 손 들기 같은 큰 동작은 절대 지어내지 말 것; motion_regime=articulated_action이면 시작·끝 프레임의 실제 변화에 따라 팔다리 동작 궤적과 마무리를 작성; 얼굴 표정은 절제된 눈에 보이는 근육 변화로 쓰고, 긍정문으로만 쓰며 부정문 금지",
     "video_prompt_en": "same video prompt in English (use measured camera_traj and motion_regime as hints, the frames win when they disagree; preserve full secondary physics and 3D parallax without inventing unmeasured limb/torso actions)",
-    "motion_prompt": "图生视频（首帧/首尾帧模式）的纯动态提示词：只写主体接下来的真实运动变化、环境物理动态（风动/流体/粒子/光影变化）、结束状态和运镜方向幅度，不重复描述首帧图里已有的静态外貌、服饰和布景",
+    "motion_prompt": "이미지→영상(첫 프레임/첫·끝 프레임 모드)용 순수 움직임 프롬프트: 피사체의 앞으로의 실제 움직임 변화, 환경의 물리 움직임(바람/유체/입자/빛 변화), 끝 상태, 카메라 움직임의 방향과 크기만 쓰고, 첫 프레임 이미지에 이미 있는 정적인 외모, 의상, 배경은 반복하지 않음",
     "motion_prompt_en": "same motion-only prompt in English (verified action progression, secondary physics, end state and camera trajectory only, without repeating static look/scene)"
   }}
 }}"""
@@ -370,14 +370,14 @@ AI 仿定格风格（材质在帧间漂移）与真正的定格动画（同一�
 
 # appended to SHOT_PROMPT when one clip covers several jump-cut pieces of the same take
 # which clip the shot pass gets: with its sound when someone speaks in it, so the delivery is heard, not read off lips
-SOUND_NOTE = "\n这段片段带原声：performance.voice 按听到的写（语气、语速、音量、停顿、句尾上扬还是下沉），不要只看口型猜。\n"
-SILENT_NOTE = "\n这一段没检测到人声，片段不带声音：performance.voice 留空。\n"
+SOUND_NOTE = "\n이 클립에는 원본음이 있습니다: performance.voice는 들리는 대로 쓰고(말투, 속도, 음량, 멈춤, 문장 끝이 올라가는지 내려가는지), 입 모양만 보고 추측하지 마세요.\n"
+SILENT_NOTE = "\n이 구간에서는 사람 목소리가 감지되지 않아 클립에 소리를 넣지 않았습니다: performance.voice는 비워 두세요.\n"
 
 TAKE_NOTE = """
-这段片子是同一机位、同一条素材剪成的 {n} 段（跳剪），后面几段从片段开头后 {cuts} 秒开始。
-制作方式、拍法和素材（label_probs、aspects、embedded_assets 等）对整段给一次即可；
-另外加一个 segments 数组，按顺序给每一段的内容，共 {n} 项：
-"segments": [{{"description": "这一段的主体、动作和结束状态", "replication": {{"video_prompt": "复刻这一段的中文视频提示词", "video_prompt_en": "same in English", "motion_prompt": "首帧模式纯动态中文提示词", "motion_prompt_en": "motion-only in English"}}}}]
+이 영상은 같은 카메라 위치의 같은 소재를 {n}개 구간(점프 컷)으로 자른 것이며, 뒤의 구간들은 클립 시작 {cuts}초 후에 시작합니다.
+제작 방식, 촬영법, 소재(label_probs, aspects, embedded_assets 등)는 전체에 대해 한 번만 답하면 됩니다.
+추가로 segments 배열에 각 구간의 내용을 순서대로 총 {n}개 항목으로 쓰세요:
+"segments": [{{"description": "이 구간의 피사체, 동작, 끝 상태", "replication": {{"video_prompt": "이 구간 재현용 한국어 영상 프롬프트", "video_prompt_en": "same in English", "motion_prompt": "첫 프레임 모드용 순수 움직임 한국어 프롬프트", "motion_prompt_en": "motion-only in English"}}}}]
 """
 
 
@@ -399,51 +399,51 @@ def take_results(raw: dict, n: int) -> list[dict]:
     return out
 
 
-WHOLE_PROMPT = """你是短视频拆解专家。完整观看并**仔细收听**这条视频，拆解它的结构、文案、声音与整体制作方式。
-声音要拆到可以复刻：旁白是真人还是 TTS、音色；背景音乐的风格/情绪/节奏/是否 AI 生成或知名歌曲；
-判断音乐来源时结合视频形式：AI 音乐 MV（整片一首歌、歌词唱的就是画面内容）大概率是 AI 生成的歌；普通视频的垫底配乐大概率是现成曲库；
-能认出歌名就写出来；lyrics_match_content 表示歌词是否在唱这条视频的具体内容/角色/商品。
-每一个音效出现的时间点、类型，以及它对应画面上的什么事件。
-剪辑包装要拆全：字幕之外的花字、标题、章节牌、标签（含跟着物体走的标注）逐个列出时间、样式和动画；
-后期贴上去的表情包、GIF 动图、emoji、贴纸、画中画小窗、箭头圈注逐个列出出现/消失时间和位置（画面本身的内容不算）。
-角色要跨镜头认成同一个：给每个主要角色（人、动物、卡通形象、数字人、作为主角的商品）一个编号，外观写到能据此把同一个角色再画出来；场景同理（同一地点不同机位算一个场景）；道具 / 商品 / Logo 单独列。
-结构要拆出叙事线：segments 每一段除了写 beat（这一段在讲什么，一句话），还要在 role 里选它在叙事上的作用：
+WHOLE_PROMPT = """당신은 숏폼 영상 분석 전문가입니다. 이 영상을 끝까지 보고 **주의 깊게 들은 뒤**, 구성, 카피, 소리, 전체 제작 방식을 분석하세요.
+소리는 재현할 수 있을 만큼 분석: 내레이션이 사람인지 TTS인지와 음색; 배경음악의 스타일/분위기/리듬/AI 생성 또는 유명 곡 여부;
+음악 출처를 판단할 때 영상 형식을 함께 고려: AI 뮤직비디오(전체가 노래 한 곡, 가사가 화면 내용 그대로)는 AI 생성 노래일 가능성이 높고, 일반 영상의 배경음악은 기존 라이브러리일 가능성이 높음;
+곡명을 알아들을 수 있으면 쓰고, lyrics_match_content는 가사가 이 영상의 구체적인 내용/캐릭터/상품을 노래하는지를 나타냄.
+모든 효과음의 발생 시점, 종류, 화면의 어떤 사건에 대응하는지.
+편집 패키징은 빠짐없이: 자막 외의 꾸밈 글자, 제목, 챕터 패널, 태그(물체를 따라다니는 주석 포함)를 하나씩 시간, 스타일, 애니메이션과 함께 나열;
+후반에 붙인 이모티콘, GIF, emoji, 스티커, 화면 속 화면 창, 화살표·동그라미 주석은 등장/사라짐 시간과 위치를 하나씩 나열(화면 자체의 내용은 제외).
+캐릭터는 샷이 달라도 같은 인물로 인식: 주요 캐릭터(사람, 동물, 카툰 캐릭터, 디지털 휴먼, 주인공인 상품)마다 번호를 붙이고, 같은 캐릭터를 다시 그릴 수 있을 정도로 외모를 작성; 장면도 마찬가지(같은 장소의 다른 카메라 위치는 한 장면); 소품 / 상품 / 로고는 따로 나열.
+구성은 서사 흐름을 분석: segments의 각 구간에는 beat(이 구간이 무엇을 말하는지 한 문장) 외에, role에서 서사상의 역할을 선택:
 <<NARRATIVE_ROLES>>
-已检测到的镜头切分（秒，按顺序即镜头 #1、#2…）：{shots}
+감지된 샷 분할(초, 순서대로 샷 #1, #2…): {shots}
 
-只返回 JSON：
+JSON만 반환하세요:
 {{
-  "summary": "一句话概括",
-  "format": "口播|剧情|商品展示|知识讲解|MV|混剪|影视解说|其他",
-  "hook": "开头 3 秒如何抓人",
-  "highlights": ["这条视频能火 / 能卖货的关键做法，2–4 条，每条写手法 + 在哪一秒 + 为什么有效，不写空话"],
-  "segments": [{{"start": 0.0, "end": 3.0, "role": "<<NARRATIVE_ENUM>>", "beat": "这一段在讲什么（一句话，换个题材也能照着写的那种）", "copy": "这一段的旁白/字幕文案", "audio": "人声/音乐/音效"}}],
-  "narration": {{"type": "tts|human|none|mixed", "voice": "性别/年龄感/音色", "style": "语速、情绪、口癖", "language": "zh|en|...",
-                 "lines": [{{"start": 0.0, "end": 2.0, "speaker": "角色编号或 旁白", "text": "台词/旁白原文",
-                            "delivery": "这句的语气、语速、音量、停顿（压低声音 / 带笑 / 急促 / 叹气）；和上一句一样就留空"}}]}},
-  "music": {{"present": true, "segments": [{{"start": 0.0, "end": 10.0}}], "style": "风格", "genre": "流派", "mood": "情绪",
-            "instruments": ["主要乐器"], "bpm_estimate": 0, "has_vocals": false,
-            "source_guess": "ai_generated|stock_library|popular_song|original|unknown", "song_guess": "若是知名歌曲写歌名，否则空",
-            "lyrics_excerpt": "若有人声演唱，摘几句歌词", "lyrics_match_content": false,
+  "summary": "한 문장 요약",
+  "format": "내레이션|스토리|상품 소개|지식 해설|MV|믹스|영상 해설|기타",
+  "hook": "처음 3초가 어떻게 시선을 잡는지",
+  "highlights": ["이 영상이 뜨거나 팔리게 하는 핵심 기법 2–4개, 각각 기법 + 몇 초 + 효과가 있는 이유, 빈말 금지"],
+  "segments": [{{"start": 0.0, "end": 3.0, "role": "<<NARRATIVE_ENUM>>", "beat": "이 구간이 말하는 것(한 문장, 주제를 바꿔도 따라 쓸 수 있게)", "copy": "이 구간의 내레이션/자막 카피", "audio": "목소리/음악/효과음"}}],
+  "narration": {{"type": "tts|human|none|mixed", "voice": "성별/연령대/음색", "style": "속도, 감정, 말버릇", "language": "ko|zh|en|...",
+                 "lines": [{{"start": 0.0, "end": 2.0, "speaker": "캐릭터 번호 또는 내레이션", "text": "대사/내레이션 원문",
+                            "delivery": "이 문장의 말투, 속도, 음량, 멈춤(낮춘 목소리 / 웃으며 / 다급하게 / 한숨); 앞 문장과 같으면 비움"}}]}},
+  "music": {{"present": true, "segments": [{{"start": 0.0, "end": 10.0}}], "style": "스타일", "genre": "장르", "mood": "분위기",
+            "instruments": ["주요 악기"], "bpm_estimate": 0, "has_vocals": false,
+            "source_guess": "ai_generated|stock_library|popular_song|original|unknown", "song_guess": "유명 곡이면 곡명, 아니면 비움",
+            "lyrics_excerpt": "사람이 노래하면 가사 몇 줄", "lyrics_match_content": false,
             "ending": "natural_end|fade_out|hard_cut",
             "beat_synced_cuts": false}},
-  "sfx": [{{"t": 0.0, "type": "whoosh|pop|ding|click|typing|impact|laugh|applause|notification|cash|other", "description": "听到的声音",
+  "sfx": [{{"t": 0.0, "type": "whoosh|pop|ding|click|typing|impact|laugh|applause|notification|cash|other", "description": "들리는 소리",
            "sync_with": "cut|text_pop|action|transition|none"}}],
-  "ambience": "环境声（街道、室内、无）",
-  "mix": "人声/BGM/音效的音量关系，是否有人声出现时压低音乐（ducking）",
-  "subtitles": {{"present": true, "style": "字体/描边/颜色/位置/逐字高亮等"}},
-  "text_effects": [{{"t": 0.0, "text": "花字/标题/标签上的字", "kind": "花字|标题|章节牌|标签|弹幕", "style": "字体、颜色、描边、底框、大小",
-                    "animation": "弹出/缩放/抖动/打字机/逐字高亮/滑入/无"}}],
-  "stickers": [{{"t0": 0.0, "t1": 1.0, "what": "表情包/GIF 动图/emoji/静态贴纸/画中画小窗/箭头圈注", "where": "画面位置",
-                "description": "贴的是什么", "animated": true}}],
-  "style": "整体视觉风格与调色：画风、质感、色调、可参照的风格（如皮克斯 / 胶片感 / ins 风）",
-  "characters": [{{"id": "A", "name": "称呼（角色名 / 商品名 / 主播 / 旁白者）", "kind": "person|animal|cartoon|avatar|product|other",
-                  "look": "外观：体型、发型或毛色、服装、配饰、标志性特征", "role": "在视频里的作用（主角 / 配角 / 被介绍的商品 / 旁白）",
-                  "voice": "有台词时的音色，没有留空", "shots": [1, 2]}}],
-  "scenes": [{{"id": "S1", "where": "地点 / 环境", "when": "白天|夜晚|室内|不明", "look": "布景、色调、光线", "shots": [1, 2]}}],
-  "props": [{{"name": "道具 / 商品 / Logo / 文件", "note": "出现在哪、起什么作用", "shots": [1]}}],
+  "ambience": "환경음(거리, 실내, 없음)",
+  "mix": "목소리/BGM/효과음의 음량 관계, 목소리가 나올 때 음악을 낮추는지(ducking)",
+  "subtitles": {{"present": true, "style": "글꼴/외곽선/색/위치/글자별 하이라이트 등"}},
+  "text_effects": [{{"t": 0.0, "text": "꾸밈 글자/제목/태그의 글자", "kind": "꾸밈 글자|제목|챕터 패널|태그|흐르는 댓글", "style": "글꼴, 색, 외곽선, 바탕 상자, 크기",
+                    "animation": "팝업/확대/흔들림/타자기/글자별 하이라이트/슬라이드 인/없음"}}],
+  "stickers": [{{"t0": 0.0, "t1": 1.0, "what": "이모티콘/GIF/emoji/정지 스티커/화면 속 화면/화살표·동그라미 주석", "where": "화면 속 위치",
+                "description": "무엇을 붙였는지", "animated": true}}],
+  "style": "전체 시각 스타일과 색보정: 화풍, 질감, 색조, 참고할 만한 스타일(픽사 / 필름 느낌 / 인스타 감성 등)",
+  "characters": [{{"id": "A", "name": "호칭(캐릭터명 / 상품명 / 진행자 / 내레이터)", "kind": "person|animal|cartoon|avatar|product|other",
+                  "look": "외모: 체형, 머리 모양이나 털색, 의상, 액세서리, 특징", "role": "영상에서의 역할(주인공 / 조연 / 소개되는 상품 / 내레이션)",
+                  "voice": "대사가 있으면 음색, 없으면 비움", "shots": [1, 2]}}],
+  "scenes": [{{"id": "S1", "where": "장소 / 환경", "when": "낮|밤|실내|불명", "look": "세트, 색조, 빛", "shots": [1, 2]}}],
+  "props": [{{"name": "소품 / 상품 / 로고 / 문서", "note": "어디에 나오고 어떤 역할인지", "shots": [1]}}],
   "aspects": <<VIDEO_ASPECTS>>,
-  "overall_production": "整体制作方式判断（实拍/AI生成/代码渲染/混合）与理由",
+  "overall_production": "전체 제작 방식 판단(실사/AI 생성/코드 렌더링/혼합)과 이유",
   "warnings": []
 }}"""
 
@@ -465,7 +465,7 @@ def shot_hints(features: dict, facts: dict, det_top: str, det_prob: float) -> st
     parts = [f"{k}={features.get(k):.3g}" if isinstance(features.get(k), float) else f"{k}={features.get(k)}"
              for k in keys if features.get(k) is not None or k in ("noise_sigma", "camera", "dup_ratio")]
     parts.append(f"temporal_family={facts.get('temporal_family')}, pulldown={facts.get('pulldown')}, graphic_score={facts.get('graphic_score')}, fine_dark={facts.get('fine_dark')}, vector_fill={facts.get('vector_fill')}")
-    parts.append(f"确定性初判={det_top} ({det_prob:.0%})")
+    parts.append(f"결정적 1차 판단={det_top} ({det_prob:.0%})")
     return "; ".join(parts)
 
 
@@ -591,7 +591,8 @@ def prompt_lang_note() -> str:
     if lang() == "en":
         return ("\n\nWrite every free-text value (evidence, description, style, summary, copy, prompts, aspects answers) in English. "
                 "Keep enum values exactly as listed. `image_prompt` and `video_prompt` in English; `video_prompt_en` may repeat it.")
-    return ""
+    return ("\n\n모든 자유 텍스트 값(evidence, description, style, summary, copy, prompts, aspects 답변)은 한국어로 작성하세요. "
+            "열거형 값은 목록 그대로 두세요.")
 
 
 def make_client(cache_dir: Path | None = None):
