@@ -11,7 +11,7 @@ import json
 from ..i18n import T, semi
 
 from . import framing, camera, lighting, grade, editing, fmt  # noqa: F401  (registration order matters)
-from .base import FILMED, OWN_FILMED, PHOTOGRAPHIC, REGISTRY, ShotCtx, get
+from .base import OWN_FILMED, PHOTOGRAPHIC, REGISTRY, ShotCtx, get
 from .subject import subject
 
 __all__ = ["REGISTRY", "OWN_FILMED", "PHOTOGRAPHIC", "measure_shot", "finalize", "prompt_block", "review_template", "review_guide", "clean_answers",
@@ -108,15 +108,15 @@ def shooting_plan(b: dict) -> dict:
     fr, cam, li, ed, fo = (A.get(k) or {} for k in ("framing", "camera", "lighting", "editing", "format"))
     steps = []
     if fo:
-        steps.append(T("形式：{f}", "Format: {f}", f=fmt.FORMAT_ZH[fo["result"]["format"]].split("（")[0].split(" (")[0]))
+        steps.append(T("형식: {f}", "Format: {f}", f=fmt.FORMAT_ZH[fo["result"]["format"]].split("（")[0].split(" (")[0]))
     if fr.get("result", {}).get("shot_size"):
-        steps.append(T("取景：以{s}为主", "Framing: mostly {s}", s=fr["result"]["shot_size"])
+        steps.append(T("구도: {s} 위주", "Framing: mostly {s}", s=fr["result"]["shot_size"])
                      + (T("，{a}", ", {a}", a=fr["result"]["camera_angle"]) if fr["result"].get("camera_angle") else ""))
     if cam.get("lines"):
         steps.append(cam["lines"][0])
     st = li.get("setup") or {}
     if st:
-        steps.append(T("布光：{n}——{d}", "Lighting: {n} — {d}", n=st["name"], d=st["detail"]))
+        steps.append(T("조명: {n} — {d}", "Lighting: {n} — {d}", n=st["name"], d=st["detail"]))
     if ed.get("lines"):
         steps.append(ed["lines"][0])
     return {"steps": steps, "gear": st.get("gear", [])}
@@ -150,8 +150,8 @@ def shot_text(r: dict, brief: bool = False) -> str:
         return semi().join(p for p in (fr.get("shot_size"), fr.get("camera_angle"), support.split("（")[0].split(" (")[0],
                                          li.get("setup_name")) if p)
     parts = [fr.get("shot_size"), fr.get("camera_angle"), cam.get("support_zh"),
-             li.get("setup_name"), li.get("key_direction") and T("主光{k}", "key light {k}", k=li["key_direction"]),
-             li.get("ratio") and T("光比{r}", "lighting ratio {r}", r=li["ratio"]), li.get("quality")]
+             li.get("setup_name"), li.get("key_direction") and T("주광 {k}", "key light {k}", k=li["key_direction"]),
+             li.get("ratio") and T("광비 {r}", "lighting ratio {r}", r=li["ratio"]), li.get("quality")]
     return semi().join(p for p in parts if p)
 
 
@@ -160,9 +160,9 @@ def visual_shot_text(r: dict) -> str:
     asp = r.get("aspects") or {}
     fr, cam, li, gr = ((asp.get(k) or {}).get("result") or {} for k in ("framing", "camera", "lighting", "grade"))
     parts = [fr.get("shot_size"), fr.get("camera_angle"), fr.get("position"),
-             cam.get("move") and T("运镜{m}", "camera {m}", m=cam["move"]),
-             li.get("key_direction") and T("主光{k}", "key light {k}", k=li["key_direction"]),
-             li.get("quality"), gr.get("tone") and T("色调{t}", "{t} tone", t=gr["tone"])]
+             cam.get("move") and T("카메라 움직임 {m}", "camera {m}", m=cam["move"]),
+             li.get("key_direction") and T("주광 {k}", "key light {k}", k=li["key_direction"]),
+             li.get("quality"), gr.get("tone") and T("색조 {t}", "{t} tone", t=gr["tone"])]
     return semi().join(p for p in parts if p)
 
 
@@ -172,7 +172,7 @@ def _src(row: dict) -> str:
     """Who said what. A source that agrees with the verdict is named only; one that differs shows its own value."""
     final = str(row.get("final", "")).strip()
     bits = []
-    for key, name in (("measured", T("测量", "measured")), ("vlm", "VLM"), ("agent", T("看图", "agent review"))):
+    for key, name in (("measured", T("측정", "measured")), ("vlm", "VLM"), ("agent", T("그림 확인", "agent review"))):
         v = row.get(key)
         if v in (None, ""):
             continue
@@ -188,30 +188,30 @@ def report_md(b: dict, user: bool = False) -> list[str]:
     if not any(A.get(a.key) for a in REGISTRY):
         return []
     li = A.get("lighting") or {}
-    L = ["", T("## 拍法与打光", "## Camera and lighting") if user else T("## 拍法、打光与剪辑", "## Camera, lighting and editing"), ""]
+    L = ["", T("## 촬영 기법과 조명", "## Camera and lighting") if user else T("## 촬영 기법, 조명, 편집", "## Camera, lighting and editing"), ""]
     seen_light = str(((b.get("review_aspects") or {}).get("lighting") or {}).get("lighting_overall") or "")
     for a in REGISTRY:
         lines = (A.get(a.key) or {}).get("lines", [])
         if user and a.key == "editing":
             continue
         if user and a.key == "lighting" and seen_light:
-            lines = [T("打光：{l}（看图判断；像素测量见下方折叠）", "Lighting: {l} (image reading; pixel measurements in the fold below)", l=seen_light)]
+            lines = [T("조명: {l}(그림을 보고 판단; 픽셀 측정은 아래 접힌 항목 참조)", "Lighting: {l} (image reading; pixel measurements in the fold below)", l=seen_light)]
         L += [f"- {x}" for x in lines]
     plan = b.get("shooting_plan") or {}
     if plan and not user:
-        L += ["", T("**复刻拍摄方案**", "**Shooting plan for the remake**"), ""] + [f"{i}. {s}" for i, s in enumerate(plan["steps"], 1)]
+        L += ["", T("**재현 촬영 방안**", "**Shooting plan for the remake**"), ""] + [f"{i}. {s}" for i, s in enumerate(plan["steps"], 1)]
         if plan.get("gear"):
-            L += ["", T("器材：", "Gear:")] + [f"- {g}" for g in plan["gear"]]
+            L += ["", T("장비:", "Gear:")] + [f"- {g}" for g in plan["gear"]]
         if (li.get("setup") or {}).get("notes"):
-            L += [T("- 注意：{n}", "- Note: {n}", n=n) for n in li["setup"]["notes"]]
+            L += [T("- 주의: {n}", "- Note: {n}", n=n) for n in li["setup"]["notes"]]
     rows = [(a, r) for a in REGISTRY for r in (A.get(a.key) or {}).get("fields", [])]
     if rows:
-        L += ["", f"<details class=\"ref\"><summary>{html.escape(T('逐项测量与看图结果（{n} 项）', 'Per-item measurements and image readings ({n})', n=len(rows)))}</summary>", "",
-              T("| 维度 | 项目 | 结论 | 来源 |", "| Aspect | Item | Verdict | Sources |"), "|---|---|---|---|"]
+        L += ["", f"<details class=\"ref\"><summary>{html.escape(T('항목별 측정과 그림 확인 결과({n}개)', 'Per-item measurements and image readings ({n})', n=len(rows)))}</summary>", "",
+              T("| 구분 | 항목 | 결론 | 출처 |", "| Aspect | Item | Verdict | Sources |"), "|---|---|---|---|"]
         for a, r in rows:
             L.append(f"| {a.title} | {r['zh']} | {str(r['final']).replace('|', '/')} | {_src(r).replace('|', '/')} |")
-        L += ["", T("- 说明：光比、软硬、色温、景别由主体像素测得（有人脸用人脸，没有用画面清晰区域，后者是估算）；平台转码会压暗部，软硬和补光偏保守；"
-                "机位角度、光源种类、眼神光、轮廓光以看图结果为准。测量和看图不一致时两者都列出。",
+        L += ["", T("- 설명: 광비, 연질·경질, 색온도, 샷 크기는 피사체 픽셀로 측정(얼굴이 있으면 얼굴, 없으면 화면의 선명한 영역을 쓰며 후자는 추정); 플랫폼 트랜스코딩은 암부를 눌러 연질·경질과 보조광 판단은 보수적;"
+                "카메라 앵글, 광원 종류, 캐치라이트, 윤곽광은 그림 확인 결과가 기준. 측정과 그림 확인이 다르면 둘 다 표시.",
                 "- Note: lighting ratio, soft / hard, colour temperature and shot size are measured on the subject's pixels (the face when there is one, "
                 "otherwise the in-focus region, which is an estimate); platform transcodes crush the shadows, so hardness and fill read conservative; "
                 "camera angle, light source, catchlight and rim light follow the image readers. Where measurement and readers disagree, both are listed.")]
@@ -228,9 +228,9 @@ def report_html(b: dict) -> str:
     plan = b.get("shooting_plan") or {}
     plan_html = ""
     if plan:
-        plan_html = (f"<h4>{T('复刻拍摄方案', 'Shooting plan for the remake')}</h4><ol>" + "".join(f"<li>{esc(s)}</li>" for s in plan["steps"]) + "</ol>"
-                     + (f"<h4>{T('器材', 'Gear')}</h4><ul>" + "".join(f"<li>{esc(g)}</li>" for g in plan.get("gear", [])) + "</ul>" if plan.get("gear") else ""))
+        plan_html = (f"<h4>{T('재현 촬영 방안', 'Shooting plan for the remake')}</h4><ol>" + "".join(f"<li>{esc(s)}</li>" for s in plan["steps"]) + "</ol>"
+                     + (f"<h4>{T('장비', 'Gear')}</h4><ul>" + "".join(f"<li>{esc(g)}</li>" for g in plan.get("gear", [])) + "</ul>" if plan.get("gear") else ""))
     rows = "".join(f"<tr><td>{esc(a.title)}</td><td>{esc(r['zh'])}</td><td>{esc(str(r['final']))}</td><td class='muted'>{esc(_src(r))}</td></tr>"
                    for a in REGISTRY for r in (A.get(a.key) or {}).get("fields", []))
     table = f"<table style='width:100%;font-size:13px;border-collapse:collapse'>{rows}</table>" if rows else ""
-    return f"<section class='shot'><h3 style='margin:4px 0'>{T('拍法、打光与剪辑', 'Camera, lighting and editing')}</h3><ul>{items}</ul>{plan_html}{table}</section>"
+    return f"<section class='shot'><h3 style='margin:4px 0'>{T('촬영 기법, 조명, 편집', 'Camera, lighting and editing')}</h3><ul>{items}</ul>{plan_html}{table}</section>"
