@@ -131,7 +131,7 @@ def main() -> None:
             continue
         m = re.fullmatch(r"(?:shot_?)?0*(\d+)", x, re.I)
         if not m:
-            sys.exit(f"--only 看不懂 {x!r}：写镜头序号（3）、镜头 id（shot_003）或生成单元（G2），逗号分隔")
+            sys.exit(f"--only 해석 불가 {x!r}: 샷 번호(3), 샷 id(shot_003) 또는 생성 단위(G2)를 쉼표로 구분해 쓰세요")
         only.add(int(m.group(1)))
     results_path = jobs_path.with_name("results.json")
     results = json.loads(results_path.read_text(encoding="utf-8")) if results_path.is_file() else {"results": {}}
@@ -139,12 +139,12 @@ def main() -> None:
     root = Path(args.capsule_root).expanduser().resolve()
     planned = Path(spec.get("capsule_root") or "").expanduser().resolve()
     if planned != root:
-        sys.exit(f"jobs.json 的 capsule_root（{planned}）与 --capsule-root（{root}）不一致；确认来源可信后用 --capsule-root 指定")
+        sys.exit(f"jobs.json의 capsule_root({planned})가 --capsule-root({root})와 다릅니다. 출처가 믿을 만한지 확인한 뒤 --capsule-root로 지정")
     out_root = (root / "output").resolve()
     for j in spec["jobs"]:
         od = Path(j.get("params", {}).get("output_dir", "")).expanduser().resolve()
         if j.get("executor") == "capsule_cinema" and not od.is_relative_to(out_root):
-            sys.exit(f"shot {j.get('shot')}: output_dir 不在 {out_root} 下，拒绝执行")
+            sys.exit(f"shot {j.get('shot')}: output_dir이 {out_root} 아래에 없어 실행을 거부합니다")
 
     def picked(j: dict) -> bool:
         if not (only or only_units):
@@ -154,7 +154,7 @@ def main() -> None:
     todo = [j for j in spec["jobs"] if j["executor"] == "capsule_cinema" and picked(j)]
     if (only or only_units) and not todo:
         have = sorted(j["shot"] for j in spec["jobs"] if j["executor"] == "capsule_cinema")
-        sys.exit(f"--only {args.only} 里没有需要生成的镜头；可生成的镜头序号：{have}")
+        sys.exit(f"--only {args.only}에 생성할 샷이 없습니다. 생성 가능한 샷 번호: {have}")
     print(f"{len(todo)} generation job(s); run dir {spec['run_dir']}")
     if args.dry_run:
         for j in todo:
@@ -206,7 +206,7 @@ def main() -> None:
     except Exception:
         pass
     if failed:
-        sys.exit(f"{len(failed)}/{len(todo)} 个镜头没生成出视频：{', '.join(failed)}（详情见 results.json）")
+        sys.exit(f"{len(failed)}/{len(todo)} 개 샷의 영상이 생성되지 않음: {', '.join(failed)}(자세한 내용은 results.json)")
 
 
 if __name__ == "__main__":
