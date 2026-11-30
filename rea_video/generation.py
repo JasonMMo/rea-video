@@ -48,21 +48,21 @@ REDRAWN_DIR = Path("remake") / "redrawn"
 PROMPTS_FILE = Path("remake") / "prompts.json"
 
 STRATEGY_ZH = {
-    "edit": ("原片改画（动作和运镜照原片）", "edit the source (action and camera kept)"),
-    "remix": ("参考原片生成", "generate from the source as reference video"),
-    "keyframes": ("关键帧参考，一次出多个镜头", "multi-shot from key frames"),
-    "frames": ("首帧 / 首尾帧逐镜生成", "first / last frame, shot by shot"),
-    "text": ("文生视频", "text to video"),
+    "edit": ("원본 다시 그리기(동작과 카메라는 원본 그대로)", "edit the source (action and camera kept)"),
+    "remix": ("원본을 참고해 생성", "generate from the source as reference video"),
+    "keyframes": ("키프레임 참조, 한 번에 여러 샷 생성", "multi-shot from key frames"),
+    "frames": ("첫 프레임 / 첫·끝 프레임으로 샷별 생성", "first / last frame, shot by shot"),
+    "text": ("텍스트로 영상 생성", "text to video"),
 }
 VALID_MODES = ("match", "ai", "shoot")
 VALID_STRATEGIES = ("edit", "remix", "keyframes", "frames", "text")
 VALID_VIDEO_REFS = ("auto", "none", "source", "depth", "edge")
 VALID_IMAGE_REFS = ("auto", "none", "source", "depth", "edge")
 VIDEO_REF_ZH = {
-    "none": ("不传原片", "no source video"),
-    "source": ("原片（擦掉字幕）", "source video (subtitles erased)"),
-    "depth": ("原片的深度视频", "depth video of the source"),
-    "edge": ("原片的轮廓线视频", "edge video of the source"),
+    "none": ("원본 미전달", "no source video"),
+    "source": ("원본(자막 제거)", "source video (subtitles erased)"),
+    "depth": ("원본의 깊이 영상", "depth video of the source"),
+    "edge": ("원본의 윤곽선 영상", "edge video of the source"),
 }
 
 
@@ -350,7 +350,7 @@ def _clips(ranges: list[list[float]], each: float) -> list[list[list[float]]]:
 
 # ---------------------------------------------------------------- one unit
 _WORD_NUMS = ("ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN", "TWELVE")
-_STATIC_ZH_RE = re.compile(r"^(?:(?:竖屏|横屏|方屏)(?:\s*\d+:\d+)?[，,；;\s]*)*(?:(?:大?远景|大?全景|中近景|中全景|中景|近景|大?特写|平视|略?[俯仰]拍|顶拍)[，,。；;\s]*)+")
+_STATIC_ZH_RE = re.compile(r"^(?:(?:竖屏|横屏|方屏|세로 화면|가로 화면|정사각)(?:\s*\d+:\d+)?[，,；;\s]*)*(?:(?:大?远景|大?全景|中近景|中全景|中景|近景|大?特写|平视|略?[俯仰]拍|顶拍|익스트림 클로즈업|클로즈업|근경|중경|전경|원경|눈높이|약간 부감|부감|탑뷰|약간 앙각|앙각)[，,。；;\s]*)+")
 _STATIC_EN_RE = re.compile(r"^(?:(?:vertical|horizontal|square)(?:\s*\d+:\d+)?[,;.\s]*)*(?:(?:extreme\s+|medium\s+)?(?:wide|full|medium|close-up)(?:\s+shot)?[,;.\s]*|(?:eye-level|slightly\s+(?:high|low)\s+angle|high\s+angle|low\s+angle|top-down)[,;.\s]*)+", re.I)
 _LANG_MAP = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "es": "Spanish", "fr": "French"}
 _REAL_FACE_LABELS = ("live_action", "film_footage", "avatar")
@@ -471,11 +471,11 @@ REF_TAG = re.compile(r"@(图片|视频)(\d+)")
 
 
 def _swap_line(sw: dict) -> str:
-    # the words describe what the shot shows, not an edit: Seedance-style models read 换成 / 替换 / 改成 as an edit task
-    f = sw.get("from") or T("主体", "subject")
-    t = sw.get("to") or sw.get("tag") or T("用户给的主体", "the user's subject")
-    return (T("原片里{f}的位置，这次是{t}", "where the source has {f}, this video has {t}", f=f, t=t)
-            + (T("（参考 {k}）", " (see {k})", k=sw["tag"]) if sw.get("tag") else ""))
+    # the words describe what the shot shows, not an edit: Seedance-style models read 바꿔 / 교체 / 변경 as an edit task
+    f = sw.get("from") or T("주체", "subject")
+    t = sw.get("to") or sw.get("tag") or T("사용자가 지정한 주체", "the user's subject")
+    return (T("원본의 {f} 자리, 이번에는 {t}", "where the source has {f}, this video has {t}", f=f, t=t)
+            + (T("(참조 {k})", " (see {k})", k=sw["tag"]) if sw.get("tag") else ""))
 
 
 def _format_audio_bits(x: dict, fmt: dict, en: bool) -> str:
@@ -485,7 +485,7 @@ def _format_audio_bits(x: dict, fmt: dict, en: bool) -> str:
     for s in x.get("sfx") or []:
         if en and not s.isascii():
             continue
-        bits.append(sfx_tpl.format(speaker="", lang="English", text=s, emotion="") if sfx_tpl else T("音效：{s}", "SFX: {s}", s=s))
+        bits.append(sfx_tpl.format(speaker="", lang="English", text=s, emotion="") if sfx_tpl else T("효과음: {s}", "SFX: {s}", s=s))
     dlg_tpl = fmt.get("dialogue_fmt")
     for idx, d in enumerate(x.get("dialogue") or [], 1):
         spk = d.get("speaker") or f"S{idx}"
@@ -537,20 +537,20 @@ def _draft(strategy: str, refs: list[dict], brief: list[dict], swaps: list[dict]
         vids = T("、", ", ").join(dict.fromkeys(r["tag"] for r in refs if r["tag"].startswith("@视频")))
         head = []
         if strategy == "edit":
-            head.append(T("{v} 是基准原片：严格锁死它的每一个切镜时间点、3D 机位运镜轨迹、主体朝向、肢体姿态变化节奏与背景空间构图，不做二次分镜重演；仅体现下面的增量设定变化",
+            head.append(T("{v}은(는) 기준 원본: 모든 컷 시점, 3D 카메라 위치와 이동 궤적, 주체 방향, 자세 변화 리듬, 배경 공간 구도를 엄격히 고정하고 분할 샷을 다시 연출하지 않음; 아래의 추가 설정 변경만 반영",
                           "{v} is the base video: strictly lock every shot-cut timestamp, 3D camera trajectory, subject orientation, body pose progression and spatial layout without re-staging actions; apply only the delta changes below", v=vids or "@视频1"))
         elif strategy == "remix":
             if video_ref == "depth":
-                head.append(T("{v} 是这段的灰度深度控制视频：严格对齐它的镜头切点、推拉运镜轨迹、前景遮挡与三维空间纵深，不要渲染成黑白灰阶；人物外观、材质、色彩和光影完全按参考图与下面的描述全彩渲染",
+                head.append(T("{v}은(는) 이 구간의 그레이스케일 깊이 제어 영상: 컷 지점, 푸시/풀 카메라 궤적, 전경 가림, 3차원 공간 깊이를 엄격히 맞추되 흑백 그레이스케일로 렌더링하지 않음; 인물 외형, 재질, 색, 빛과 그림자는 참조 이미지와 아래 설명대로 풀컬러 렌더링",
                               "{v} is a grayscale depth control video: strictly follow its shot cuts, camera movement, foreground occlusion and 3D spatial depth while rendering full rich color, lighting and textures from the reference images and descriptions below (never output grayscale)", v=vids))
             elif video_ref == "edge":
-                head.append(T("{v} 是这段的结构边缘控制视频：严格对齐它的镜头切点、轮廓构图比例、运镜和动作节奏，不要渲染成线框或黑白线条；色彩、材质和光影完全按参考图与下面的描述全彩渲染",
+                head.append(T("{v}은(는) 이 구간의 구조 엣지 제어 영상: 컷 지점, 윤곽 구도 비율, 카메라 움직임, 동작 리듬을 엄격히 맞추되 와이어프레임이나 흑백 선으로 렌더링하지 않음; 색, 재질, 빛과 그림자는 참조 이미지와 아래 설명대로 풀컬러 렌더링",
                               "{v} is a structural edge control video: strictly follow its shot cuts, silhouette framing, camera movement and motion rhythm while rendering full rich color, lighting and textures from the reference images and descriptions below (never output wireframe or line-art)", v=vids))
             else:
-                head.append(T("{v} 是原片：照它的分镜生成，镜头数、每个镜头的时长、景别、机位、运镜、动作和剪辑节奏都跟它一致，画面内容照下面写",
+                head.append(T("{v}은(는) 원본: 원본의 샷 분할대로 생성하며 샷 수, 샷별 길이, 샷 크기, 카메라 위치, 카메라 움직임, 동작, 편집 리듬을 모두 일치시키고 화면 내용은 아래대로 작성",
                               "{v} is the source: follow its shots (count, length, size, camera, movement, action and cutting rhythm); the picture is as written below", v=vids))
         elif strategy == "keyframes":
-            head.append(T("按下面的镜头顺序一次生成，镜头之间硬切；每个镜头的构图、景别和机位参考对应的原片画面图",
+            head.append(T("아래 샷 순서대로 한 번에 생성하고 샷 사이는 하드 컷; 각 샷의 구도, 샷 크기, 카메라 위치는 대응하는 원본 화면 이미지를 참조",
                           "Generate the shots below in order in one go, hard cuts between them; each shot takes composition, size and camera from its source frame image"))
         head += [_swap_line(sw) for sw in swaps]
         # in first/last-frame or motion-locked edit mode, repeating static scene descriptions weakens motion/pose locking
@@ -559,22 +559,22 @@ def _draft(strategy: str, refs: list[dict], brief: list[dict], swaps: list[dict]
             if st:
                 head.append(st)
         if fmt.get("negatives_line", True):
-            head.append(T("画面里不要出现字幕、文字和水印", "No subtitles, captions or watermarks in the picture"))
+            head.append(T("화면에 자막, 글자, 워터마크를 넣지 않음", "No subtitles, captions or watermarks in the picture"))
         lines = []
         if strategy == "edit" and not any(x.get("dialogue") or x.get("sfx") or x.get("composition") for x in brief):
-            lines.append(T("其余所有画面内容保持完全不变（所有切镜时刻、运镜、人物朝向姿态、动作幅度、服饰道具、场景与光影全部照旧）",
+            lines.append(T("그 외 모든 화면 내용은 완전히 그대로 유지(모든 컷 시점, 카메라 움직임, 인물 방향과 자세, 동작 폭, 의상과 소품, 장면과 빛 모두 원본대로)",
                            "Keep everything else the same (preserve every cut timestamp, camera movement, subject orientation, pose motion, outfit, props, scene and lighting unchanged)"))
         else:
             for i, x in enumerate(brief, 1):
                 if strategy == "edit":
-                    text = T("沿用 {v} 对应片段的全部机位运镜、主体朝向、动作姿态与光线构图，仅保持上述设定一致",
+                    text = T("{v}의 해당 구간 카메라 위치와 움직임, 주체 방향, 동작 자세, 빛과 구도를 모두 그대로 사용하고 위 설정만 일관되게 유지",
                              "Preserve the exact camera trajectory, subject orientation, pose motion and lighting layout of the matching segment in {v}, applying only the specified delta",
                              v=vids or "@视频1")
                     if x.get("composition"):
-                        text += T("（外观参考 {k}）", " (appearance reference: {k})", k=x["composition"])
+                        text += T("(외형 참조 {k})", " (appearance reference: {k})", k=x["composition"])
                 elif strategy == "frames":
                     text = (x.get("motion_en") if en and x.get("motion_en") else x.get("motion") or x.get("action")) \
-                        or T("（缺镜头描述：先看图复核补写）", "(no description: write one in the image review)")
+                        or T("(샷 설명 없음: 먼저 이미지 검토로 보완)", "(no description: write one in the image review)")
                     mv = x.get("camera_move_en") if en else x.get("camera_move")
                     if fmt.get("camera_brackets") and x.get("bracket") and "[" not in text:
                         text = f"{x['bracket']} {text}"
@@ -582,12 +582,12 @@ def _draft(strategy: str, refs: list[dict], brief: list[dict], swaps: list[dict]
                         text = mv + T("，", ", ") + text
                 else:
                     text = (x.get("action_en") if en and x.get("action_en") else x["action"]) \
-                        or T("（缺镜头描述：先看图复核补写）", "(no description: write one in the image review)")
+                        or T("(샷 설명 없음: 먼저 이미지 검토로 보완)", "(no description: write one in the image review)")
                     framing = x.get("framing_en") if en else x.get("framing")
                     if strategy == "keyframes" and not x.get("composition") and framing:
                         text = framing + T("。", ". ") + text
                     if x.get("composition"):
-                        text += T("（构图参考 {k}）", " (composition: {k})", k=x["composition"])
+                        text += T("(구도 참조 {k})", " (composition: {k})", k=x["composition"])
                     if fmt.get("camera_brackets") and x.get("bracket") and "[" not in text:
                         text = f"{x['bracket']} {text}"
                 audio_tail = _format_audio_bits(x, fmt, en)
@@ -606,9 +606,9 @@ def _draft(strategy: str, refs: list[dict], brief: list[dict], swaps: list[dict]
                 elif len(brief) == 1:
                     lines.append(text)
                 elif strategy in ("remix", "edit"):
-                    lines.append(T("镜头{i}：{t}", "Shot {i}: {t}", i=i, t=text))
+                    lines.append(T("샷{i}: {t}", "Shot {i}: {t}", i=i, t=text))
                 else:
-                    lines.append(T("镜头{i}（从 {a:.1f} 秒起）：{t}", "Shot {i} (from {a:.1f}s): {t}", i=i, a=a, t=text))
+                    lines.append(T("샷{i}({a:.1f}초부터): {t}", "Shot {i} (from {a:.1f}s): {t}", i=i, a=a, t=text))
         sep = T("。", ". ")
         join_str = fmt.get("join") if isinstance(fmt.get("join"), str) else "\n"
         body_lines = join_str.join(ln.rstrip(".") + "." if join_str == " " and not ln.rstrip().endswith((".", "!", "?", '"')) else ln for ln in lines)
@@ -629,39 +629,39 @@ def _inputs(strategy: str, refs: list[dict], seg: list[dict], spec: dict, b: dic
     own = [r for r in refs if r.get("user")]
     kf = [r for r in refs if r.get("keyframe")]
     vids = [r for r in refs if r["tag"].startswith("@视频")]
-    out = [{"kind": "text", "need": "yes", "source": T("见下面的提示词", "see the prompt below"),
-            "why": T("按这个模型的写法写最终版（remake/prompts.json）", "final version in this model's format (remake/prompts.json)")}]
+    out = [{"kind": "text", "need": "yes", "source": T("아래 프롬프트 참조", "see the prompt below"),
+            "why": T("이 모델의 작성법으로 최종본 작성(remake/prompts.json)", "final version in this model's format (remake/prompts.json)")}]
     if vids:
         out.append({"kind": "ref_video", "need": "yes", "source": semi().join(f"`{r['tag']}` " + r["what"] for r in vids),
-                    "why": T("模型照它出同样的镜头切换、运镜和动作，一次出完这段的镜头", "the model copies its cuts, camera and action and makes the stretch in one go")})
+                    "why": T("모델이 이를 따라 같은 장면 전환, 카메라 움직임, 동작을 내며 이 구간의 샷을 한 번에 생성", "the model copies its cuts, camera and action and makes the stretch in one go")})
     if own:
         out.append({"kind": "ref_image", "need": "yes", "source": semi().join(f"`{r['tag']}` " + r["what"] for r in own),
-                    "why": T("换进去的人、动物、商品，跨镜头一致", "what is swapped in, the same in every shot")})
+                    "why": T("바꿔 넣는 사람, 동물, 상품. 샷 간 일관성 유지", "what is swapped in, the same in every shot")})
     if kf:
-        out.append({"kind": "ref_image", "need": "yes", "source": T("原片镜头 {s} 的画面（擦掉字幕）", "source frames of shots {s} (subtitles erased)",
+        out.append({"kind": "ref_image", "need": "yes", "source": T("원본 샷 {s}의 화면(자막 제거)", "source frames of shots {s} (subtitles erased)",
                                                                      s=join(f"#{r['keyframe']}" for r in kf)),
-                    "why": T("每个镜头一帧原片定构图和机位", "one source frame per shot fixes composition and camera")})
+                    "why": T("샷마다 원본 한 프레임으로 구도와 카메라 위치 고정", "one source frame per shot fixes composition and camera")})
     if strategy == "frames":
         r = seg[0]
-        out.append({"kind": "first_frame", "need": "yes", "source": T("原片 `{f}`（擦掉字幕；换人、换物时先照着重画）", "source `{f}` (subtitles erased; redraw it first when people or products change)",
+        out.append({"kind": "first_frame", "need": "yes", "source": T("원본 `{f}`(자막 제거; 인물·물건을 바꿀 때는 먼저 이를 따라 다시 그림)", "source `{f}` (subtitles erased; redraw it first when people or products change)",
                                                                        f=r["assets"]["first_frame"]),
-                    "why": T("锁住构图、景别和主体位置", "locks composition, size and subject position")})
+                    "why": T("구도, 샷 크기, 주체 위치 고정", "locks composition, size and subject position")})
         rf = r.get("features") or {}
         moves = (rf.get("camera") not in (None, "static", "unknown")
                  or rf.get("camera_traj") not in (None, "static")
                  or rf.get("motion_regime") == "articulated_action")
         if spec["last"] and (moves or r["duration"] >= 3):
-            out.append({"kind": "last_frame", "need": "opt", "source": T("原片 `{f}`，处理同首帧", "source `{f}`, treated like the first frame", f=r["assets"]["last_frame"]),
-                        "why": T("有运镜或动作时给终点，动作和落幅更接近原片", "with a move, pinning the end keeps action and final framing close to the source")})
+            out.append({"kind": "last_frame", "need": "opt", "source": T("원본 `{f}`, 처리 방식은 첫 프레임과 동일", "source `{f}`, treated like the first frame", f=r["assets"]["last_frame"]),
+                        "why": T("카메라 움직임이나 동작이 있으면 끝점을 제공해 동작과 마무리가 원본에 가까워짐", "with a move, pinning the end keeps action and final framing close to the source")})
     if b and spec.get("ref_audio") and (strategy != "frames" or not spec.get("exclusive")) and ((b.get("stems") or {}).get("ok")):
         vtype = (((b.get("sound_sources") or {}).get("format_context") or {}).get("video_type") or "")
         audio = b.get("audio") or {}
         if vtype == "music_mv" or any(r["base"]["label"] == "avatar" for r in seg):
-            out.append({"kind": "ref_audio", "need": "opt", "source": T("人声干声 `stems/vocals.wav`（换歌/换台词时传新干声）", "vocal stem `stems/vocals.wav` (or your new vocal track)"),
-                        "why": T("驱动演唱/说话口型与节奏对齐", "drives singing / lip-sync timing")})
+            out.append({"kind": "ref_audio", "need": "opt", "source": T("보컬 원음 `stems/vocals.wav`(노래·대사를 바꾸면 새 원음 전달)", "vocal stem `stems/vocals.wav` (or your new vocal track)"),
+                        "why": T("노래/말하기 입 모양과 리듬을 구동", "drives singing / lip-sync timing")})
         elif audio.get("beat_synced_edit") and (audio.get("music") or {}).get("present"):
-            out.append({"kind": "ref_audio", "need": "opt", "source": T("配乐轨 `stems/music.wav`（或替换后的同 BPM 配乐）", "music stem `stems/music.wav` (or your replacement track at the same BPM)"),
-                        "why": T("辅助动作与切镜卡在节拍上", "helps align motion and cuts to the beat")})
+            out.append({"kind": "ref_audio", "need": "opt", "source": T("배경음 트랙 `stems/music.wav`(또는 교체한 같은 BPM의 배경음)", "music stem `stems/music.wav` (or your replacement track at the same BPM)"),
+                        "why": T("동작과 컷이 박자에 맞도록 보조", "helps align motion and cuts to the beat")})
     return out
 
 
@@ -685,9 +685,9 @@ def build_unit(seg: list[dict], k: int, strategy: str, spec: dict, own: list[dic
     if strategy in ("remix", "edit"):
         each = min(REF_CLIP_S, spec["ref_total"])
         v_desc_tpl = {
-            "depth": (T("原片 {s} 的灰度深度控制视频（只参考空间景深、运镜与切镜节奏）", "grayscale depth video of {s} (3D spatial depth, camera and cuts only)"), "depth"),
-            "edge": (T("原片 {s} 的结构边缘控制视频（只参考轮廓构图、运镜与切镜节奏）", "structural edge video of {s} (silhouette framing, camera and cuts only)"), "edge"),
-            "source": (T("原片 {s}（擦掉字幕和贴纸）", "source {s} (subtitles and stickers erased)"), "source"),
+            "depth": (T("원본 {s}의 그레이스케일 깊이 제어 영상(공간 깊이, 카메라 움직임, 컷 리듬만 참조)", "grayscale depth video of {s} (3D spatial depth, camera and cuts only)"), "depth"),
+            "edge": (T("원본 {s}의 구조 엣지 제어 영상(윤곽 구도, 카메라 움직임, 컷 리듬만 참조)", "structural edge video of {s} (silhouette framing, camera and cuts only)"), "edge"),
+            "source": (T("원본 {s}(자막과 스티커 제거)", "source {s} (subtitles and stickers erased)"), "source"),
         }
         for part in range(parts):
             a0 = t0 + dur * part / parts
@@ -696,7 +696,7 @@ def build_unit(seg: list[dict], k: int, strategy: str, spec: dict, own: list[dic
                 span_s = join(f"{a:.1f}–{z:.1f}s" for a, z in rr)
                 desc_txt, vkind = v_desc_tpl.get(eff_vref, v_desc_tpl["source"])
                 refs.append({"tag": f"@视频{c}", "part": part + 1, "ranges": rr, "video_kind": vkind,
-                             "what": (T("第 {k} 次：", "call {k}: ", k=part + 1) if parts > 1 else "") + desc_txt.format(s=span_s)})
+                             "what": (T("{k}번째:", "call {k}: ", k=part + 1) if parts > 1 else "") + desc_txt.format(s=span_s)})
         # For appearance-free control videos (depth / edge) or edit_v2v without global swap image, attach per-shot appearance keyframes if available
         if eff_vref in ("depth", "edge") and can_ref_img and not own:
             room = max(0, planned_images(spec) - sum(1 for x in refs if x["tag"].startswith("@图片")))
@@ -707,7 +707,7 @@ def build_unit(seg: list[dict], k: int, strategy: str, spec: dict, own: list[dic
                 tag = f"@图片{sum(1 for x in refs if x['tag'].startswith('@图片')) + 1}"
                 keyframe_tag[r["index"]] = tag
                 refs.append({"tag": tag, "keyframe": r["index"], "t": round(r["start"] + min(0.3, r["duration"] / 2), 3),
-                             "what": T("镜头 #{i} 的首帧外观参考图（优先读 remake/redrawn/shot{i:03d}.png）", "appearance keyframe for shot #{i} (uses remake/redrawn/shot{i:03d}.png when present)", i=r["index"])})
+                             "what": T("샷 #{i}의 첫 프레임 외형 참조 이미지(remake/redrawn/shot{i:03d}.png 우선 사용)", "appearance keyframe for shot #{i} (uses remake/redrawn/shot{i:03d}.png when present)", i=r["index"])})
     elif strategy == "keyframes":
         # image slots left after the user's own: when they run short, the longest shots keep their source frame and the
         # rest get their framing in words (a call kept whole beats a frame for every shot when subjects have no image)
@@ -719,7 +719,7 @@ def build_unit(seg: list[dict], k: int, strategy: str, spec: dict, own: list[dic
             tag = f"@图片{sum(1 for x in refs if x['tag'].startswith('@图片')) + 1}"
             keyframe_tag[r["index"]] = tag
             refs.append({"tag": tag, "keyframe": r["index"], "t": round(r["start"] + min(0.3, r["duration"] / 2), 3),
-                         "what": T("原片镜头 #{i} 的画面（擦掉字幕）：只参考构图、景别和机位", "source shot #{i} (subtitles erased): composition, size and camera only", i=r["index"])})
+                         "what": T("원본 샷 #{i}의 화면(자막 제거): 구도, 샷 크기, 카메라 위치만 참조", "source shot #{i} (subtitles erased): composition, size and camera only", i=r["index"])})
     can_audio = effective_native_audio(spec, strategy)
     vsrc = (((b or {}).get("sound_sources") or {}).get("voice") or {}).get("source")
     want_dlg = can_audio and (vsrc == "ai_video_native" or bool(((b or {}).get("intent") or {}).get("native_dialogue")))
@@ -743,10 +743,10 @@ def build_unit(seg: list[dict], k: int, strategy: str, spec: dict, own: list[dic
         unit["acting"] = acting
     if unframed:
         unit["unframed"] = unframed
-        unit["note"] = T("参考图名额不够：镜头 {s} 没配原片画面，构图写在提示词里", "not enough image slots: shots {s} have no source frame, their framing is written in the prompt",
+        unit["note"] = T("참조 이미지 수 부족: 샷 {s}에는 원본 화면을 배정하지 못해 구도를 프롬프트에 기재", "not enough image slots: shots {s} have no source frame, their framing is written in the prompt",
                          s=shot_ids(unframed))
     if len(ranges) > 1:
-        unit["note"] = (unit.get("note", "") + semi() if unit.get("note") else "") + T("这几镜在成片里被插入画面隔开：连着生成，剪辑时把插入画面放回去",
+        unit["note"] = (unit.get("note", "") + semi() if unit.get("note") else "") + T("이 샷들은 완성본에서 삽입 화면으로 끊김: 이어서 생성하고 편집 때 삽입 화면을 다시 넣음",
                          "these shots are separated by inserts in the cut: generate them together and put the inserts back in the edit")
     return unit
 
@@ -769,9 +769,9 @@ def _fallback_image_prompt(r: dict, style_str: str, aspect_ratio: str) -> str:
     p = shot_prompts(r)
     if lang() == "zh" and p.get("image_prompt"):
         return p["image_prompt"]
-    orient = {"9:16": T("竖屏 9:16", "Vertical 9:16"), "16:9": T("横屏 16:9", "Horizontal 16:9"),
-              "1:1": T("方形 1:1", "Square 1:1"), "3:4": T("竖屏 3:4", "Vertical 3:4"),
-              "4:3": T("横屏 4:3", "Horizontal 4:3")}.get(aspect_ratio, aspect_ratio)
+    orient = {"9:16": T("세로 화면 9:16", "Vertical 9:16"), "16:9": T("가로 화면 16:9", "Horizontal 16:9"),
+              "1:1": T("정사각 1:1", "Square 1:1"), "3:4": T("세로 화면 3:4", "Vertical 3:4"),
+              "4:3": T("가로 화면 4:3", "Horizontal 4:3")}.get(aspect_ratio, aspect_ratio)
     fr_loc, fr_en = framing_words(r)
     fr = fr_en if lang() == "en" else fr_loc
     desc = (p.get("video_prompt_en") if lang() == "en" else None) or shot_description(r) or _shot_text(r)
@@ -798,7 +798,7 @@ def build_image_tasks(b: dict, units: list[dict], intent: dict) -> list[dict]:
         if len(c_shots) >= 2:
             anchor = c_shots[0]
             anchor_shots.add(anchor)
-            cname = str(ch.get("name") or ch.get("id") or T("主角", "character"))
+            cname = str(ch.get("name") or ch.get("id") or T("주인공", "character"))
             for s_idx in c_shots[1:]:
                 recurring_anchor.setdefault(s_idx, (anchor, cname))
     tasks: list[dict] = []
@@ -812,70 +812,70 @@ def build_image_tasks(b: dict, units: list[dict], intent: dict) -> list[dict]:
         base_p = _fallback_image_prompt(r, style_str, ar)
         if swaps:
             method = "i2i"
-            method_zh = T("图生图（保留原片构图换主体）", "image-to-image (keep composition, swap subject)")
+            method_zh = T("이미지 → 이미지(원본 구도를 유지하고 주체 교체)", "image-to-image (keep composition, swap subject)")
             ctrl_ref = f"remake/refs/shot{idx:03d}_{img_ref}.jpg" if img_ref in ("depth", "edge") else first_ref
-            refs_in = ([f"`{ctrl_ref}`" + (T("（结构控制图定空间构图）", " (structural control frame for spatial layout)") if img_ref in ("depth", "edge")
-                                           else T("（原片首帧定构图与光影）", " (source first frame for composition and lighting)"))] if ctrl_ref else [])
-            refs_in += [f"`{Path(s['image']).name}`" + (T("（{w}）", " ({w})", w=s.get("to") or T("替换主体", "replacement subject"))) for s in swaps if s.get("image")]
+            refs_in = ([f"`{ctrl_ref}`" + (T("(구조 제어 이미지로 공간 구도 결정)", " (structural control frame for spatial layout)") if img_ref in ("depth", "edge")
+                                           else T("(원본 첫 프레임으로 구도와 빛 결정)", " (source first frame for composition and lighting)"))] if ctrl_ref else [])
+            refs_in += [f"`{Path(s['image']).name}`" + (T("（{w}）", " ({w})", w=s.get("to") or T("교체 주체", "replacement subject"))) for s in swaps if s.get("image")]
             swap_txt = semi().join(_swap_line(s) for s in swaps)
             prompt = (f"{swap_txt}。{base_p}" if lang() == "zh" else f"{swap_txt}. {base_p}").strip(" 。.")
         elif idx in recurring_anchor:
             anchor, cname = recurring_anchor[idx]
             method = "i2i"
-            method_zh = T("图生图 / 多图参考生图（锁角色外观）", "image-to-image / reference edit (lock character look)")
-            refs_in = [T("镜头 #{a} 生成的首帧基准图（锁 {n} 外观服饰）", "anchor frame from shot #{a} (locks {n} look and outfit)", a=anchor, n=cname)]
+            method_zh = T("이미지 → 이미지 / 다중 참조 이미지 생성(캐릭터 외형 고정)", "image-to-image / reference edit (lock character look)")
+            refs_in = [T("샷 #{a}에서 생성한 첫 프레임 기준 이미지({n}의 외형과 의상 고정)", "anchor frame from shot #{a} (locks {n} look and outfit)", a=anchor, n=cname)]
             if img_ref in ("depth", "edge"):
-                refs_in.append(f"`remake/refs/shot{idx:03d}_{img_ref}.jpg`" + T("（结构控制图定本镜景别与机位）", " (structural frame for shot framing and pose)"))
+                refs_in.append(f"`remake/refs/shot{idx:03d}_{img_ref}.jpg`" + T("(구조 제어 이미지로 이 샷의 샷 크기와 카메라 위치 결정)", " (structural frame for shot framing and pose)"))
             elif img_ref != "none" and first_ref:
-                refs_in.append(f"`{first_ref}`" + T("（原片首帧：对照本镜景别与构图）", " (source first frame: shot framing and pose reference)"))
-            prefix = T("保持与镜头 #{a} 基准图完全一致的人物五官与服装：", "Keep the exact facial features and outfit from shot #{a}'s anchor image: ", a=anchor)
+                refs_in.append(f"`{first_ref}`" + T("(원본 첫 프레임: 이 샷의 샷 크기와 구도 대조)", " (source first frame: shot framing and pose reference)"))
+            prefix = T("샷 #{a} 기준 이미지와 완전히 같은 인물 이목구비와 의상 유지:", "Keep the exact facial features and outfit from shot #{a}'s anchor image: ", a=anchor)
             prompt = (prefix + base_p).strip()
         elif img_ref == "none":
             method = "t2i"
-            method_zh = (T("纯文生图（不垫原片帧；兼作后续镜头角色基准图）", "pure text-to-image (no source frame; serves as character anchor)")
+            method_zh = (T("순수 텍스트 → 이미지(원본 프레임을 깔지 않음; 이후 샷의 캐릭터 기준 이미지 겸용)", "pure text-to-image (no source frame; serves as character anchor)")
                          if idx in anchor_shots else
-                         T("纯文生图（不垫原片帧，完全凭提示词独立生成）", "pure text-to-image (independent generation without source frame)"))
+                         T("순수 텍스트 → 이미지(원본 프레임을 깔지 않고 프롬프트만으로 독립 생성)", "pure text-to-image (independent generation without source frame)"))
             refs_in = []
             prompt = base_p
         elif img_ref == "source":
             method = "i2i"
-            method_zh = T("图生图（垫擦除字幕的原片首帧：锁渲染介质、光影反差、景深散景与机位，重绘全新角色与主体）",
+            method_zh = T("이미지 → 이미지(자막을 지운 원본 첫 프레임을 깔아 렌더링 매체, 명암 대비, 심도 흐림, 카메라 위치를 고정하고 캐릭터와 주체는 완전히 새로 그림)",
                           "image-to-image (from cleaned source first frame: lock rendering medium, lighting contrast, DOF bokeh and camera angle, redraw new subject)")
             clean_ref = f"remake/refs/shot{idx:03d}_clean.jpg"
-            refs_in = [f"`{clean_ref}`" + T("（已擦除字幕的原片首帧）", " (cleaned source first frame)")]
-            prefix = T("严格继承参考图的渲染介质质感、光影反差、景深散景与机位仰俯角，将人物与主体替换为全新设计：",
+            refs_in = [f"`{clean_ref}`" + T("(자막을 제거한 원본 첫 프레임)", " (cleaned source first frame)")]
+            prefix = T("참조 이미지의 렌더링 질감, 명암 대비, 심도 흐림, 카메라 부감/앙각을 엄격히 계승하고 인물과 주체는 완전히 새 디자인으로 교체:",
                        "Strictly inherit the reference image's rendering medium, lighting contrast, depth-of-field bokeh and camera angle while replacing the character and subject with a fresh design: ")
             prompt = (prefix + base_p).strip()
         elif img_ref in ("depth", "edge"):
             method = "i2i"
-            kind_lbl = T("深度图", "depth map") if img_ref == "depth" else T("软边缘图", "soft-edge map")
-            method_zh = T("结构参考图生图（垫原片首帧{k}：锁三维构图比例，彻底剥离原片像素与文字）",
+            kind_lbl = T("깊이 맵", "depth map") if img_ref == "depth" else T("소프트 엣지 맵", "soft-edge map")
+            method_zh = T("구조 참조 이미지 생성(원본 첫 프레임 {k}을(를) 깔아 3차원 구도 비율을 고정하고 원본 픽셀과 글자는 완전히 제거)",
                           "structure-guided I2I (from source {k}: lock 3D spatial layout, strip source pixels and text)", k=kind_lbl)
             ctrl_ref = f"remake/refs/shot{idx:03d}_{img_ref}.jpg"
-            refs_in = [f"`{ctrl_ref}`" + T("（本镜首帧{k}）", " (shot first-frame {k})", k=kind_lbl)]
-            prefix = T("按参考{k}的空间前后层次、主体比例与机位构图进行全彩高精度渲染（不要输出黑白灰阶或线框）：",
+            refs_in = [f"`{ctrl_ref}`" + T("(이 샷의 첫 프레임 {k})", " (shot first-frame {k})", k=kind_lbl)]
+            prefix = T("참조 {k}의 공간 전후 층, 주체 비율, 카메라 구도에 따라 풀컬러 고정밀 렌더링(흑백 그레이스케일이나 와이어프레임 출력 금지):",
                        "Follow the reference {k} for 3D spatial layering, subject scale and camera framing while rendering full rich color and textures (never output grayscale or wireframe): ", k=kind_lbl)
             prompt = (prefix + base_p).strip()
         else:
             method = "t2i"
-            method_zh = (T("文生图（兼作后续镜头角色基准图）", "text-to-image (also serves as character anchor image)")
+            method_zh = (T("텍스트 → 이미지(이후 샷의 캐릭터 기준 이미지 겸용)", "text-to-image (also serves as character anchor image)")
                          if idx in anchor_shots else
-                         T("文生图（或垫原片首帧做构图参考图生图）", "text-to-image (or low-denoise I2I from source frame)"))
-            refs_in = ([f"`{first_ref}`" + T("（原片首帧：构图与画风对照）", " (source first frame: composition and style reference)")] if first_ref else [])
+                         T("텍스트 → 이미지(또는 원본 첫 프레임을 깔아 구도 참조 이미지 생성)", "text-to-image (or low-denoise I2I from source frame)"))
+            refs_in = ([f"`{first_ref}`" + T("(원본 첫 프레임: 구도와 화풍 대조)", " (source first frame: composition and style reference)")] if first_ref else [])
             prompt = base_p
-        tasks.append({"shot": idx, "role": "first_frame", "role_zh": T("首帧图", "first frame"),
+        tasks.append({"shot": idx, "role": "first_frame", "role_zh": T("첫 프레임 이미지", "first frame"),
                       "method": method, "method_zh": method_zh, "image_ref": img_ref, "refs": refs_in, "prompt": prompt,
                       "source_frame": first_ref, "t": round(r["start"] + min(0.25, r["duration"] / 3), 3),
                       "target": f"remake/redrawn/shot{idx:03d}.png"})
         if u.get("strategy") == "frames" and wants_last_frame(u):
             last_ref = (r.get("assets") or {}).get("last_frame") or ""
-            l_refs = [T("本镜已生成的首帧图", "this shot's generated first frame")]
+            l_refs = [T("이 샷에서 생성한 첫 프레임 이미지", "this shot's generated first frame")]
             if last_ref:
-                l_refs.append(f"`{last_ref}`" + T("（原片尾帧落幅对照）", " (source last-frame framing reference)"))
-            tasks.append({"shot": idx, "role": "last_frame", "role_zh": T("尾帧图", "last frame"),
-                          "method": "i2i", "method_zh": T("图生图（由首帧推尾帧状态）", "image-to-image (derive end state from first frame)"),
+                l_refs.append(f"`{last_ref}`" + T("(원본 끝 프레임 마무리 대조)", " (source last-frame framing reference)"))
+            tasks.append({"shot": idx, "role": "last_frame", "role_zh": T("끝 프레임 이미지", "last frame"),
+                          "method": "i2i", "method_zh": T("이미지 → 이미지(첫 프레임에서 끝 프레임 상태 추정)", "image-to-image (derive end state from first frame)"),
                           "refs": l_refs,
-                          "prompt": T("在本镜首帧图基础上，按动作结束状态微调画面落幅：{m}",
+                          "prompt": T("이 샷의 첫 프레임 이미지를 바탕으로 동작 종료 상태에 맞춰 마지막 화면을 미세 조정: {m}",
                                       "From this shot's first frame, adjust to the ending pose and framing: {m}",
                                       m=_motion_text(r, en=lang() == "en")),
                           "source_frame": last_ref, "target": f"remake/redrawn/{u['id']}_last.png"})
@@ -901,7 +901,7 @@ def plan_generation(b: dict, model: dict | None, intent: dict, new_scene: set[in
         if s.get("image"):
             tag = f"@图片{len(own) + 1}"
             own.append({"tag": tag, "user": True, "path": s["image"],
-                        "what": (s["to"] or T("用户给的参考图", "the user's reference image")) + (T("（替换原片的{f}）", " (replaces the source's {f})", f=s["from"]) if s["from"] else "")})
+                        "what": (s["to"] or T("사용자가 준 참조 이미지", "the user's reference image")) + (T("(원본의 {f} 대체)", " (replaces the source's {f})", f=s["from"]) if s["from"] else "")})
         if s["from"] or s["to"]:
             swaps.append({"from": s["from"], "to": s["to"], "tag": tag})
     gen_shot_ids = [r["index"] for r in b["shots"] if r["base"]["label"] in labels and r["index"] not in skip]
@@ -940,9 +940,9 @@ def plan_generation(b: dict, model: dict | None, intent: dict, new_scene: set[in
 
 # ---------------------------------------------------------------- checks
 TAG_RES = (r"@图片(\d+)", r"@Image(\d+)", r"@Element(\d+)", r"@Subject(\d+)", r"<Picture (\d+)>",
-           r"(?<![@<])图片(\d+)", r"(?<![@<])图(\d+)", r"\[Image (\d+)\]", r"\b[Ii]mage (\d+)\b")
+           r"(?<![@<])(?:图片|이미지 ?)(\d+)", r"(?<![@<])图(\d+)", r"\[Image (\d+)\]", r"\b[Ii]mage (\d+)\b")
 ZERO_TAG_RE = r"<IMAGE_(\d+)>"
-VIDEO_TAG_RES = (r"@视频(\d+)", r"@Video(\d+)", r"<Video (\d+)>", r"(?<![@<])视频(\d+)", r"\b[Vv]ideo (\d+)\b")
+VIDEO_TAG_RES = (r"@视频(\d+)", r"@Video(\d+)", r"<Video (\d+)>", r"(?<![@<])(?:视频|영상 ?)(\d+)", r"\b[Vv]ideo (\d+)\b")
 
 
 def lint_prompt(text: str, n_images: int, n_videos: int, notes: dict | None) -> list[str]:
@@ -959,17 +959,17 @@ def lint(text: str, n_images: int, n_videos: int, notes: dict | None) -> list[tu
     imgs = [int(x) for p in TAG_RES for x in re.findall(p, text)] + [int(x) + 1 for x in re.findall(ZERO_TAG_RE, text)]
     vids = [int(x) for p in VIDEO_TAG_RES for x in re.findall(p, text)]
     if imgs and max(imgs) > n_images:
-        errs.append(T("提到了第 {k} 张图，但只传 {n} 张", "refers to image {k} but only {n} are sent", k=max(imgs), n=n_images))
+        errs.append(T("{k}번째 이미지를 언급했으나 {n}장만 전달", "refers to image {k} but only {n} are sent", k=max(imgs), n=n_images))
     if vids and max(vids) > n_videos:
-        errs.append(T("提到了第 {k} 段视频，但只传 {n} 段", "refers to video {k} but only {n} are sent", k=max(vids), n=n_videos))
-    if rules.get("max_cjk") and len(re.findall(r"[\u3400-\u9fff]", text)) > int(rules["max_cjk"]):
-        errs.append(T("中文 {n} 字，超过这个模型的 {m} 字", "{n} Chinese characters, over this model's {m}",
-                      n=len(re.findall(r"[\u3400-\u9fff]", text)), m=rules["max_cjk"]))
+        errs.append(T("{k}번째 영상을 언급했으나 {n}개만 전달", "refers to video {k} but only {n} are sent", k=max(vids), n=n_videos))
+    if rules.get("max_cjk") and len(re.findall(r"[\u3400-\u9fff\uac00-\ud7a3]", text)) > int(rules["max_cjk"]):
+        errs.append(T("한글·한자 {n}자, 이 모델의 {m}자 초과", "{n} Chinese characters, over this model's {m}",
+                      n=len(re.findall(r"[\u3400-\u9fff\uac00-\ud7a3]", text)), m=rules["max_cjk"]))
     if rules.get("max_chars") and len(text) > int(rules["max_chars"]):
-        errs.append(T("{n} 字符，超过这个模型的 {m}", "{n} characters, over this model's {m}", n=len(text), m=rules["max_chars"]))
+        errs.append(T("{n}자, 이 모델의 {m} 초과", "{n} characters, over this model's {m}", n=len(text), m=rules["max_chars"]))
     for need in rules.get("require") or []:
         if need not in text:
-            errs.append(T("缺少「{x}」", "missing “{x}”", x=need))
+            errs.append(T("「{x}」 누락", "missing “{x}”", x=need))
     warns = []
     for f in rules.get("forbid") or []:
         if not isinstance(f, dict) or not f.get("re") or (f.get("when") == "refs" and not (n_images or n_videos)):
@@ -980,13 +980,13 @@ def lint(text: str, n_images: int, n_videos: int, notes: dict | None) -> list[tu
             (warns if f.get("level") == "warn" else errs).append(msg)
     if rules.get("language") == "en":
         body = re.sub(r"<d>.*?</d>|\"[^\"]*\"", "", text, flags=re.S)  # dialogue and on-screen text keep their own language
-        cjk = len(re.findall(r"[㐀-鿿]", body))
+        cjk = len(re.findall(r"[㐀-鿿가-힣]", body))
         if cjk > 0.05 * max(1, len(body)):
-            errs.append(T("这个模型的提示词要用英文（台词和画面文字除外）", "this model's prompts should be in English (dialogue and on-screen text aside)"))
+            errs.append(T("이 모델의 프롬프트는 영어로 작성해야 함(대사와 화면 글자 제외)", "this model's prompts should be in English (dialogue and on-screen text aside)"))
     return [("error", e) for e in errs] + [("warn", w) for w in warns]
 
 
-SHOT_RES = (r"\[Shot (\d+)\]", r"镜头\s*(\d+)", r"第\s*(\d+)\s*个镜头", r"\bShot (\d+)\b")
+SHOT_RES = (r"\[Shot (\d+)\]", r"镜头\s*(\d+)", r"第\s*(\d+)\s*个镜头", r"샷\s*(\d+)", r"(\d+)번(?:째)?\s*샷", r"\bShot (\d+)\b")
 WORD_SHOT_RE = re.compile(r"\bSHOT\s+(" + "|".join(_WORD_NUMS) + r")\b")
 
 
@@ -1076,51 +1076,51 @@ def checks(plan: dict, intent: dict, prompts: dict[str, str], notes: dict | None
         out.append({"level": level, "msg": msg, **({"unit": unit} if unit else {})})
 
     if intent.get("error"):
-        add("error", T("remake/intent.yaml 读不了：{e}", "remake/intent.yaml cannot be read: {e}", e=intent["error"]))
+        add("error", T("remake/intent.yaml을 읽을 수 없음: {e}", "remake/intent.yaml cannot be read: {e}", e=intent["error"]))
     if intent.get("generate") == "all" and not intent.get("swaps"):
-        add("warn", T("整条重做，但意图里没写要换什么（swaps）", "the whole video is remade but the intent lists nothing to swap (swaps)"))
+        add("warn", T("전체를 다시 만들지만 의도에 바꿀 대상(swaps)이 없음", "the whole video is remade but the intent lists nothing to swap (swaps)"))
     for s in intent.get("swaps") or []:
         if s.get("image") and not Path(s["image"]).is_file():
-            add("error", T("参考图找不到，请重新提供：{p}", "reference image missing, provide it again: {p}", p=Path(s["image"]).name))
+            add("error", T("참조 이미지를 찾을 수 없음. 다시 제공하세요: {p}", "reference image missing, provide it again: {p}", p=Path(s["image"]).name))
     if spec.get("multi_ref") and not spec.get("images_stated"):
-        add("warn", T("能力地图没写这个模型最多几张参考图，按 {n} 张排的；查到实际数后补进模型资料", "the capability map has no image limit for this model; planned for {n}, add the real one", n=UNKNOWN_IMAGES))
+        add("warn", T("능력 지도에 이 모델의 참조 이미지 최대 수가 없어 {n}장으로 배치함; 실제 수를 확인하면 모델 자료에 추가", "the capability map has no image limit for this model; planned for {n}, add the real one", n=UNKNOWN_IMAGES))
     has_swap_img = any(s.get("image") for s in intent.get("swaps") or [])
     no_ref_img = not spec.get("multi_ref") and int(spec.get("images") or 0) <= 0
     if has_swap_img and (spec.get("exclusive") and plan.get("strategy") == "frames" or no_ref_img):
-        add("warn", T("当前模型在首尾帧模式下不接收额外参考图：先把替换主体画进每段的参考帧（存进 remake/redrawn/，文件名见各单元的提示）再生成",
+        add("warn", T("현재 모델은 첫·끝 프레임 모드에서 추가 참조 이미지를 받지 않음: 먼저 교체 주체를 각 구간의 참조 프레임에 그려 넣은 뒤(remake/redrawn/에 저장, 파일 이름은 각 단위의 안내 참조) 생성",
                       "in first/last-frame mode this model takes no extra reference images: redraw each part's reference frames with the swapped subject first (into remake/redrawn/, named in each unit's warning)")
             if plan.get("strategy") == "frames" else
-            T("当前模型不接收参考图：提示词里只保留文字描述，需要严格锁外观时请换支持参考图或首帧的模型",
+            T("현재 모델은 참조 이미지를 받지 않음: 프롬프트에 글 설명만 남기며, 외형을 엄격히 고정하려면 참조 이미지나 첫 프레임을 지원하는 모델로 교체",
               "this model takes no reference images: only the text description is used; pick a model with reference images or first-frame input to lock appearance"))
     want_vref = str(intent.get("video_ref") or "")
     if want_vref in ("depth", "edge") and plan.get("video_ref") != want_vref:
-        add("warn", T("要求用{v}视频当参考，但这个模型不吃控制视频（video.control_video），这次没用；要用就换声明了 video.control_video 的模型",
+        add("warn", T("{v} 영상을 참조로 요청했으나 이 모델은 제어 영상을 받지 않아(video.control_video) 이번에는 사용하지 않음; 쓰려면 video.control_video를 선언한 모델로 교체",
                       "a {v} control video was asked for, but this model takes no control video (video.control_video), so it was not used; pick a model that declares video.control_video",
-                      v=T("深度", "depth") if want_vref == "depth" else T("轮廓线", "edge")))
+                      v=T("깊이", "depth") if want_vref == "depth" else T("윤곽선", "edge")))
     for u in units:
         n_img, n_vid = len(unit_images(u)), len({r["tag"] for r in u["refs"] if r["tag"].startswith("@视频")})
         if u.get("strategy") == "keyframes" and len(u.get("shots") or []) > 1 and not spec.get("pinned_keyframes") and plan.get("discontinuous_montage"):
             m_name = u.get("model_name") or u.get("model") or "?"
-            add("warn", T("{u} 把多个无共享角色、跨场景的独立镜头合进了 {m} 的无时间戳多图池（video.multi_reference），容易跨镜头串角色或丢失首帧朝向：建议改用 --strategy frames 逐镜锁首尾帧，或改用 --strategy edit 锁原片动作",
+            add("warn", T("{u}는 공유 캐릭터가 없는 여러 장면의 독립 샷을 {m}의 타임스탬프 없는 다중 이미지 묶음(video.multi_reference)에 합쳐 샷 간 캐릭터 혼선이나 첫 프레임 방향 손실이 생기기 쉬움: --strategy frames로 샷마다 첫·끝 프레임을 고정하거나 --strategy edit로 원본 동작 고정을 권장",
                           "{u} packs disjoint multi-character shots into {m}'s unpinned image pool (video.multi_reference), risking cross-shot identity bleed and unpinned poses: prefer --strategy frames or --strategy edit",
                           u=u["id"], m=m_name), u["id"])
         if spec.get("images") is not None and n_img > max(spec["images"], 0) and (n_img or spec.get("multi_ref")):
-            add("error", T("{u} 要传 {n} 张图，超过这个模型的 {m} 张", "{u} sends {n} images, over this model's {m}", u=u["id"], n=n_img, m=spec["images"]), u["id"])
+            add("error", T("{u}는 이미지 {n}장을 전달해야 하며 이 모델의 {m}장 초과", "{u} sends {n} images, over this model's {m}", u=u["id"], n=n_img, m=spec["images"]), u["id"])
         for part in sorted({r.get("part", 1) for r in u["refs"] if r["tag"].startswith("@视频")}):
             part_vids = [r for r in u["refs"] if r["tag"].startswith("@视频") and r.get("part", 1) == part]
             if len(part_vids) > max(1, int(spec.get("ref_videos") or 1)):
-                add("error", T("{u} 单次要传 {n} 段参考视频，超过这个模型的 {m} 段", "{u} sends {n} reference clips in one call, over this model's {m}",
+                add("error", T("{u}는 한 번에 참조 영상 {n}개를 전달해야 하며 이 모델의 {m}개 초과", "{u} sends {n} reference clips in one call, over this model's {m}",
                                u=u["id"], n=len(part_vids), m=spec.get("ref_videos", 1)), u["id"])
             secs = sum(z - a for r in part_vids for a, z in r["ranges"])
             if secs > spec.get("ref_total", 1e9) + 1e-3:
-                add("error", T("{u} 参考视频共 {s:.1f} 秒，超过这个模型的 {m:.0f} 秒", "{u} has {s:.1f}s of reference video, over this model's {m:.0f}s",
+                add("error", T("{u}의 참조 영상은 총 {s:.1f}초로 이 모델의 {m:.0f}초 초과", "{u} has {s:.1f}s of reference video, over this model's {m:.0f}s",
                                u=u["id"], s=secs, m=spec["ref_total"]), u["id"])
         if u["generate_s"] < SHORT_UNIT_S:
-            add("warn", T("{u} 只有 {d:.1f} 秒：单独生成不稳，按模型最短时长生成后剪短，或和相邻镜头合到一起",
+            add("warn", T("{u}는 {d:.1f}초뿐: 단독 생성은 불안정하므로 모델 최소 길이로 생성해 잘라내거나 인접 샷과 합침",
                           "{u} is only {d:.1f}s: unstable on its own; generate the model's minimum and trim, or join it with a neighbour", u=u["id"], d=u["generate_s"]), u["id"])
         stale_frames = _unredrawn_frame_names(u, root) if intent.get("swaps") else []
         if stale_frames:
-            add("warn", T("{u} 的参考帧还是原片里被替换的主体，模型会在镜头中途变来变去：先照换入的主体重画，存成 remake/redrawn/{f}.png",
+            add("warn", T("{u}의 참조 프레임에 교체 전 원본 주체가 남아 있어 모델이 샷 중간에 계속 바뀔 수 있음: 먼저 바꿀 주체로 다시 그려 remake/redrawn/{f}.png로 저장",
                           "{u}'s reference frames still show the subject being swapped, so the model may morph it mid-shot: redraw them with the new subject as remake/redrawn/{f}.png",
                           u=u["id"], f="|".join(stale_frames)), u["id"])
         if spec.get("no_real_faces"):
@@ -1130,34 +1130,34 @@ def checks(plan: dict, intent: dict, prompts: dict[str, str], notes: dict | None
                           if x.get("real_face") and (n_vid > 0 or frames_unredrawn or x["shot"] in framed_shots)]
             if face_shots:
                 m_name = u.get("model_name") or u.get("model") or "?"
-                add("warn", T("{u}：{m} 不收带真人脸的参考图或参考视频（镜头 {s} 含实拍/真人画面），请先把参考帧重画成虚拟/授权形象存入 remake/redrawn/，或换其他模型",
+                add("warn", T("{u}: {m}은 실제 사람 얼굴이 있는 참조 이미지나 영상을 받지 않음(샷 {s}에 실사/실제 인물 화면 포함). 먼저 참조 프레임을 가상/허가된 캐릭터로 다시 그려 remake/redrawn/에 넣거나 다른 모델로 교체",
                               "{u}: {m} rejects reference images or videos with real human faces (shots {s} show filmed / real people); redraw frames into remake/redrawn/ or pick another model",
                               u=u["id"], m=m_name, s=shot_ids(face_shots)), u["id"])
         final = prompts.get(u["id"])
         if not final:
             m = u.get("model_name") or u.get("model") or "?"
-            add("warn", T("{u} 还是工具草稿（已按 {m} 的格式排好）：对照它的写法核对、改好后放进 remake/prompts.json",
+            add("warn", T("{u}는 아직 도구 초안({m} 형식으로 배치됨): 모델 작성법과 대조해 고친 뒤 remake/prompts.json에 넣으세요",
                           "{u} still has the tool's draft (already in {m}'s layout): check it against the model's notes and put the final into remake/prompts.json", u=u["id"], m=m)
                 if u.get("draft_format") else
-                T("{u} 还是通用草稿：按 {m} 的写法写好最终提示词，放进 remake/prompts.json", "{u} still has the generic draft: write the final prompt in {m}'s format into remake/prompts.json", u=u["id"], m=m), u["id"])
+                T("{u}는 아직 범용 초안: {m} 작성법으로 최종 프롬프트를 써서 remake/prompts.json에 넣으세요", "{u} still has the generic draft: write the final prompt in {m}'s format into remake/prompts.json", u=u["id"], m=m), u["id"])
         draft_or_final = final or u.get("draft") or ""
         for lv, e in lint(draft_or_final, n_img, n_vid, notes):
             if final or lv == "warn":  # a draft is the tool's own wording: only its risks are worth a line
                 add(lv, f"{u['id']}: {e}", u["id"])
-            elif not final and ((notes or {}).get("lint") or {}).get("language") == "en" and ("英文" in e or "English" in e):
-                add("warn", T("{u} 的草稿里还带有中文（如替换主体或镜头描述），这个模型要求英文提示词：请翻译后写入 remake/prompts.json，或运行 rea-video plan --rewrite-prompts",
+            elif not final and ((notes or {}).get("lint") or {}).get("language") == "en" and ("영어" in e or "English" in e):
+                add("warn", T("{u}의 초안에 아직 영어가 아닌 글(교체 주체나 샷 설명 등)이 있는데 이 모델은 영어 프롬프트를 요구함: 번역해 remake/prompts.json에 쓰거나 rea-video plan --rewrite-prompts 실행",
                               "{u}'s draft still contains non-English text, while this model expects English prompts: translate it into remake/prompts.json or run rea-video plan --rewrite-prompts", u=u["id"]), u["id"])
         if final:
             n = shots_written(final)
             if n and len(u["shots"]) > 1 and n != len(u["shots"]):  # written for another split of the shots
-                add("error", T("{u} 的最终提示词写了 {n} 个镜头，单元里有 {m} 个：按现在的单元重写", "{u}'s final prompt numbers {n} shots but the unit has {m}: rewrite it for the current unit",
+                add("error", T("{u}의 최종 프롬프트에는 샷 {n}개가 있으나 단위에는 {m}개: 현재 단위에 맞춰 다시 작성", "{u}'s final prompt numbers {n} shots but the unit has {m}: rewrite it for the current unit",
                                u=u["id"], n=n, m=len(u["shots"])), u["id"])
     stale = sorted(set(prompts) - {u["id"] for u in units})
     if stale:
-        add("warn", T("remake/prompts.json 里的 {s} 已经不在方案里，用不到了", "{s} in remake/prompts.json are not in the plan", s=join(stale)))
+        add("warn", T("remake/prompts.json의 {s}은(는) 현재 방안에 없어 사용되지 않음", "{s} in remake/prompts.json are not in the plan", s=join(stale)))
     calls = sum(u["calls"] for u in units)
     if units and gen_seconds > 0 and calls / (gen_seconds / 60) > CALLS_PER_MIN:
-        add("warn", T("{c} 次生成做 {s:.0f} 秒，切得太碎", "{c} calls for {s:.0f}s: cut too finely", c=calls, s=gen_seconds))
+        add("warn", T("{c}회 생성으로 {s:.0f}초 제작, 너무 잘게 나뉨", "{c} calls for {s:.0f}s: cut too finely", c=calls, s=gen_seconds))
     return out
 
 
@@ -1178,7 +1178,7 @@ Hard validation rules your output MUST satisfy:
 - Keep the exact number of shots in each multi-shot unit (if a unit has N shots and the model numbers shots, number 1..N; if the model forbids shot numbering like LTX-2.5, write one continuous paragraph with explicit cut transitions).
 - Address uploaded images and videos ONLY up to the exact count sent in each unit, using this model's exact reference syntax.
 - If the model requires English prompts, translate all scene, subject, swap and action descriptions into natural English, while keeping spoken dialogue or on-screen text in its original language.
-- Respect the model's negative-prompt rule: if the model forbids negative words (no / not / without / 不要), rewrite constraints positively.
+- Respect the model's negative-prompt rule: if the model forbids negative words (no / not / without / 하지 마 / 不要), rewrite constraints positively.
 - Never describe emotions with abstract labels ("happy", "sad"); keep concrete visible facial expressions, body actions, camera movements and end states.
 
 Generation units to rewrite:
@@ -1286,10 +1286,10 @@ def check_lines(cs: list[dict]) -> list[str]:
 
 
 # ---------------------------------------------------------------- report
-INPUT_ZH = {"text": ("文字提示词", "text prompt"), "first_frame": ("首帧图", "first frame"), "last_frame": ("尾帧图", "last frame"),
-            "ref_image": ("参考图", "reference images"), "ref_video": ("参考视频", "reference video"),
-            "ref_audio": ("参考音频", "reference audio")}
-NEED_ZH = {"yes": ("要", "yes"), "opt": ("建议", "worth it"), "no": ("不用", "no")}
+INPUT_ZH = {"text": ("텍스트 프롬프트", "text prompt"), "first_frame": ("첫 프레임 이미지", "first frame"), "last_frame": ("끝 프레임 이미지", "last frame"),
+            "ref_image": ("참조 이미지", "reference images"), "ref_video": ("참조 영상", "reference video"),
+            "ref_audio": ("참조 오디오", "reference audio")}
+NEED_ZH = {"yes": ("필수", "yes"), "opt": ("권장", "worth it"), "no": ("불필요", "no")}
 
 
 def _fed(u: dict) -> str:
@@ -1300,13 +1300,13 @@ def image_tasks_md(tasks: list[dict], strategy: str) -> list[str]:
     """Markdown block for the upstream still-image layer (Text-to-Image vs Image-to-Image + reverse-engineered prompts + refs)."""
     if not tasks:
         return []
-    note = (T("先按下表做好每个镜头的画面，再拿去图生视频。", "Make each shot's frame below first, then run image-to-video from it.")
+    note = (T("아래 표대로 먼저 각 샷의 화면을 만든 뒤 이미지 → 영상 생성.", "Make each shot's frame below first, then run image-to-video from it.")
             if strategy == "frames" else
-            T("要换人、换物或改成逐镜图生视频时，按下表准备每个镜头的首帧图：",
+            T("인물·물건을 바꾸거나 샷별 이미지 → 영상으로 전환할 때는 아래 표대로 각 샷의 첫 프레임 이미지를 준비:",
               "When swapping people or products, or switching to shot-by-shot image-to-video, prepare each shot's first frame as below:"))
-    L = ["", "<details><summary>" + T("先做的图（{n} 张）", "Frames to make first ({n})", n=len(tasks)) + "</summary>", "",
+    L = ["", "<details><summary>" + T("먼저 만들 이미지({n}장)", "Frames to make first ({n})", n=len(tasks)) + "</summary>", "",
          note, "",
-         T("| 镜头 | 用途 | 怎么做 | 参考图 | 存成 |", "| Shot | Role | How | Reference images | Save as |"),
+         T("| 샷 | 용도 | 만드는 법 | 참조 이미지 | 저장 이름 |", "| Shot | Role | How | Reference images | Save as |"),
          "|---|---|---|---|---|"]
     for t in tasks:
         refs_s = semi().join(t.get("refs") or []) or "—"
@@ -1316,7 +1316,7 @@ def image_tasks_md(tasks: list[dict], strategy: str) -> list[str]:
         if t.get("prompt"):
             L.append(f"- **#{t['shot']} {t['role_zh']}（{t['method_zh']}）**" if lang() == "zh"
                      else f"- **#{t['shot']} {t['role_zh']} ({t['method_zh']})**")
-            L.append(f"  - {T('图片提示词：', 'Image prompt: ')}{t['prompt']}")
+            L.append(f"  - {T('이미지 프롬프트:', 'Image prompt: ')}{t['prompt']}")
     L += ["", "</details>"]
     return L
 
@@ -1330,44 +1330,44 @@ def report_md(plan: dict, prompts: dict[str, str]) -> list[str]:
     st = plan.get("strategy")
     vref = plan.get("video_ref") or rules.get("video_ref") or ("source" if st in ("remix", "edit") else "none")
     remix_how = {
-        "depth": T("原片转成深度视频当参考，模型照它的空间、运镜和切镜节奏出画面，外观和颜色按参考图和提示词重画",
+        "depth": T("원본을 깊이 영상으로 바꿔 참조로 사용: 모델이 공간, 카메라 움직임, 컷 리듬을 따라 화면을 만들고 외형과 색은 참조 이미지와 프롬프트로 다시 그림",
                    "a depth video of the source is the reference: the model follows its space, camera and cut timing, and redraws look and colour from the images and prompt"),
-        "edge": T("原片转成轮廓线视频当参考，模型照它的构图、运镜和节奏出画面，外观和光影按参考图和提示词重画",
+        "edge": T("원본을 윤곽선 영상으로 바꿔 참조로 사용: 모델이 구도, 카메라 움직임, 리듬을 따라 화면을 만들고 외형과 빛은 참조 이미지와 프롬프트로 다시 그림",
                   "an edge video of the source is the reference: the model follows its framing, camera and pacing, and redraws look and lighting from the images and prompt"),
-        "source": T("这段原片擦掉字幕后当参考视频，模型照它的分镜、运镜和节奏一次出完这段的镜头",
+        "source": T("이 구간 원본의 자막을 지워 참조 영상으로 사용: 모델이 샷 분할, 카메라 움직임, 리듬을 따라 이 구간의 샷을 한 번에 생성",
                     "the source stretch, subtitles erased, is the reference video; the model follows its shots, camera and pacing in one go"),
     }.get(vref)
-    how = {"edit": T("擦掉字幕的原片当底片，提示词只写要改的地方，切镜、运镜和动作都照原片",
+    how = {"edit": T("자막을 지운 원본을 바탕으로 쓰고 프롬프트에는 바꿀 부분만 기재; 컷, 카메라 움직임, 동작은 원본 그대로",
                      "the subtitle-erased source is the base video; the prompt states only what changes, cuts, camera and action stay as in the source"),
            "remix": remix_how,
-           "keyframes": (T("这个模型也能吃参考视频，这里用多张关键帧图：", "the model also takes reference video, but key frames are used here: ")
-                         if spec.get("ref_video") else T("这个模型不吃参考视频，", "the model takes no reference video: "))
-                        + T("每个镜头给一张关键帧图定构图和外观，换进去的东西各给参考图",
+           "keyframes": (T("이 모델도 참조 영상을 받지만 여기서는 여러 키프레임 이미지를 사용:", "the model also takes reference video, but key frames are used here: ")
+                         if spec.get("ref_video") else T("이 모델은 참조 영상을 받지 않음:", "the model takes no reference video: "))
+                        + T("샷마다 키프레임 이미지 한 장으로 구도와 외형을 고정하고, 바꿔 넣는 대상은 각각 참조 이미지 제공",
                             "one key frame per shot fixes composition and look, swapped-in things get their own images"),
-           "frames": T("一次出一个镜头：先做好首帧（和尾帧），提示词只写动作和运镜",
+           "frames": T("한 번에 샷 하나 생성: 먼저 첫 프레임(과 끝 프레임)을 만들고 프롬프트에는 동작과 카메라 움직임만 기재",
                        "one shot per call: make the first (and last) frame first, then a prompt with only motion and camera"),
-           "text": T("只有文字提示词", "prompt only")}[st]
-    notes_md = [T("- 分组：连着的镜头尽量放进同一次生成，单次 ≤{s:.0f} 秒", "- Grouping: consecutive shots share a call where they fit, ≤{s:.0f}s per call", s=rules.get("max_s") or 0)
-                + (T("、≤{n} 个镜头", ", ≤{n} shots", n=rules["max_shots"]) if rules.get("max_shots") else "")
-                + T("；段太长时优先在换场景处切开", "; a long stretch is cut at a scene change first"),
-                T("- 输入：{h}", "- Inputs: {h}", h=how)]
+           "text": T("텍스트 프롬프트만 사용", "prompt only")}[st]
+    notes_md = [T("- 묶음: 이어지는 샷은 가급적 같은 생성에 넣고 1회 ≤{s:.0f}초", "- Grouping: consecutive shots share a call where they fit, ≤{s:.0f}s per call", s=rules.get("max_s") or 0)
+                + (T(", ≤{n}개 샷", ", ≤{n} shots", n=rules["max_shots"]) if rules.get("max_shots") else "")
+                + T("; 구간이 너무 길면 장면 전환 지점에서 우선 분할", "; a long stretch is cut at a scene change first"),
+                T("- 입력: {h}", "- Inputs: {h}", h=how)]
     if plan.get("audio_note"):
-        notes_md.append(T("- 声音：{a}", "- Audio: {a}", a=plan["audio_note"]))
+        notes_md.append(T("- 소리: {a}", "- Audio: {a}", a=plan["audio_note"]))
     if plan.get("overlay_note"):
-        notes_md.append(T("- 包装层：{a}", "- Packaging: {a}", a=plan["overlay_note"]))
-    L = [T("- **生成方式**：{m}", "- **How it is generated**: {m}", m=strategy_name(st)), "",
-         T("| 段 | 镜头 | 时间 | 时长 | 要准备 |", "| Part | Shots | Time | Length | Prepare |"), "|---|---|---|---|---|"]
+        notes_md.append(T("- 패키징 층: {a}", "- Packaging: {a}", a=plan["overlay_note"]))
+    L = [T("- **생성 방식**: {m}", "- **How it is generated**: {m}", m=strategy_name(st)), "",
+         T("| 구간 | 샷 | 시간 | 길이 | 준비물 |", "| Part | Shots | Time | Length | Prepare |"), "|---|---|---|---|---|"]
     for u in units:
         when = join(f"{a:.1f}–{z:.1f}s" for a, z in u["ranges"])
         call = u.get("call_s") or u["generate_s"]
-        length = (T("生成 {m:.0f}s，剪到 {d:.1f}s", "generate {m:.0f}s, trim to {d:.1f}s", m=call, d=u["generate_s"])
+        length = (T("{m:.0f}s 생성 후 {d:.1f}s로 자름", "generate {m:.0f}s, trim to {d:.1f}s", m=call, d=u["generate_s"])
                   if call - u["generate_s"] >= 0.5 else f"{u['duration']:.1f}s")
         L.append(f"| {u['id']} | {shot_ids(u['shots'])} | {when} | {length}"
-                 f"{T('（{c} 次）', ' ({c} calls)', c=u['calls']) if u['calls'] > 1 else ''} | {_fed(u) or T('纯文本提示词', 'text prompt')} |")
-    L += ["", '<details class="ref"><summary>' + T("这样分段的原因", "Why it is split this way") + "</summary>", ""] + notes_md + ["", "</details>"]
+                 f"{T('({c}회)', ' ({c} calls)', c=u['calls']) if u['calls'] > 1 else ''} | {_fed(u) or T('순수 텍스트 프롬프트', 'text prompt')} |")
+    L += ["", '<details class="ref"><summary>' + T("이렇게 구간을 나눈 이유", "Why it is split this way") + "</summary>", ""] + notes_md + ["", "</details>"]
     L += image_tasks_md(plan.get("image_tasks") or [], st)
     for u in units:
-        L += ["", "<details><summary>" + T("{id} · 镜头 {sh} · {d:.1f}s", "{id} · shots {sh} · {d:.1f}s",
+        L += ["", "<details><summary>" + T("{id} · 샷 {sh} · {d:.1f}s", "{id} · shots {sh} · {d:.1f}s",
                                            id=u["id"], sh=shot_ids(u["shots"]), d=u["duration"]) + "</summary>", "",
               ]
         L += [f"- {T(*INPUT_ZH[x['kind']])}{T('：', ': ')}{x['source']}" for x in u["inputs"] if x["need"] != "no" and x["kind"] != "text"]
@@ -1375,13 +1375,13 @@ def report_md(plan: dict, prompts: dict[str, str]) -> list[str]:
             if u.get(k):
                 L += ["", f"- {u[k]}"]
         for a in u.get("acting") or []:
-            L.append(T("- 表演 #{s}{k}：{l}（{h}，见「表演与情绪」）", "- Acting #{s}{k}: {l} ({h}, see “Acting and emotion”)",
-                       s=a["shot"], k=T("（看点）", " (key)") if a["key"] else "", l=a["line"], h=a["how"]))
+            L.append(T("- 연기 #{s}{k}: {l}({h}, 「연기와 감정」 참조)", "- Acting #{s}{k}: {l} ({h}, see “Acting and emotion”)",
+                       s=a["shot"], k=T("(볼거리)", " (key)") if a["key"] else "", l=a["line"], h=a["how"]))
         final = prompts.get(u["id"])
-        L += ["", T("提示词：", "Prompt:") if final
-              else T("提示词草稿（已按 {m} 的格式排好，生成前核对后写进 remake/prompts.json）：", "Draft prompt (in {m}'s layout; check it and put the final into remake/prompts.json before generating):",
+        L += ["", T("프롬프트:", "Prompt:") if final
+              else T("프롬프트 초안({m} 형식으로 배치됨, 생성 전 확인 후 remake/prompts.json에 작성):", "Draft prompt (in {m}'s layout; check it and put the final into remake/prompts.json before generating):",
                      m=u.get("model_name") or u.get("model")) if u.get("draft_format")
-              else T("提示词草稿（通用写法，生成前按 {m} 的写法改写进 remake/prompts.json）：", "Draft prompt (generic; rewrite it in {m}'s format into remake/prompts.json before generating):",
+              else T("프롬프트 초안(범용 작성법, 생성 전 {m} 작성법으로 고쳐 remake/prompts.json에 작성):", "Draft prompt (generic; rewrite it in {m}'s format into remake/prompts.json before generating):",
                      m=u.get("model_name") or u.get("model")),
               "", "```text", final or u["draft"], "```", "", "</details>"]
     return L
