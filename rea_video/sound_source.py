@@ -22,12 +22,12 @@ import numpy as np
 from .audio import SR, N_FFT, T_HOP, _stft
 from .media import extract_audio
 
-MUSIC_ZH = LangDict({"ai_generated": "AI 生成音乐", "existing_library": "现成曲库配乐", "popular_song": "现成知名歌曲", "unknown": "待确认"},
+MUSIC_ZH = LangDict({"ai_generated": "AI 생성 음악", "existing_library": "기존 라이브러리 배경음악", "popular_song": "기존 유명 곡", "unknown": "확인 필요"},
                     en={"ai_generated": "AI-generated music", "existing_library": "stock library music", "popular_song": "well-known song", "unknown": "to confirm"})
-SFX_ZH = LangDict({"library_editor": "音效库/剪辑软件后期添加", "ai_native": "AI 视频模型随画面生成（原生音频）", "live_sync": "实拍同期声", "unknown": "待确认"},
+SFX_ZH = LangDict({"library_editor": "효과음 라이브러리/편집 프로그램에서 후반 추가", "ai_native": "AI 영상 모델이 화면과 함께 생성(네이티브 오디오)", "live_sync": "실사 현장음", "unknown": "확인 필요"},
                   en={"library_editor": "added in post from an SFX library / editor", "ai_native": "generated with the picture by the video model (native audio)",
                       "live_sync": "location sound", "unknown": "to confirm"})
-VOICE_ZH = LangDict({"tts": "TTS 配音", "ai_video_native": "AI 视频原生对白（随画面生成）", "human_recording": "真人录音", "unknown": "待确认"},
+VOICE_ZH = LangDict({"tts": "TTS 더빙", "ai_video_native": "AI 영상 네이티브 대사(화면과 함께 생성)", "human_recording": "사람 녹음", "unknown": "확인 필요"},
                     en={"tts": "TTS voice-over", "ai_video_native": "native dialogue from the AI video model", "human_recording": "human recording", "unknown": "to confirm"})
 
 
@@ -131,18 +131,18 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
         p = {"ai_generated": 0.2, "existing_library": 0.6, "popular_song": 0.2}
         if is_mv:
             p = {"ai_generated": 0.6, "existing_library": 0.1, "popular_song": 0.3}
-            ev.append(T("视频形式是音乐 MV（整片是一首带人声的歌）：这类内容的歌大概率是 AI 生成的（先验）",
+            ev.append(T("영상 형식이 뮤직비디오(전체가 보컬 있는 노래 한 곡): 이런 콘텐츠의 노래는 AI 생성일 가능성이 높음(사전 확률)",
                         "The piece is a music video (one sung track over the whole thing): songs in this format are most likely AI-generated (prior)"))
         elif ctx["music_mv_maybe"]:
             p = {"ai_generated": 0.45, "existing_library": 0.25, "popular_song": 0.3}
-            ev.append(T("整片音乐不间断，人声是唱的（持续音高占比 {r:.2f}）：像一首带人声的歌/音乐 MV，AI 歌概率高（未开 VLM，按 MV 先验但降权）",
+            ev.append(T("음악이 처음부터 끝까지 끊기지 않고 목소리가 노래임(지속 음높이 비율 {r:.2f}): 보컬 있는 노래/뮤직비디오로 보이며 AI 노래일 확률이 높음(VLM 미사용, MV 사전 확률을 쓰되 가중치 낮춤)",
                         "Music runs wall-to-wall and the voice is sung (sustained-pitch ratio {r:.2f}): looks like a song with vocals / music video, so an AI song is likely (no VLM; music-video prior, down-weighted)",
                         r=voice.get('sustained_note_ratio', 0)))
         else:
-            ev.append(T("音乐是给画面垫底的配乐：普通视频的配乐大概率来自现成曲库（先验）",
+            ev.append(T("음악은 화면을 받쳐 주는 배경음악: 일반 영상의 배경음악은 대개 기존 라이브러리에서 가져옴(사전 확률)",
                         "The music is a bed under the picture: in a regular video the bed usually comes from a stock library (prior)"))
             if voice.get("present") and style == "speech":
-                ev.append(T("人声是说话/旁白而不是唱歌（持续音高占比 {r:.2f}）：属于「旁白 + BGM」的普通视频形式",
+                ev.append(T("목소리가 노래가 아니라 말/내레이션임(지속 음높이 비율 {r:.2f}): 「내레이션 + BGM」의 일반 영상 형식",
                             "The voice is speech / narration, not singing (sustained-pitch ratio {r:.2f}): a regular \"voice-over + music bed\" video",
                             r=voice.get('sustained_note_ratio', 0)))
         # something about this very track: a sung music video, what the VLM heard, or the platform's music tag.
@@ -151,27 +151,27 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
                      or wm.get("source_guess") in ("ai_generated", "popular_song", "stock_library") or mt_title(meta))
         if wm.get("lyrics_match_content") is True:
             p["ai_generated"] += 1.2
-            ev.append(T("歌词唱的正是这条视频的具体内容/角色/商品：为本片定制的歌，几乎只能是 AI 生成或专门创作",
+            ev.append(T("가사가 이 영상의 구체적인 내용/캐릭터/상품을 노래함: 이 영상에 맞춰 만든 곡이므로 AI 생성이거나 전용 창작일 수밖에 없음",
                         "The lyrics are about this very video's content / characters / product: a song written for this piece, almost certainly AI-generated or commissioned"))
         if wm.get("song_guess"):
             p["popular_song"] += 1.2
-            ev.append(T("VLM 认出了歌曲：{s}", "The VLM recognised the song: {s}", s=wm['song_guess']))
+            ev.append(T("VLM이 알아본 노래: {s}", "The VLM recognised the song: {s}", s=wm['song_guess']))
         sg = wm.get("source_guess")
         if sg in ("ai_generated", "popular_song", "stock_library"):
             key = {"stock_library": "existing_library"}.get(sg, sg)
             p[key] += 0.8  # what was heard outweighs the format prior plus the ending shape
-            ev.append(T("VLM 听感判断：{s}", "VLM listening judgement: {s}",
-                        s={'ai_generated': T('AI 生成', 'AI-generated'), 'popular_song': T('知名歌曲', 'well-known song'), 'stock_library': T('曲库配乐', 'stock library music')}[sg]))
+            ev.append(T("VLM 청취 판단: {s}", "VLM listening judgement: {s}",
+                        s={'ai_generated': T('AI 생성', 'AI-generated'), 'popular_song': T('유명 곡', 'well-known song'), 'stock_library': T('라이브러리 배경음악', 'stock library music')}[sg]))
         mt = (meta.get("music") or {}) if isinstance(meta.get("music"), dict) else {}
         if mt_title(meta):
-            original = bool(mt.get("is_original")) or any(k in str(mt.get("title")) for k in ("原声", "original sound"))
+            original = bool(mt.get("is_original")) or any(k in str(mt.get("title")) for k in ("原声", "원본음", "original sound"))
             if original:
                 p["ai_generated"] += 0.3 if (is_mv or ctx["music_mv_maybe"]) else 0.0
-                ev.append(T("平台音乐信息是作者原声「{t}」：不是平台曲库里的现成歌曲", "Platform music tag is the creator's original sound \"{t}\": not a track from the platform library", t=mt.get('title')))
+                ev.append(T("플랫폼 음악 정보가 작성자 원본음 「{t}」: 플랫폼 라이브러리의 기존 곡이 아님", "Platform music tag is the creator's original sound \"{t}\": not a track from the platform library", t=mt.get('title')))
                 p["popular_song"] *= 0.4
             else:
                 p["popular_song" if mt.get("popular") else "existing_library"] += 1.5
-                ev.append(T("平台音乐信息：「{t}」{a}（现成曲目）", "Platform music tag: \"{t}\"{a} (existing track)",
+                ev.append(T("플랫폼 음악 정보: 「{t}」{a}(기존 곡)", "Platform music tag: \"{t}\"{a} (existing track)",
                             t=mt.get('title'), a=('— ' + str(mt.get('author'))) if mt.get('author') else ''))
         ending = music_ending(audio, dur)
         if ending == "hard_cut":
@@ -181,33 +181,33 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
             else:
                 p["existing_library"] += 0.35
                 p["popular_song"] += 0.15
-            ev.append(T("片尾音乐被硬切断（还在满音量时视频就结束了）：常见于截取现成曲目",
+            ev.append(T("끝부분 음악이 뚝 끊김(아직 최대 음량인데 영상이 끝남): 기존 곡을 잘라 쓴 경우에 흔함",
                         "The music is hard-cut at the end (still at full level when the video stops): typical of a trimmed existing track"))
         elif ending == "ends_with_video":
             p["ai_generated"] += 0.15
-            ev.append(T("音乐与视频同时收尾：按片长剪辑或定制过（两种来源都可能，弱证据）",
+            ev.append(T("음악과 영상이 함께 마무리됨: 영상 길이에 맞춰 편집하거나 맞춤 제작(두 출처 모두 가능, 약한 근거)",
                         "Music and video end together: edited to length or custom-made (either source possible, weak evidence)"))
         prov = (b.get("provenance") or {}).get("aigc") or {}
         if prov.get("label") == "1":
             p["ai_generated"] += 0.15
-            ev.append(T("文件带 AIGC 隐式标识（整片声明含 AI 生成内容，音乐可能也在其中，弱证据）",
+            ev.append(T("파일에 AIGC 암시 표식이 있음(전체에 AI 생성 콘텐츠 포함이라고 선언, 음악도 포함될 수 있음, 약한 근거)",
                         "The file carries an implicit AIGC marker (the whole piece declares AI-generated content, which may include the music; weak evidence)"))
         probs = _norm(p)
         lab = max(probs, key=probs.get)
         conf = probs[lab]
         decided = conf >= 0.45 and heard
         if not heard:
-            ev.append(T("除了视频形式的先验和片尾形状这类弱证据，没有关于这段音乐本身的证据（没听出来源、没有平台音乐信息）：来源待确认，AI 生成的配乐在这里和曲库配乐分不开",
+            ev.append(T("영상 형식의 사전 확률과 끝부분 모양 같은 약한 근거 외에는 이 음악 자체에 대한 근거가 없음(출처를 알아듣지 못했고 플랫폼 음악 정보도 없음): 출처 확인 필요, 여기서는 AI 생성 배경음악과 라이브러리 배경음악을 구분할 수 없음",
                         "Nothing about this track beyond the format prior and weak cues like the ending (no source heard, no platform music tag): source to confirm; an AI-generated bed cannot be told from a library bed here"))
         out["music"] = {
             "source": lab if decided else "unknown", "source_zh": MUSIC_ZH[lab if decided else "unknown"],
             "leaning": lab, "probs": probs, "ending": ending, "evidence": ev,
             "how_to_confirm": [
-                T("在抖音/小红书原视频页面看音乐标签：显示歌名 → 现成曲目；显示「@作者创作的原声」→ 作者自己上传（MV 类多为 AI 歌）",
+                T("더우인/샤오홍슈 원본 영상 페이지의 음악 태그를 확인: 곡명이 보이면 기존 곡, 「@작성자의 원본음(创作的原声)」이 보이면 작성자가 직접 올린 것(MV 류는 대개 AI 노래)",
                   "Check the music tag on the original Douyin / Xiaohongshu / TikTok post: a song title → existing track; \"original sound - @creator\" → uploaded by the creator (for music videos, usually an AI song)"),
-                T("用汽水音乐/QQ 音乐「听歌识曲」或 ACRCloud 识别：识别得到就是现成歌曲",
+                T("Soda Music(汽水音乐)/QQ Music(QQ音乐)의 「노래 검색」 또는 ACRCloud로 식별: 식별되면 기존 곡",
                   "Run it through Shazam / ACRCloud or another song-ID service: a hit means an existing song"),
-                T("听：AI 歌常见咬字含糊、高频发虚带金属感、歌词紧扣画面内容；曲库配乐多为无人声、结构标准、片尾被截断或淡出",
+                T("듣기: AI 노래는 흔히 발음이 뭉개지고 고음이 흐리며 금속성이 있고 가사가 화면 내용에 딱 붙음. 라이브러리 배경음악은 대개 보컬이 없고 구성이 표준적이며 끝이 잘리거나 페이드 아웃",
                   "Listen: AI songs tend to have mushy diction, a thin metallic top end and lyrics that track the picture; library beds are mostly instrumental, standard in structure, and truncated or faded at the end"),
             ],
         }
@@ -219,24 +219,24 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
         nt = nar.get("type")
         if nt == "tts":
             p["tts"] += 1.0
-            ev.append(T("VLM 判断为 TTS 合成音", "The VLM hears a TTS voice"))
+            ev.append(T("VLM 판단: TTS 합성음", "The VLM hears a TTS voice"))
         elif nt == "human":
             p["human_recording"] += 0.8
-            ev.append(T("VLM 判断为真人声音", "The VLM hears a human voice"))
+            ev.append(T("VLM 판단: 사람 목소리", "The VLM hears a human voice"))
         if live_share > 0.5:
             p["human_recording"] += 0.8
-            ev.append(T("{s:.0%} 的画面是实拍：人声多为同期录音或真人配音", "{s:.0%} of the picture is live footage: the voice is most likely location sound or a human voice-over", s=live_share))
+            ev.append(T("화면의 {s:.0%}가 실사: 목소리는 대개 현장 녹음이거나 사람 더빙", "{s:.0%} of the picture is live footage: the voice is most likely location sound or a human voice-over", s=live_share))
         if ai_share > 0.4 and clip.get("resets_at_cuts"):
             p["ai_video_native"] += 1.0
-            ev.append(T("背景声在每个切点跳变、画面是 AI 视频：人声很可能是视频模型连同画面一起生成的（如 Seedance/Veo/H3 原生音频）",
+            ev.append(T("배경 소리가 컷마다 바뀌고 화면은 AI 영상: 목소리는 영상 모델이 화면과 함께 생성했을 가능성이 높음(Seedance/Veo/H3 네이티브 오디오 등)",
                         "The background sound jumps at every cut and the picture is AI video: the voice was most likely generated with the picture by the video model (e.g. Seedance / Veo / H3 native audio)"))
         elif clip.get("ratio") is not None and not clip.get("resets_at_cuts") and live_share < 0.3:
             p["tts"] += 0.4
-            ev.append(T("人声和背景声跨切点连续：整条旁白是后期单独配上去的（TTS 或真人配音）",
+            ev.append(T("목소리와 배경 소리가 컷을 넘어 이어짐: 내레이션 전체를 후반에 따로 입힌 것(TTS 또는 사람 더빙)",
                         "Voice and background sound run across cuts: the voice-over was laid on separately in post (TTS or a human voice-over)"))
         if voice.get("f0_cv") is not None and voice["f0_cv"] < 0.12:
             p["tts"] += 0.2
-            ev.append(T("音高起伏偏平（变异系数 {cv}），偏向 TTS（弱证据）", "Pitch contour is flat (coefficient of variation {cv}), leaning TTS (weak evidence)", cv=voice['f0_cv']))
+            ev.append(T("음높이 변화가 평평한 편(변동 계수 {cv}), TTS 쪽(약한 근거)", "Pitch contour is flat (coefficient of variation {cv}), leaning TTS (weak evidence)", cv=voice['f0_cv']))
         probs = _norm(p)
         lab = max(probs, key=probs.get)
         out["voice"] = {"source": lab if probs[lab] >= 0.45 else "unknown", "source_zh": VOICE_ZH[lab if probs[lab] >= 0.45 else "unknown"],
@@ -250,17 +250,17 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
         synced = [e for e in sfx if e.get("sync_with") in ("cut", "text_pop", "transition") or e.get("sync_with_visual")]
         if sfx and len(synced) / len(sfx) >= 0.4:
             p["library_editor"] += 0.8
-            ev.append(T("{a}/{b} 个音效踩在切镜/文字弹出/转场上：剪辑时从音效库添加", "{a}/{b} sound effects land on cuts / text pops / transitions: added from an SFX library in the edit", a=len(synced), b=len(sfx)))
+            ev.append(T("효과음 {a}/{b}개가 컷 전환/글자 팝업/전환 효과에 맞음: 편집할 때 효과음 라이브러리에서 추가", "{a}/{b} sound effects land on cuts / text pops / transitions: added from an SFX library in the edit", a=len(synced), b=len(sfx)))
         if clip.get("resets_at_cuts") and ai_share > 0.4:
             p["ai_native"] += 1.0
-            ev.append(T("背景声/环境声在切点跳变（切点 {a}dB vs 镜头内 {w}dB），且画面是 AI 视频：每段自带的音效/环境声是视频模型原生生成的",
+            ev.append(T("배경 소리/환경음이 컷에서 바뀌고(컷 {a}dB vs 샷 내부 {w}dB) 화면이 AI 영상: 각 구간의 효과음/환경음은 영상 모델이 네이티브로 생성",
                         "Background / ambience jumps at cuts ({a}dB at cuts vs {w}dB within shots) and the picture is AI video: each clip's own SFX / ambience was generated natively by the video model",
                         a=clip.get('at_cuts_db'), w=clip.get('within_shots_db')))
         if live_share > 0.5:
             p["live_sync"] += 1.0
-            ev.append(T("画面以实拍为主：环境声多为同期声", "The picture is mostly live footage: the ambience is most likely location sound"))
+            ev.append(T("화면이 주로 실사: 환경음은 대개 현장음", "The picture is mostly live footage: the ambience is most likely location sound"))
         if b["source"]["path"] and any(l == "cg_3d" for l in labels) and sfx and not clip.get("resets_at_cuts"):
-            ev.append(T("3D/动画类视频的卡通音效也常由程序合成或音效库添加（例如 capsule-cinema plush 配方用程序合成）",
+            ev.append(T("3D/애니메이션 영상의 카툰 효과음도 흔히 프로그램 합성이나 효과음 라이브러리로 추가함(예: capsule-cinema plush 레시피는 프로그램 합성)",
                         "Cartoon SFX in 3D / animated videos are also often procedurally synthesised or added from a library (e.g. the capsule-cinema plush recipe synthesises them)"))
         probs = _norm(p)
         lab = max(probs, key=probs.get)
@@ -271,17 +271,17 @@ def classify_sound_sources(b: dict, meta: dict | None = None) -> dict:
     vt = video_type(ctx, voice, music, clip, ai_share, live_share)
     ctx["video_type"], ctx["video_type_zh"] = vt, VIDEO_TYPE_ZH[vt]
     parts = []
-    for k, name in (("voice", T("人声", "voice")), ("music", T("音乐", "music")), ("sfx", T("音效", "SFX"))):
+    for k, name in (("voice", T("목소리", "voice")), ("music", T("음악", "music")), ("sfx", T("효과음", "SFX"))):
         v = out.get(k)
         if v:
             z = {"voice": VOICE_ZH, "music": MUSIC_ZH, "sfx": SFX_ZH}[k][v["leaning"]]
-            parts.append(T("{n}{z}", "{n}: {z}", n=name, z=z) + ("" if v["source"] != "unknown" and v["probs"][v["leaning"]] >= 0.6 else T("（倾向，待确认）", " (leaning, to confirm)")))
-    out["summary_zh"] = T("视频类型：{t} → ", "Video type: {t} → ", t=VIDEO_TYPE_ZH[vt]) + semi().join(parts)
+            parts.append(T("{n}{z}", "{n}: {z}", n=name, z=z) + ("" if v["source"] != "unknown" and v["probs"][v["leaning"]] >= 0.6 else T("(경향, 확인 필요)", " (leaning, to confirm)")))
+    out["summary_zh"] = T("영상 유형: {t} → ", "Video type: {t} → ", t=VIDEO_TYPE_ZH[vt]) + semi().join(parts)
     return out
 
 
-VIDEO_TYPE_ZH = LangDict({"music_mv": "音乐 MV / 歌曲类（整片是一首唱出来的歌）", "ai_native_audio": "AI 视频原生出声（每段画面自带声音）",
-                          "live": "实拍（同期声 + 后期配乐）", "narrated": "旁白/口播 + 配乐", "music_bed": "纯配乐（无人声）", "other": "其他"},
+VIDEO_TYPE_ZH = LangDict({"music_mv": "뮤직비디오 / 노래류(전체가 노래로 부른 한 곡)", "ai_native_audio": "AI 영상 네이티브 오디오(구간마다 자체 소리)",
+                          "live": "실사(현장음 + 후반 배경음악)", "narrated": "내레이션 + 배경음악", "music_bed": "배경음악만(목소리 없음)", "other": "기타"},
                          en={"music_mv": "music video / song (one sung track over the whole piece)", "ai_native_audio": "AI video with native audio (each clip carries its own sound)",
                              "live": "live footage (location sound + music added in post)", "narrated": "voice-over / talking head + music",
                              "music_bed": "music bed only (no voice)", "other": "other"})
