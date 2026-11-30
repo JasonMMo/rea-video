@@ -209,12 +209,12 @@ def decompose(video: str | Path, out_dir: str | Path, *, use_vlm: bool = False, 
         still_pool = ThreadPoolExecutor(max_workers=4)
         stills_job = [still_pool.submit(extract_frame, video, t, p, still_w) for t, p in still_jobs]
 
-    # ---------------- packaging layer: subtitles / 花字 / stickers on one timeline ---------------
+    # ---------------- packaging layer: subtitles / styled text / stickers on one timeline ---------------
     pack = None
     if packaging:
         from .packaging import analyze as analyze_packaging, anchored_sfx, visual_events
 
-        LOG.info("packaging layer: subtitle timeline, 花字, stickers%s", "" if ocr else " (no OCR: stickers only)")
+        LOG.info("packaging layer: subtitle timeline, styled text, stickers%s", "" if ocr else " (no OCR: stickers only)")
         pack = analyze_packaging(video, info, [s.start for s in shots[1:]], out, ocr=ocr,
                                  speech=bool((audio.get("voice") or {}).get("present")) if audio.get("has_audio") else False)
         if info.has_audio:
@@ -362,12 +362,12 @@ def decompose(video: str | Path, out_dir: str | Path, *, use_vlm: bool = False, 
                         clip = cut_clip(video, first["start"], min(span, 12.0), out / "clips" / f"{first['id']}.mp4", width=480, audio=spoken)
                         media.insert(0, (clip, "video/mp4"))
                     raw = client.ask_json(prompt, media)
-                except Exception as exc:  # keep going; deterministic result stands
+                except Exception:  # keep going; deterministic result stands
                     raw = None
                     if spoken and client.media in ("both", "video"):  # an endpoint that refuses a clip with sound still gets the picture
                         try:
                             clip = cut_clip(video, first["start"], min(span, 12.0), out / "clips" / f"{first['id']}_mute.mp4", width=480)
-                            raw = client.ask_json(prompt.replace(SOUND_NOTE, SILENT_NOTE.replace("这一段没检测到人声，", "")),
+                            raw = client.ask_json(prompt.replace(SOUND_NOTE, SILENT_NOTE.replace("이 구간에서는 사람 목소리가 감지되지 않음, ", "")),
                                                   [(clip, "video/mp4")] + [m for m in media if m[1] != "video/mp4"])
                             fallback = "mute_clip"
                         except Exception as exc2:  # noqa: BLE001
@@ -547,7 +547,7 @@ def _ai_or_live_doubt(label: str, facts: dict, prov: dict, vctx: dict, seen_live
     hints = facts.get("film_hints") or []
     if hints and not seen:
         # a letterboxed picture: a film recap or compilation looks exactly like this, and so can an AI drama
-        return T("{l}还是影视片段待确认：{h}；剪进来的影视剧画面和{l}在像素上分不开，需要看图（认得出的演员或剧集、台标、群演和布景的规模）",
+        return T("{l}인지 영상물 클립인지 확인 필요: {h}; 잘라 넣은 영화·드라마 화면은 {l}과(와) 픽셀로 구분되지 않으므로 그림 확인이 필요함(알아볼 수 있는 배우나 작품, 방송사 로고, 엑스트라와 세트의 규모)",
                  "{l} or film / TV footage, to confirm: {h}; a clip cut from a film or series cannot be told from {l} by pixels, needs an image reader "
                  "(recognisable actors or series, a channel logo, the scale of extras and sets)",
                  l=LABEL_ZH[label], h=join(FILM_HINT_ZH[k] for k in hints))
@@ -555,17 +555,17 @@ def _ai_or_live_doubt(label: str, facts: dict, prov: dict, vctx: dict, seen_live
         # a cinema / mirrorless camera shooting 24p and exported at 30 fps leaves the same cadence as a generator:
         # measured on a phone clip converted 30 -> 24 -> 30, the tools call it AI at 89%
         if seen_live >= 0.5:
-            return T("AI 还是 24p 相机实拍待确认：帧率痕迹只说明素材是 24fps 源，看图的一方认为是实拍，又没有 AIGC 标识",
+            return T("AI인지 24p 카메라 실사인지 확인 필요: 프레임률 흔적은 소재가 24fps 원본임을 말할 뿐이며, 그림을 본 쪽은 실사로 판단했고 AIGC 표시도 없음",
                      "AI or 24p camera footage, to confirm: the frame-rate marks only say the source was 24fps, the image reader calls it live action, and there is no AIGC label")
         if not seen:
-            return T("AI 还是 24p 相机实拍 / 影视片段待确认：只有帧率证据（24fps 源，电影和电视剧也是这个帧率）、没有 AIGC 标识，需要看图确认",
+            return T("AI인지 24p 카메라 실사 / 영상물 클립인지 확인 필요: 증거가 프레임률뿐이고(24fps 원본, 영화·드라마도 이 프레임률) AIGC 표시가 없어 그림 확인이 필요함",
                      "AI, 24p camera footage or film / TV footage, to confirm: only frame-rate evidence (a 24fps source, which films and TV share) and no AIGC label, needs an image reader")
     if label == "ai_video" and facts.get("pulldown") == "interpolated" and not (prov.get("hints") or {}).get("generator"):
         # a sharpness rhythm with no duplicate frames: a re-encode whose platform tags were stripped leaves the same rhythm
         if seen_live >= 0.5:
-            return T("AI 还是实拍待确认：只有清晰度节奏、没有重复帧（重新压缩也会留下），看图的一方认为是实拍，又没有 AIGC 标识",
+            return T("AI인지 실사인지 확인 필요: 선명도 리듬만 있고 반복 프레임은 없으며(재압축으로도 남음), 그림을 본 쪽은 실사로 판단했고 AIGC 표시도 없음",
                      "AI or live action, to confirm: only a sharpness rhythm and no duplicate frames (re-encodes leave it too), the image reader calls it live action, and there is no AIGC label")
-        return T("AI 还是实拍待确认：只有清晰度节奏、没有重复帧（重新压缩也会留下）、没有 AIGC 标识，需要看图确认",
+        return T("AI인지 실사인지 확인 필요: 선명도 리듬만 있고 반복 프레임은 없으며(재압축으로도 남음) AIGC 표시가 없어 그림 확인이 필요함",
                  "AI or live action, to confirm: only a sharpness rhythm, no duplicate frames (re-encodes leave it too) and no AIGC label, needs an image reader")
     fps = vctx.get("fps") or 0
     if (label == "ai_video" and not seen and not facts.get("pulldown") and not facts.get("transcode_degraded")
@@ -573,8 +573,8 @@ def _ai_or_live_doubt(label: str, facts: dict, prov: dict, vctx: dict, seen_live
         # a 30/60 fps file with no frame-rate marks and no label (a native 24/25 fps file is itself a generator's rate):
         # the AI call rests on the picture being clean (little sensor noise). Platform
         # re-encodes (X, YouTube, Bilibili ... downloads, and any file whose platform tags were stripped) wipe the noise too
-        return T("AI 还是实拍待确认：没有 24fps 源的重复帧、没有 AIGC 或生成工具标识，判 AI 主要靠画面干净、传感器噪声少；"
-                 "从平台下载、重新压缩过的实拍也会这样，需要看图确认",
+        return T("AI인지 실사인지 확인 필요: 24fps 원본의 반복 프레임이 없고 AIGC나 생성 도구 표시도 없어, AI 판정은 주로 화면이 깨끗하고 센서 노이즈가 적다는 점에 근거함; "
+                 "플랫폼에서 내려받아 재압축한 실사도 이렇게 되므로 그림 확인이 필요함",
                  "AI or live action, to confirm: no 24fps-source duplicate frames and no AIGC / generator label, so the AI call rests on a clean "
                  "picture with little sensor noise; live footage downloaded from a platform or re-compressed looks the same, needs an image reader")
     if not facts.get("transcode_degraded"):
@@ -582,30 +582,30 @@ def _ai_or_live_doubt(label: str, facts: dict, prov: dict, vctx: dict, seen_live
     if label == "live_action" and not facts.get("pulldown"):
         if vctx.get("native30") or (facts.get("native_cadence") and seen_live >= 0.5):
             return None  # camera cadence on the file, or on this shot plus an image reader that saw filmed footage
-        return T("实拍还是 AI 待确认：平台转码抹掉了噪声证据，这一镜没有 24fps 源的重复帧，但整片不是原生 30fps，需要看图确认",
+        return T("실사인지 AI인지 확인 필요: 플랫폼 재인코딩이 노이즈 증거를 지웠고, 이 샷에는 24fps 원본의 반복 프레임이 없지만 영상 전체가 네이티브 30fps는 아니어서 그림 확인이 필요함",
                  "Live action or AI, to confirm: the platform transcode erased the noise cues; this shot carries no 24fps-source duplicate frames, but the file is not native 30fps throughout, needs an image reader")
     if label == "ai_video":
-        return T("实拍 / 定格还是 AI 待确认：没有 AIGC 标识；24fps 源痕迹在 AI、定格动画、电影机拍摄里都会出现",
+        return T("실사 / 스톱모션인지 AI인지 확인 필요: AIGC 표시가 없음. 24fps 원본 흔적은 AI, 스톱모션, 시네마 카메라 촬영에서 모두 나타남",
                  "Live action / stop motion or AI, to confirm: no AIGC label; 24fps-source marks appear in AI video, stop motion and cinema-camera footage alike")
-    return T("实拍还是 AI 待确认：画面源自 24fps 素材且没有 AIGC 标识，不是手机原生 30fps 的特征",
+    return T("실사인지 AI인지 확인 필요: 화면이 24fps 소재에서 나왔고 AIGC 표시가 없으며, 휴대폰 네이티브 30fps의 특징이 아님",
              "Live action or AI, to confirm: the picture comes from 24fps material with no AIGC label, not the signature of native 30fps phone footage")
 
 
 def _user_real(material: dict, real: bool) -> None:
     """Apply the user's answer to "does this shot use real (user-supplied) material?"."""
     if real and not material["has_real_material"]:
-        material["items"].append({"kind": "user_marked", "kind_zh": T("用户标注的真实素材", "real material marked by the user"), "region": "unknown",
+        material["items"].append({"kind": "user_marked", "kind_zh": T("사용자가 표시한 실제 소재", "real material marked by the user"), "region": "unknown",
                                   "real_material": True, "source": "user"})
     if not real:
         for it in material["items"]:
             if it.get("real_material"):
                 it["real_material"] = False
-                it["note"] = T("用户纠正：不是真实素材", "User correction: not real material")
+                it["note"] = T("사용자 정정: 실제 소재가 아님", "User correction: not real material")
     material["has_real_material"] = real
     if real and material["origin"] in ("ai_generated", "rendered", "unknown"):
-        material["origin"], material["origin_zh"] = "mixed", T("混合（含真实素材）", "mixed (includes real material)")
+        material["origin"], material["origin_zh"] = "mixed", T("혼합(실제 소재 포함)", "mixed (includes real material)")
     if not real and material["origin"] in ("real", "mixed"):
-        material["origin"], material["origin_zh"] = "unknown", T("待确认（用户说不是真实素材）", "to confirm (user says it is not real material)")
+        material["origin"], material["origin_zh"] = "unknown", T("확인 필요(사용자가 실제 소재가 아니라고 함)", "to confirm (user says it is not real material)")
     material["user_corrected"] = True
 
 
@@ -644,7 +644,7 @@ def reviewer_name(by: str) -> str:
     """How a reviewer is named in the report: an AI assistant as such (no model name), a person by their name."""
     from .report import _AGENTS
 
-    return T("AI 助手", "AI assistant") if str(by).lower() in _AGENTS else str(by)
+    return T("AI 도우미", "AI assistant") if str(by).lower() in _AGENTS else str(by)
 
 
 def _placed_in_edit(e: dict, cuts: list[float] | None = None) -> bool:
@@ -775,7 +775,7 @@ def _agent_review_dispute(dt: str, vt: dict | None, rv: dict | None, reviewed: b
         return None
     rg = _top_group_label(rv)
     if (rg in AI_LIVE_AXIS or dt in AI_LIVE_AXIS) and group_of(rg) != group_of(dt):
-        return T("工具判{d}、看图复核判{r}，融合规则在 AI/实拍轴上跟了工具（评测校准）：请对照截图核实复核证据是否真的看得见",
+        return T("도구는 {d}, 그림 재확인은 {r}(으)로 판정했고, 융합 규칙은 AI/실사 축에서 도구를 따름(평가 보정): 캡처와 대조해 재확인 증거가 실제로 보이는지 확인하세요",
                  "Tools say {d}, the image review says {r}; on the AI / live-action axis the fusion follows the tools (eval-calibrated): check the frames to see whether the review's evidence is really visible",
                  d=LABEL_ZH[dt], r=LABEL_ZH[rg])
     return None
@@ -844,20 +844,20 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         img_src = src if src and src != "unknown" else image_source_guess(rec["features"], rec["deterministic"]["facts"])
         # what an image reader says is visible (checkable against the frames) vs what the tools measured
         seen_ev = ([f"[VLM] {e}" for e in (rec.get("vlm") or {}).get("evidence", [])[:6]]
-                   + [T("[{by} 看图] {e}", "[{by} review] {e}", by=reviewer_name((rec.get('review') or {}).get('_by', 'agent')), e=e)
+                   + [T("[{by} 그림 확인] {e}", "[{by} review] {e}", by=reviewer_name((rec.get('review') or {}).get('_by', 'agent')), e=e)
                       for e in (rec.get("review") or {}).get("evidence", [])[:6]])
         measured = list(rec["deterministic"]["evidence"])
         split = (rec.get("review") or {}).get("split_suggestion")
         if split and split.get("cuts"):
             by = reviewer_name((rec.get("review") or {}).get("_by", "agent"))
             seq = "→".join(LABEL_ZH.get(x, x) for x in split.get("labels") or [])
-            seen_ev.append(T("[{by} 看图] 本镜头疑为多刀合并，建议在 {at} 处拆分", "[{by} review] This shot looks like several cuts merged; suggest splitting at {at}",
+            seen_ev.append(T("[{by} 그림 확인] 이 샷은 여러 컷이 합쳐진 것으로 보이며, {at}에서 나누는 것을 권장", "[{by} review] This shot looks like several cuts merged; suggest splitting at {at}",
                               by=by, at=join(fmt_time(c) for c in split["cuts"][:6]))
                             + (T("（{seq}）", " ({seq})", seq=seq) if seq else "") + (T("：", ": ") + split['note'] if split.get("note") else ""))
         evidence = measured + seen_ev
         if not rec.get("vlm") and not rec.get("review") and rec.get("survey_look"):
             sl = rec["survey_look"]
-            seen_ev.append(T("[{by} 逐镜细看] 看关键帧判断这段是{l}", "[{by} shot look] The key frames read this stretch as {l}",
+            seen_ev.append(T("[{by} 샷별 정밀 확인] 키프레임을 보고 이 구간을 {l}(으)로 판단", "[{by} shot look] The key frames read this stretch as {l}",
                              by=reviewer_name(sl.get("_by") or "agent"), l=LABEL_ZH.get(sl.get("answer"), sl.get("answer"))))
             evidence = measured + seen_ev
         decided = "fused" if rec.get("vlm") else ("fused_agent" if rec.get("review") or rec.get("survey_look") else "deterministic")
@@ -865,7 +865,7 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         if user.get("label") in LABEL_ZH:  # the user said what this shot is: that is the answer
             label, conf, decided = user["label"], 1.0, "user"
             probs = {k: (1.0 if k == label else 0.0) for k in LABEL_ZH}
-            measured = [T("[用户纠正] 改为{l}", "[User correction] Changed to {l}", l=LABEL_ZH[label]) + (T("：", ": ") + user['note'] if user.get("note") else "")] + measured
+            measured = [T("[사용자 정정] {l}(으)로 변경", "[User correction] Changed to {l}", l=LABEL_ZH[label]) + (T("：", ": ") + user['note'] if user.get("note") else "")] + measured
             evidence = measured + seen_ev
         rec["base"] = {"label": label, "label_zh": LABEL_ZH[label], "confidence": round(conf, 3), "probs": round_floats(probs),
                        "image_source": img_src if label in ("static_hold", "still_motion") else None,
@@ -879,8 +879,8 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
                 and (_top_group(vt) == "live_action") != (group_of(dt) == "live_action")):
             # the tools and the VLM disagree on whether the picture was filmed: the VLM is sometimes confidently wrong
             # (it has invented "garbled clock digits" on live footage), so ask for a look at its evidence
-            follow = "VLM" if group_of(label) == group_of(_top_group_label(vt)) else T("工具", "the tools")
-            rec["base"]["disputed"] = T("工具判{d}、VLM 判{v}，结论跟了{f}：请对照截图核实 VLM 的证据是否真的看得见",
+            follow = "VLM" if group_of(label) == group_of(_top_group_label(vt)) else T("도구", "the tools")
+            rec["base"]["disputed"] = T("도구는 {d}, VLM은 {v}(으)로 판정했고 결론은 {f}을(를) 따름: 캡처와 대조해 VLM의 증거가 실제로 보이는지 확인하세요",
                                         "Tools say {d}, the VLM says {v}; the verdict follows {f}: check the frames to see whether the VLM's evidence is really visible",
                                         d=LABEL_ZH[dt], v=LABEL_ZH[_top_group_label(vt)], f=follow)
         agent_dispute = _agent_review_dispute(dt, vt, rv, reviewed, decided)
@@ -895,10 +895,10 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         doubt = None if decided == "user" or confirmed else _ai_or_live_doubt(label, rec["deterministic"]["facts"], prov, vctx, seen_live,
                                                                                seen=bool(seen.get("label_probs")))
         if not doubt and decided != "user" and label in UNMEASURED and not (rec.get("vlm") and rec.get("review")):
-            doubt = (T("{l}只有一方看图判断（工具测不出这一类）：", "{l} rests on a single image reader (the tools cannot measure this class): ", l=LABEL_ZH[label]) +
-                     (T("定格动画和 AI 视频、实拍容易混", "stop motion is easily confused with AI video and live action") if label == "stop_motion"
-                      else T("影视片段和 AI 短剧、自己拍的实拍容易混", "film / TV footage is easily confused with AI dramas and self-shot footage") if label == "film_footage"
-                      else T("2D 动画和代码动效、AI 视频容易混", "2D animation is easily confused with code-driven motion graphics and AI video")) + T("，请再看一眼", ", take another look"))
+            doubt = (T("{l}은(는) 한쪽만 그림을 보고 판단함(도구는 이 종류를 측정할 수 없음): ", "{l} rests on a single image reader (the tools cannot measure this class): ", l=LABEL_ZH[label]) +
+                     (T("스톱모션은 AI 영상, 실사와 헷갈리기 쉬움", "stop motion is easily confused with AI video and live action") if label == "stop_motion"
+                      else T("영상물 클립은 AI 숏드라마, 직접 찍은 실사와 헷갈리기 쉬움", "film / TV footage is easily confused with AI dramas and self-shot footage") if label == "film_footage"
+                      else T("2D 애니메이션은 코드 모션, AI 영상과 헷갈리기 쉬움", "2D animation is easily confused with code-driven motion graphics and AI video")) + T(", 한 번 더 확인하세요", ", take another look"))
         if doubt:
             rec["base"]["confidence"] = round(min(conf, DOUBT_CAP), 3)
             rec["base"]["uncertain"] = doubt
@@ -916,16 +916,16 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
             huazi = {t for l in extra if l["kind"] == "huazi" for t in l["texts"]}
             from .classify import _same_words
 
-            # the per-shot OCR track that read the same 花字 is that layer, not a second "label"
+            # the per-shot OCR track that read the same styled text is that layer, not a second "label"
             rec["layers"] = [l for l in rec["layers"] if not (l.get("texts") and l["kind"] in ("label", "title")
                                                                and any(_same_words(t, h) for t in l["texts"] for h in huazi))] + extra
         if (rec.get("features") or {}).get("measured_region"):
-            note = T("画面统计只在贴纸/动图之外的区域测量（x{:.0%} y{:.0%} 宽{:.0%} 高{:.0%}）",
+            note = T("화면 통계는 스티커/GIF 바깥 영역에서만 측정(x{:.0%} y{:.0%} 너비{:.0%} 높이{:.0%})",
                      "Picture statistics measured only outside the sticker / GIF region (x{:.0%} y{:.0%} w{:.0%} h{:.0%})").format(*rec["features"]["measured_region"])
             rec["base"]["evidence"].append(note)
             rec["base"]["measured"].append(note)
         if (rec.get("features") or {}).get("picture_box"):
-            note = T("画面嵌在黑边里（画面框 x{:.0%} y{:.0%} 宽{:.0%} 高{:.0%}），画面统计只在框内测量",
+            note = T("화면이 검은 테두리 안에 들어 있음(화면 틀 x{:.0%} y{:.0%} 너비{:.0%} 높이{:.0%}), 화면 통계는 틀 안에서만 측정",
                      "The picture sits inside black bars (box x{:.0%} y{:.0%} w{:.0%} h{:.0%}); picture statistics measured inside the box only").format(*rec["features"]["picture_box"])
             rec["base"]["evidence"].append(note)
             rec["base"]["measured"].append(note)
@@ -942,7 +942,7 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         elif label == "live_action" and not seen and rec["base"]["confidence"] < 0.6:
             # pixels alone cannot tell the author's own footage from a cut-in film / drama clip: say so instead of
             # promising "the user's material" (still counted as real material, only the wording changes)
-            note = T("（自己拍的还是影视片段，看图确认）", " (own footage or a film / drama clip, confirm by looking)")
+            note = T("(직접 찍었는지 영상물 클립인지 그림 확인 필요)", " (own footage or a film / drama clip, confirm by looking)")
             rec["material"]["origin_zh"] += note
             for it in rec["material"]["items"]:
                 if it["kind"] == "real_footage" and it["region"] == "full":
@@ -957,13 +957,13 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
             steps = planner.edit_steps(raw)
             if steps:
                 rec["ai_edits"] = steps
-                rec["verdict"] += semi() + T("拍完后经 AI 加工（{k}）", "AI-processed after filming ({k})", k=join(e["kind_zh"] for e in steps))
+                rec["verdict"] += semi() + T("촬영 후 AI 가공({k})", "AI-processed after filming ({k})", k=join(e["kind_zh"] for e in steps))
         if rec["material"]["has_real_material"]:
             kinds = []
             for it in rec["material"]["items"]:
                 if it.get("real_material") and it["kind_zh"] not in kinds:
                     kinds.append(it["kind_zh"])
-            rec["verdict"] += semi() + T("引入真实素材（{k}）", "brings in real material ({k})", k=join(kinds))
+            rec["verdict"] += semi() + T("실제 소재 사용({k})", "brings in real material ({k})", k=join(kinds))
         rec["replication"] = planner.plan_shot(label, rec, video_meta, engine=engine)
 
     # ---------------- summary --------------------------------------------------------
@@ -981,43 +981,43 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         for r in shot_records:
             if not r["base"].get("uncertain"):
                 sure[r["base"]["label"]] = sure.get(r["base"]["label"], 0.0) + r["duration"]
-        parts = [T("实拍还是 AI 待确认 {r:.0%}", "live action or AI, to confirm {r:.0%}", r=doubtful / total)] \
+        parts = [T("실사인지 AI인지 확인 필요 {r:.0%}", "live action or AI, to confirm {r:.0%}", r=doubtful / total)] \
             + [f"{LABEL_ZH[k]} {v / total:.0%}" for k, v in sorted(sure.items(), key=lambda kv: -kv[1])]
-    verdict = (T("混合制作：", "Mixed production: ") if len(parts) > 1 or overlay_kinds else "") + " + ".join(parts)
+    verdict = (T("혼합 제작: ", "Mixed production: ") if len(parts) > 1 or overlay_kinds else "") + " + ".join(parts)
     unsure = sum(r["duration"] for r in shot_records if r["base"]["label"] in ("ai_video", "live_action")
                  and r["base"]["confidence"] < 0.65
                  and (r.get("deterministic") or {}).get("facts", {}).get("transcode_degraded"))
     if unsure / total > 0.3 and not any(visual_opinion(r) for r in shot_records):
-        verdict += T("（其中 {r:.0%} 时长实拍还是 AI 待确认：平台转码抹掉了噪声证据，需开 VLM 或人工看画面）",
+        verdict += T("(그중 길이의 {r:.0%}는 실사인지 AI인지 확인 필요: 플랫폼 재인코딩이 노이즈 증거를 지웠으므로 VLM을 켜거나 사람이 화면을 봐야 함)",
                      " ({r:.0%} of the duration is live action or AI, to confirm: the platform transcode erased the noise evidence, needs a VLM pass or a human look at the frames)",
                      r=unsure / total)
     if (vctx.get("film_hint_share") or 0) > 0.3 and not any(r["base"]["label"] == "film_footage" for r in shot_records):
-        verdict += T("（其中 {r:.0%} 时长有影视片段线索（黑边版式），可能是影视解说或混剪，需看图确认）",
+        verdict += T("(그중 길이의 {r:.0%}는 영상물 클립 단서(검은 테두리 레이아웃)가 있어 영상 해설이나 믹스일 수 있으며 그림 확인 필요)",
                      " ({r:.0%} of the duration carries film / TV hints (letterbox layout), possibly a film recap or compilation, to confirm by looking)",
                      r=vctx["film_hint_share"])
     if 0.3 < doubtful / total <= 0.5 and not (unsure / total > 0.3 and not any(visual_opinion(r) for r in shot_records)):
-        verdict += T("（其中 {r:.0%} 时长实拍还是 AI 证据不足，待确认）", " ({r:.0%} of the duration lacks evidence for live action vs AI, to confirm)", r=doubtful / total)
+        verdict += T("(그중 길이의 {r:.0%}는 실사인지 AI인지 증거가 부족해 확인 필요)", " ({r:.0%} of the duration lacks evidence for live action vs AI, to confirm)", r=doubtful / total)
     if overlay_kinds:
-        verdict += semi() + T("叠加层：{k}（代码/剪辑软件合成）", "overlays: {k} (composited in code / an editor)", k=join(OVERLAY_KIND_ZH.get(k, k) for k in overlay_kinds))
+        verdict += semi() + T("오버레이: {k}(코드/편집 프로그램 합성)", "overlays: {k} (composited in code / an editor)", k=join(OVERLAY_KIND_ZH.get(k, k) for k in overlay_kinds))
     real_shots = [r for r in shot_records if r.get("material", {}).get("has_real_material")]
     real_kinds: dict[str, float] = {}
     for r in real_shots:
         for k in {it["kind_zh"] for it in r["material"]["items"] if it.get("real_material")}:
             real_kinds[k] = real_kinds.get(k, 0.0) + r["duration"]
     if real_shots:
-        verdict += semi() + T("用到真实素材：", "real material used: ") + join(T("{k}（{v:.1f}s）", "{k} ({v:.1f}s)", k=k, v=v) for k, v in sorted(real_kinds.items(), key=lambda kv: -kv[1]))
+        verdict += semi() + T("사용된 실제 소재: ", "real material used: ") + join(T("{k}（{v:.1f}s）", "{k} ({v:.1f}s)", k=k, v=v) for k, v in sorted(real_kinds.items(), key=lambda kv: -kv[1]))
     edited: dict[str, int] = {}
     for r in shot_records:
         for e in r.get("ai_edits") or []:
             edited[e["kind_zh"]] = edited.get(e["kind_zh"], 0) + 1
     if edited:
-        verdict += semi() + T("实拍经 AI 二次加工：", "live action AI-processed afterwards: ") + join(T("{k} {v} 镜", "{k} ({v} shots)", k=k, v=v) for k, v in edited.items())
+        verdict += semi() + T("실사를 AI로 2차 가공: ", "live action AI-processed afterwards: ") + join(T("{k} {v}샷", "{k} ({v} shots)", k=k, v=v) for k, v in edited.items())
     refs: dict[str, list[int]] = {}
     for r in shot_records:
         for k in dict.fromkeys(x["kind_zh"] for x in (r.get("material") or {}).get("references", [])):
             refs.setdefault(k, []).append(r["index"])
     if refs:
-        verdict += semi() + T("复刻需准备参考：", "references to prepare for the remake: ") + join(T("{k}（{n} 镜）", "{k} ({n} shots)", k=k, n=len(v)) for k, v in sorted(refs.items(), key=lambda kv: -len(kv[1])))
+        verdict += semi() + T("재현에 준비할 참고: ", "references to prepare for the remake: ") + join(T("{k}({n}샷)", "{k} ({n} shots)", k=k, n=len(v)) for k, v in sorted(refs.items(), key=lambda kv: -len(kv[1])))
     st_lv = ((breakdown.get("stems") or {}).get("level_db") or {})
     mus = audio.get("music") or {}
     if mus.get("present") and st_lv.get("music") is not None and st_lv["music"] <= MUSIC_STEM_SILENT_DB:
@@ -1026,7 +1026,7 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         audio["music_likely"] = False
         audio["beat_synced_edit"] = False
     if audio.get("beat_synced_edit"):
-        verdict += semi() + T("剪辑卡在音乐节拍上", "cuts land on the music beat")
+        verdict += semi() + T("편집이 음악 비트에 맞춰짐", "cuts land on the music beat")
     summary = {
         "duration": breakdown["source"]["duration"], "shots": len(shot_records), "verdict": verdict,
         "production_mix": [{"label": k, "label_zh": LABEL_ZH[k], "seconds": round(v, 2), "ratio": round(v / total, 4)} for k, v in mix_sorted],
@@ -1040,8 +1040,6 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         "vlm": vlm_note(breakdown.get("analysis", {}).get("vlm") or {}, breakdown.get("analysis", {}).get("review")),
     }
     sb_items = []
-    import cv2
-
     for r in shot_records:
         img = read_image(out / r["assets"]["first_frame"])
         if img is not None:
@@ -1133,16 +1131,16 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         if t["track"] == "music" and srcs.get("music"):
             lean = srcs["music"]["leaning"]
             t["source"] = srcs["music"]["source_zh"]
-            t["how"] = {"ai_generated": T("原曲倾向 AI 生成：用 Suno 等（capsule-cinema UniversalMusicGenerationTool）按风格/BPM/调性重新生成，MV 类连歌词一起按新内容写",
+            t["how"] = {"ai_generated": T("원곡은 AI 생성으로 추정: Suno 등(capsule-cinema UniversalMusicGenerationTool)으로 스타일/BPM/조성에 맞춰 다시 생성하고, 뮤직비디오류는 가사까지 새 내용으로 작성",
                                           "The original track leans AI-generated: regenerate with Suno or similar (capsule-cinema UniversalMusicGenerationTool) matching style / BPM / key; for an MV, rewrite the lyrics for the new content too"),
-                        "existing_library": T("原曲倾向现成曲库配乐：按 BPM/情绪/调性在曲库检索同类曲，或用 AI 生成相近风格的免版权曲",
+                        "existing_library": T("원곡은 기존 라이브러리 배경음악으로 추정: BPM/분위기/조성으로 라이브러리에서 비슷한 곡을 찾거나 AI로 비슷한 스타일의 저작권 무료 곡을 생성",
                                               "The original track leans stock library music: search a library by BPM / mood / key for a similar track, or generate a royalty-free track in a similar style with AI"),
-                        "popular_song": T("原曲倾向现成知名歌曲：直接使用有版权风险，需要授权或换成相近风格的曲库/AI 曲",
+                        "popular_song": T("원곡은 기존 유명 곡으로 추정: 그대로 쓰면 저작권 위험이 있으므로 허가를 받거나 비슷한 스타일의 라이브러리/AI 곡으로 교체",
                                           "The original track leans a well-known song: using it as-is carries copyright risk; license it or swap in a library / AI track in a similar style")}[lean]
         if t["track"] == "sfx" and srcs.get("sfx"):
             t["source"] = srcs["sfx"]["source_zh"]
             if srcs["sfx"]["leaning"] == "ai_native":
-                t["how"] = T("原片音效随 AI 视频片段一起生成：复刻时用支持原生音频的视频模型（Seedance 2.x / Veo 3.1 / Kling）直接出声，或视频生音效（HunyuanVideo-Foley）",
+                t["how"] = T("원본 효과음은 AI 영상 클립과 함께 생성됨: 재현할 때 네이티브 오디오를 지원하는 영상 모델(Seedance 2.x / Veo 3.1 / Kling)로 바로 소리를 내거나, 영상으로 효과음 생성(HunyuanVideo-Foley)",
                              "The original sound effects were generated together with the AI video clips: for the remake, use a video model with native audio (Seedance 2.x / Veo 3.1 / Kling), or video-to-SFX (HunyuanVideo-Foley)")
         if t["track"] == "voice" and srcs.get("voice"):
             t["source"] = srcs["voice"]["source_zh"]
@@ -1154,42 +1152,42 @@ def finalize(breakdown: dict, out: Path, engine: str | None = None) -> dict:
         breakdown["assets"]["audio_timeline"] = "audio.png"
     a_parts = []
     if audio.get("voice", {}).get("present"):
-        a_parts.append(T("人声", "voice"))
+        a_parts.append(T("사람 목소리", "voice"))
     if audio.get("music", {}).get("present"):
         ms = srcs.get("music") or {}
-        a_parts.append(T("BGM {bpm}（{src}", "music {bpm} ({src}", bpm=T("无明显节拍", "no clear beat") if audio['music'].get('no_beat') else f"{audio['music'].get('tempo_bpm', '?')}BPM",
-                         src=ms.get('source_zh', T('来源待确认', 'source to confirm')))
-                       + (T("，倾向{m}", ", leaning {m}", m=MUSIC_ZH[ms['leaning']]) if ms.get("source") == "unknown" else "") + T("）", ")"))
+        a_parts.append(T("BGM {bpm}（{src}", "music {bpm} ({src}", bpm=T("뚜렷한 비트 없음", "no clear beat") if audio['music'].get('no_beat') else f"{audio['music'].get('tempo_bpm', '?')}BPM",
+                         src=ms.get('source_zh', T('출처 확인 필요', 'source to confirm')))
+                       + (T(", {m}(으)로 추정", ", leaning {m}", m=MUSIC_ZH[ms['leaning']]) if ms.get("source") == "unknown" else "") + T("）", ")"))
     sfx_all = [e for e in breakdown["audio_plan"].get("sfx_merged", []) if not e.get("in_scene")]  # the picture's own sound is not an effect to add
     n_maybe = sum(1 for e in sfx_all if e.get("confidence") == "low")
     if len(sfx_all) - n_maybe:
-        a_parts.append(T("音效 {n} 处", "{n} sound effects", n=len(sfx_all) - n_maybe))
+        a_parts.append(T("효과음 {n}곳", "{n} sound effects", n=len(sfx_all) - n_maybe))
     if n_maybe:
-        a_parts.append(T("可能的音效 {n} 处（信号候选，待确认）", "{n} possible sound effects (unconfirmed signal candidates)", n=n_maybe))
+        a_parts.append(T("효과음으로 보이는 곳 {n}곳(신호 후보, 확인 필요)", "{n} possible sound effects (unconfirmed signal candidates)", n=n_maybe))
     if a_parts:
-        summary["verdict"] += semi() + T("声音：", "audio: ") + " + ".join(a_parts)
+        summary["verdict"] += semi() + T("소리: ", "audio: ") + " + ".join(a_parts)
     if pack:
         cues = [c for c in pack.get("text_cues", []) if not c.get("part_of_picture")]
         p_parts = []
         n_sub = sum(1 for c in cues if c["kind"] == "subtitle")
         if n_sub:
-            p_parts.append(T("字幕 {n} 句", "{n} subtitle lines", n=n_sub))
+            p_parts.append(T("자막 {n}문장", "{n} subtitle lines", n=n_sub))
         for k in ("huazi", "title", "label"):
             n = sum(1 for c in cues if c["kind"] == k)
             if n:
-                p_parts.append(T("{k} {n} 处", "{k} ×{n}", k=OVERLAY_KIND_ZH[k], n=n))
+                p_parts.append(T("{k} {n}곳", "{k} ×{n}", k=OVERLAY_KIND_ZH[k], n=n))
         n_st = sum(1 for st in pack.get("stickers", []) if not st.get("in_picture") and st.get("confidence") != "low")
         if n_st:
-            p_parts.append(T("贴纸/动图 {n} 处", "stickers / GIFs ×{n}", n=n_st))
+            p_parts.append(T("스티커/GIF {n}곳", "stickers / GIFs ×{n}", n=n_st))
         al = pack.get("sfx_alignment") or {}
         n_on = sum(v for k, v in al.get("sfx_on", {}).items() if k != "cut")
         if n_on:
-            p_parts.append(T("{n} 个音效卡在文字/贴纸出现上", "{n} sound effects land on text / sticker pops", n=n_on))
+            p_parts.append(T("효과음 {n}개가 글자/스티커 등장에 맞춰짐", "{n} sound effects land on text / sticker pops", n=n_on))
         n_maybe_on = sum(v for k, v in al.get("sfx_on_possible", {}).items() if k != "cut")
         if n_maybe_on:
-            p_parts.append(T("可能有 {n} 个音效卡在文字/贴纸出现上（待确认）", "{n} possible sound effects at text / sticker pops (unconfirmed)", n=n_maybe_on))
+            p_parts.append(T("효과음 {n}개가 글자/스티커 등장에 맞춰졌을 수 있음(확인 필요)", "{n} possible sound effects at text / sticker pops (unconfirmed)", n=n_maybe_on))
         if p_parts:
-            summary["verdict"] += semi() + T("剪辑包装：", "packaging: ") + join(p_parts)
+            summary["verdict"] += semi() + T("편집 패키징: ", "packaging: ") + join(p_parts)
         summary["packaging"] = pack.get("summary_zh", [])
     from .production import production_plan
 
