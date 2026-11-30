@@ -130,7 +130,7 @@ def packaging_check(truth_path: str | Path, pack: dict, sfx: list[dict] | None =
     want = (gt["subtitles"][0].get("style") or {}) if gt["subtitles"] else {}
     if want and st:
         fills = st.get("fill_name", [])
-        name = {"white": "白", "dark": ("黑", "棕", "灰")}
+        name = {"white": ("白", "흰색"), "dark": ("黑", "棕", "灰", "검정", "갈색", "회색")}
         wf = name.get(want.get("fill"), want.get("fill"))
         out["subtitles"]["fill_ok"] = round(sum(1 for f in fills if f in (wf if isinstance(wf, tuple) else (wf,))) / max(1, len(subs)), 3)
         strokes = st.get("stroke_name", [])
