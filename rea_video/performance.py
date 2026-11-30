@@ -14,28 +14,28 @@ from __future__ import annotations
 from .i18n import LangDict, T, semi
 
 INTENSITY = ("low", "mid", "high")
-INTENSITY_ZH = LangDict({"low": "轻", "mid": "中", "high": "强"}, en={"low": "light", "mid": "medium", "high": "strong"})
-_INTENSITY_ALIASES = {"轻": "low", "弱": "low", "小": "low", "1": "low", "2": "low", "中": "mid", "适中": "mid", "medium": "mid", "3": "mid",
+INTENSITY_ZH = LangDict({"low": "약", "mid": "중", "high": "강"}, en={"low": "light", "mid": "medium", "high": "strong"})
+_INTENSITY_ALIASES = {"약": "low", "중": "mid", "강": "high", "약함": "low", "보통": "mid", "강함": "high", "轻": "low", "弱": "low", "小": "low", "1": "low", "2": "low", "中": "mid", "适中": "mid", "medium": "mid", "3": "mid",
                       "强": "high", "大": "high", "strong": "high", "4": "high", "5": "high"}
 
 # labels whose picture can hold a performance; screens, code graphics and stills cannot
 ACTING_LABELS = ("live_action", "ai_video", "avatar", "cg_3d", "anim_2d", "stop_motion", "film_footage")
 
 # shared by the VLM prompt and the review instructions so both readers answer the same question
-GUIDE = """画面里有人物、动物、卡通角色或数字人在表演（脸或肢体有情绪/神态演进）时填 performance，否则写 null（空镜、商品特写、只有手、远景看不清脸，或纯静态摆拍造型仅靠大风吹发/镜头推拉营造氛围且面部无表情变化的视觉展示镜头也填 null，避免给静态眼神填 low 压制画面物理动态）：
-- who：谁在演（和角色表里的编号或称呼一致）
-- emotion：一个主情绪词（平静 / 开心 / 期待 / 好奇 / 惊讶 / 委屈 / 生气 / 紧张 / 得意 / 无奈 …）；一个镜头只写一个主情绪
-- intensity：low|mid|high，按看到的幅度写；多数口播、带货是 low 或 mid
-- face：看得见的面部动作，不写情绪词：眼睛（睁大、眯起、看镜头、眼神躲开、眨眼）、眉（上扬、皱起、眉心收紧）、嘴（嘴角上扬或下压、抿嘴、张嘴）、脸颊和下巴
-- body：头、肩、手、姿态、呼吸（点头、歪头、耸肩、手捂嘴、身体前倾、深吸一口气）
-- arc：镜头里情绪有变化时按秒写，t 是相对镜头开头的秒：[{"t": 0.0, "state": "这一刻看得见的表情和动作"}]；没变化写 []
-- voice：画面里的角色在这一镜开口（说话、笑、叹气）时，按听到的写语气、语速、音量、停顿（"压低声音，语速慢，句尾带笑"）；听不到声音时只写口型看得出的（大笑、喊），语气语速不猜；画外旁白或没人开口留空
-- key：true = 表演是这一镜的看点（反应镜头、情绪爆发、反转时的表情），复刻时要专门保证
-- move：只有大幅度的全身动作本身就是看点时才填（dance 舞蹈 / fight 打斗 / sport 健身运动），复刻会改用原片当动作驱动。这些都留空：带货、口播、讲解里的手势和展示商品，试穿转身、变装，走路、拿东西；全程唱歌或说话、身体只是小幅度动（点头、摆手、轻晃）的也留空，对口型 / 数字人就能做
-- movers：move 不为空时，画面里同时在做这套动作的人数（整数）
-- full_body：move 不为空时，做动作的人头到脚是不是整个都在画面里（true / false），手或脚经常出画就是 false
-- backdrop：move 不为空时，人背后的背景：clean（纯色、简单室内、干净的墙或天空）或 busy（街道、人群、杂物多、有别的人在动）
-- en：把 face、body、arc 合成一句英文，只写看得见的动作，不写情绪词（"eyes slightly red, corners of the mouth pressed down; at 1.5s she looks up"），给英文提示词用；上面几项已经是英文时留空"""
+GUIDE = """화면에서 인물, 동물, 캐릭터, 디지털 휴먼이 연기하면(얼굴이나 몸에 감정/표정 변화가 있으면) performance를 채우고, 아니면 null을 씁니다(빈 화면, 상품 클로즈업, 손만 나옴, 원경이라 얼굴이 안 보임, 또는 바람에 날리는 머리카락이나 카메라 푸시/풀만으로 분위기를 내고 표정 변화가 없는 정지 포즈의 시각 전시 샷도 null. 정적인 눈빛에 low를 채워 화면의 물리적 움직임을 억누르지 않도록 합니다):
+- who: 누가 연기하는지(캐릭터 표의 번호나 호칭과 일치)
+- emotion: 주 감정 단어 하나(평온 / 기쁨 / 기대 / 호기심 / 놀람 / 서운함 / 화남 / 긴장 / 의기양양 / 어쩔 수 없음 …). 샷 하나에 주 감정은 하나만
+- intensity: low|mid|high, 보이는 폭에 따라 기재. 대부분의 토크, 판매 영상은 low 또는 mid
+- face: 보이는 얼굴 동작(감정 단어는 쓰지 않음): 눈(크게 뜸, 가늘게 뜸, 카메라를 봄, 시선 피함, 깜빡임), 눈썹(올림, 찌푸림, 미간 좁힘), 입(입꼬리 올림/내림, 입을 다묾, 입을 벌림), 볼과 턱
+- body: 머리, 어깨, 손, 자세, 호흡(끄덕임, 고개 갸웃, 어깨 으쓱, 손으로 입 가림, 몸을 앞으로 숙임, 크게 숨 들이쉼)
+- arc: 샷 안에서 감정이 바뀌면 초 단위로 기재. t는 샷 시작 기준 초: [{"t": 0.0, "state": "이 순간 보이는 표정과 동작"}]. 변화가 없으면 []
+- voice: 화면 속 캐릭터가 이 샷에서 소리를 내면(말, 웃음, 한숨) 들리는 대로 어조, 속도, 음량, 멈춤을 기재("목소리를 낮추고 천천히, 말끝에 웃음"). 소리를 들을 수 없으면 입 모양으로 알 수 있는 것만 쓰고(크게 웃음, 외침) 어조와 속도는 추측하지 않습니다. 화면 밖 내레이션이거나 아무도 말하지 않으면 비움
+- key: true = 연기가 이 샷의 볼거리(리액션 샷, 감정 폭발, 반전 때의 표정)이며 재현할 때 반드시 살려야 함
+- move: 큰 전신 동작 자체가 볼거리일 때만 채움(dance 춤 / fight 격투 / sport 운동). 재현 시 원본을 동작 구동으로 사용하게 됩니다. 다음은 모두 비움: 판매, 토크, 설명 중의 손짓과 상품 보여주기, 착용 후 돌아보기, 변장, 걷기, 물건 집기. 내내 노래하거나 말하며 몸은 작게 움직이는 것(끄덕임, 손 흔들기, 가볍게 흔들기)도 비움(립싱크 / 디지털 휴먼으로 가능)
+- movers: move가 비어 있지 않을 때, 화면에서 동시에 이 동작을 하는 인원 수(정수)
+- full_body: move가 비어 있지 않을 때, 동작하는 사람이 머리부터 발까지 모두 화면 안에 있는지(true / false). 손이나 발이 자주 화면 밖으로 나가면 false
+- backdrop: move가 비어 있지 않을 때, 사람 뒤 배경: clean(단색, 단순한 실내, 깨끗한 벽이나 하늘) 또는 busy(거리, 인파, 잡동사니가 많음, 다른 사람이 움직임)
+- en: face, body, arc를 영어 한 문장으로 합침. 보이는 동작만 쓰고 감정 단어는 쓰지 않음("eyes slightly red, corners of the mouth pressed down; at 1.5s she looks up"). 영어 프롬프트용. 위 항목이 이미 영어면 비움"""
 
 
 def intensity_code(v) -> str:
@@ -50,7 +50,7 @@ def _txt(v, n: int = 160) -> str:
 
 
 MOVES = ("dance", "fight", "sport")
-_MOVE_ALIASES = {"舞蹈": "dance", "跳舞": "dance", "舞": "dance", "打斗": "fight", "武打": "fight", "格斗": "fight", "功夫": "fight",
+_MOVE_ALIASES = {"춤": "dance", "댄스": "dance", "격투": "fight", "싸움": "fight", "무술": "fight", "운동": "sport", "스포츠": "sport", "舞蹈": "dance", "跳舞": "dance", "舞": "dance", "打斗": "fight", "武打": "fight", "格斗": "fight", "功夫": "fight",
                  "健身": "sport", "运动": "sport", "体育": "sport"}
 
 
@@ -71,7 +71,7 @@ def _move(v: dict) -> dict:
     if isinstance(fb, bool) or str(fb).lower() in ("true", "false"):
         out["full_body"] = fb is True or str(fb).lower() == "true"
     bd = str(v.get("backdrop") or "").strip().lower()
-    bd = {"干净": "clean", "简单": "clean", "杂乱": "busy", "复杂": "busy"}.get(bd, bd)
+    bd = {"깨끗": "clean", "단순": "clean", "복잡": "busy", "어수선": "busy", "干净": "clean", "简单": "clean", "杂乱": "busy", "复杂": "busy"}.get(bd, bd)
     if bd in ("clean", "busy"):
         out["backdrop"] = bd
     return out
@@ -110,9 +110,9 @@ def of(rec: dict) -> dict | None:
 
 def _strength() -> dict[str, str]:
     # "open it to about a third": full-strength words give mask faces and forced smiles
-    return {"low": T("幅度很小，几乎看不出", "very subtle, barely visible"),
-            "mid": T("幅度适中，不夸张", "moderate, not exaggerated"),
-            "high": T("情绪外放，但五官不变形", "openly expressed, features stay natural")}
+    return {"low": T("움직임이 아주 작아 거의 보이지 않음", "very subtle, barely visible"),
+            "mid": T("적당한 폭, 과장하지 않음", "moderate, not exaggerated"),
+            "high": T("감정을 드러내되 이목구비는 변형되지 않음", "openly expressed, features stay natural")}
 
 
 STRENGTH_EN = {"low": "very subtle, barely visible", "mid": "moderate, not exaggerated", "high": "openly expressed, features stay natural"}
@@ -141,11 +141,11 @@ def prompt_line(p: dict | None) -> str:
         return ""
     bits = [x for x in (p.get("face"), p.get("body")) if x]
     if p.get("arc"):
-        bits.append(T("，", ", ").join(T("开头{s}", "at the start {s}", s=a["state"]) if a["t"] < 0.05 else
-                                         T("{t:.1f} 秒时{s}", "at {t:.1f}s {s}", t=a["t"], s=a["state"]) for a in p["arc"]))
+        bits.append(T("，", ", ").join(T("처음에 {s}", "at the start {s}", s=a["state"]) if a["t"] < 0.05 else
+                                         T("{t:.1f}초에 {s}", "at {t:.1f}s {s}", t=a["t"], s=a["state"]) for a in p["arc"]))
     if not bits:
         return ""
-    head = T("表演", "Acting") + (T("（{s}）", " ({s})", s=_strength()[p["intensity"]]) if p.get("intensity") else "")
+    head = T("연기", "Acting") + (T("（{s}）", " ({s})", s=_strength()[p["intensity"]]) if p.get("intensity") else "")
     return head + T("：", ": ") + T("；", "; ").join(bits)
 
 
@@ -154,11 +154,11 @@ def image_line(p: dict | None) -> str:
     if not p:
         return ""
     face = p["arc"][0]["state"] if p.get("arc") and p["arc"][0]["t"] < 0.3 else p.get("face")
-    return T("表情：{f}", "Expression: {f}", f=face) if face else ""
+    return T("표정: {f}", "Expression: {f}", f=face) if face else ""
 
 
 FILMED = ("live_action", "stop_motion", "film_footage")  # acted in front of a camera: the cues direct the actor
-ROUTE_ZH = LangDict({"drive": "原片当动作驱动", "voice": "先配音再驱动", "transfer": "首帧 + 表演迁移", "first_frame": "首帧定表情", "shoot": "演员照着演"},
+ROUTE_ZH = LangDict({"drive": "원본을 동작 구동으로 사용", "voice": "먼저 더빙한 뒤 구동", "transfer": "첫 프레임 + 연기 전이", "first_frame": "첫 프레임에서 표정 확정", "shoot": "배우가 보고 따라 연기"},
                     en={"drive": "source clip drives the motion", "voice": "voice first, then drive", "transfer": "first frame + performance transfer",
                         "first_frame": "expression in the first frame", "shoot": "actor plays it"})
 
@@ -179,25 +179,25 @@ def route_kind(p: dict | None, label: str = "") -> str:
 
 def route_text(kind: str) -> str:
     return {
-        "drive": T("动作是这一镜的看点，文字写不出来：用原片这一段当动作驱动（去掉字幕后的驱动视频 + 角色图），步骤见「动作驱动」；表情写进角色图和提示词",
+        "drive": T("동작이 이 샷의 볼거리라 글로는 표현할 수 없음: 원본의 이 구간을 동작 구동으로 사용(자막을 제거한 구동 영상 + 캐릭터 이미지), 절차는 「동작 구동」 참조. 표정은 캐릭터 이미지와 프롬프트에 기재",
                    "The motion is the point of the shot and words cannot carry it: drive it from this stretch of the source (the drive clip with "
                    "captions removed + a character image), steps under “Motion drive”; the expression goes in the character image and the prompt"),
-        "voice": T("有台词：先按语气做配音（TTS 只在情绪转折处加语气标签，或真人录），再用音频驱动的模型出口型和表情"
-                   "（Kling Avatar、OmniHuman）；用能直接出声的视频模型时，把台词和语气一起写进提示词",
+        "voice": T("대사가 있음: 먼저 어조에 맞춰 더빙(TTS는 감정 전환점에만 어조 태그 추가, 또는 실제 사람 녹음)한 뒤, 오디오 구동 모델로 입 모양과 표정 생성"
+                   "(Kling Avatar, OmniHuman). 소리를 바로 내는 영상 모델을 쓰면 대사와 어조를 함께 프롬프트에 기재",
                    "Speaking: make the voice with its delivery first (TTS with tone tags only where the emotion turns, or a real recording), "
                    "then drive mouth and face from that audio (Kling Avatar, OmniHuman); with a video model that makes sound itself, "
                    "put the line and its delivery in the prompt together"),
-        "transfer": T("情绪是这一镜的看点：首帧图先把表情做到位；还不够就真人对着镜头演一遍，用表演迁移到角色上（Runway Act-Two、Kling 动作控制、Wan Animate）",
+        "transfer": T("감정이 이 샷의 볼거리: 첫 프레임 이미지에서 표정을 먼저 완성. 부족하면 실제 사람이 카메라 앞에서 연기하고 연기 전이로 캐릭터에 옮김(Runway Act-Two, Kling 동작 제어, Wan Animate)",
                       "The emotion is the point of the shot: get the expression right in the first frame; if that is not enough, act it once "
                       "on camera and transfer the performance to the character (Runway Act-Two, Kling Motion Control, Wan Animate)"),
-        "first_frame": T("首帧图里先把表情做到位，提示词只写动作和变化", "Get the expression right in the first frame; the prompt only describes the motion and the change"),
-        "shoot": T("实拍：把表情、动作、语气当表演提示给演员，对着原片先练一遍停顿和语气",
+        "first_frame": T("첫 프레임 이미지에서 표정을 먼저 완성하고, 프롬프트에는 동작과 변화만 기재", "Get the expression right in the first frame; the prompt only describes the motion and the change"),
+        "shoot": T("실사: 표정, 동작, 어조를 연기 지시로 배우에게 전달하고, 원본을 보며 멈춤과 어조를 먼저 한 번 연습",
                    "Filmed: hand the face, movement and delivery to the actor as direction, and rehearse the pauses and tone against the original once"),
     }.get(kind, "")
 
 
 def summary(p: dict) -> str:
-    """One short reader line: "开心（轻）· 眼睛眯起，嘴角上扬"."""
+    """One short reader line: "기쁨(약)· 눈을 가늘게 뜸, 입꼬리 올림"."""
     head = p.get("emotion") or ""
     if p.get("intensity"):
         head += T("（{i}）", " ({i})", i=INTENSITY_ZH[p["intensity"]])
@@ -224,7 +224,7 @@ def table(b: dict) -> tuple[list[list], list[str]]:
             continue
         emo = (p.get("emotion") or "—") + (T("（{i}）", " ({i})", i=INTENSITY_ZH[p["intensity"]]) if p.get("intensity") else "")
         if p.get("key"):
-            emo += T(" ★看点", " ★key")
+            emo += T(" ★볼거리", " ★key")
         moves = semi().join(x for x in [p.get("body") or ""] + [f"{a['t']:.1f}s {a['state']}" for a in p.get("arc") or []] if x)
         from .dance import move_of
 
