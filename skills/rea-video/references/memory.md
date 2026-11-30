@@ -1,7 +1,7 @@
-# 记住用户的纠正和偏好
+# 사용자의 정정과 선호 기억하기
 
-- 用户指出某个镜头判错（"这是定格动画不是 AI"、"这段是我自己拍的素材"）：运行
-  `rea-video correct out/ref --shots 3,5 --label stop_motion --note "<用户原话>"`（`--label` 填用户说的那一类，类别名见 `taxonomy.md`：定格动画是 `stop_motion`，静态图 + 推拉是 `still_motion`；也可用 `--start/--end` 指定时间段，`--shots all` 表示整条；真实素材用 `--real yes|no`）。
-  这会立刻改结论和报告，并记入 `~/.rea-video/corrections.jsonl`；以后拆同一个文件会自动套用，同类镜头会在复核任务里提示。
-- 用户说出长期偏好：能对应参数的用 `rea-video prefs engine kling2.1`、`prefs vlm on`、`prefs env_file <路径>`、`prefs reviewer <名字>`、`prefs capsule_root <capsule-cinema 路径>`；其余的用 `rea-video prefs --note "报告尽量短，重点写复刻方案"` 记下，下次 `rea-video memory` 会显示，按它调整回复。
-- 只记用户明确说的，不要把你自己的猜测写成纠正。纠正不会自动改分类权重；积累到几条以后，用 `rea-video memory --export-labels eval/user_labels.yaml` 导出成评测样本，再按开发约定评测、改规则（仓库 `docs/dev/evaluation.md`）。
+- 사용자가 어떤 샷의 판정이 틀렸다고 지적하면("이건 AI가 아니라 스톱모션이야", "이 부분은 내가 직접 찍은 소재야"): 다음을 실행한다.
+  `rea-video correct out/ref --shots 3,5 --label stop_motion --note "<사용자의 원래 말>"` (`--label`에는 사용자가 말한 유형을 넣는다. 유형 이름은 `taxonomy.md` 참조: 스톱모션은 `stop_motion`, 정지 이미지 + 푸시/풀은 `still_motion`. 시간 구간은 `--start/--end`로 지정할 수 있고, `--shots all`은 전체를 뜻한다. 실제 소재 여부는 `--real yes|no`).
+  결론과 보고서가 바로 바뀌고 `~/.rea-video/corrections.jsonl`에 기록된다. 이후 같은 파일을 분해하면 자동으로 적용되고, 같은 유형의 샷은 재확인 작업에서 알려 준다.
+- 사용자가 장기 선호를 말하면: 매개변수에 해당하는 것은 `rea-video prefs engine kling2.1`, `prefs vlm on`, `prefs env_file <경로>`, `prefs reviewer <이름>`, `prefs capsule_root <capsule-cinema 경로>`를 쓴다. 나머지는 `rea-video prefs --note "보고서는 되도록 짧게, 재현 계획 위주로"`로 적어 둔다. 다음에 `rea-video memory`가 보여 주므로 그에 맞춰 답변을 조정한다.
+- 사용자가 분명히 말한 것만 기록하고, 자신의 추측을 정정으로 쓰지 않는다. 정정은 분류 가중치를 자동으로 바꾸지 않는다. 몇 건 쌓이면 `rea-video memory --export-labels eval/user_labels.yaml`로 평가 샘플로 내보낸 뒤, 개발 규약에 따라 평가하고 규칙을 고친다(저장소 `docs/dev/evaluation.md`).
