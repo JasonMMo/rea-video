@@ -64,69 +64,69 @@ KEY_MAX = 12               # key frames per shot at most
 DROP_TOOL_CUT_P = 0.85     # a detector cut is dropped only when its gap is explicitly answered "same" this sure
 
 GAP_CRITERIA = {
-    "same": "同一个镜头在继续：画面延续，只有小幅运动",
-    "busy": "还是同一个主体 / 场景，只是变化多：动了、变大变小、变形、多了或少了小元素、镜头推近拉远但还是那个东西",
-    "cut": "一刀硬切成了另一个主体 / 场景",
-    "transition": "逐渐变成了另一个主体 / 场景（不是硬切）：A 形变成 B、推进到某处出现新场景、叠化、划像、甩镜等",
-    "unsure": "看不出来，要在这段加密抽帧再看",
+    "same": "같은 샷이 계속됨: 화면이 이어지고 작은 움직임만 있음",
+    "busy": "여전히 같은 주체 / 장면이며 변화만 많음: 움직임, 크기 변화, 변형, 작은 요소의 증감, 카메라가 다가가거나 멀어졌지만 같은 대상",
+    "cut": "하드 컷으로 다른 주체 / 장면으로 전환",
+    "transition": "점차 다른 주체 / 장면으로 바뀜(하드 컷 아님): A가 B로 형태 변화, 어딘가로 밀고 들어가 새 장면 등장, 디졸브, 와이프, 휩 팬 등",
+    "unsure": "알 수 없음, 이 구간을 촘촘히 뽑아 다시 봐야 함",
 }
 KEY_ROLES = {
-    "first": "镜头 / 场景的第一帧",
-    "last": "镜头的最后一帧（和下一镜衔接的样子）",
-    "move_start": "动作或运镜开始",
-    "move_end": "动作或运镜停下、到位",
-    "extreme": "动作的转折 / 极值：反向、最远、最高、落地、最歪的那一下",
-    "enter": "新元素（图形、人、物、文字、贴纸）出现，或刚完全展开",
-    "exit": "元素离开 / 消失",
-    "framing": "构图或景别变了（推近 / 拉远到位、主体换位置）",
-    "expression": "表情或姿态的峰值",
-    "transition_mid": "转场 / 形变进行到一半的样子",
-    "light": "颜色、光线、底色突变（闪白、换底色、亮起）",
-    "beat": "卡在节拍 / 音效上的画面变化",
+    "first": "샷 / 장면의 첫 프레임",
+    "last": "샷의 마지막 프레임(다음 샷과 이어지는 모습)",
+    "move_start": "동작이나 카메라 움직임 시작",
+    "move_end": "동작이나 카메라 움직임이 멈추고 자리 잡음",
+    "extreme": "동작의 전환점 / 극값: 반대 방향, 가장 먼 곳, 가장 높은 곳, 착지, 가장 기운 순간",
+    "enter": "새 요소(도형, 사람, 물건, 글자, 스티커)가 나타나거나 막 완전히 펼쳐짐",
+    "exit": "요소가 벗어남 / 사라짐",
+    "framing": "구도나 샷 크기가 바뀜(푸시/풀 완료, 주체 위치 변경)",
+    "expression": "표정이나 자세의 정점",
+    "transition_mid": "전환 / 형태 변화가 절반쯤 진행된 모습",
+    "light": "색, 빛, 배경색의 급변(흰 섬광, 배경색 교체, 켜짐)",
+    "beat": "박자 / 효과음에 맞춘 화면 변화",
 }
-DETAIL_INSTRUCTIONS = """你是动画原画师，在挑关键帧。图里每一块是一个镜头（标题写着 shot 编号和时间），格子是它的候选帧，左上角是格子编号（时间在 state 里）。
-关键帧 = 用最少的帧把这段画面定下来，其余帧都能从它们插值出来：状态的起点、终点和转折点，不是"变了多少就取一张"。
-格子多的镜头是工具认为动作多、要挑的；只有一两格的镜头一般直接接受。
+DETAIL_INSTRUCTIONS = """당신은 애니메이션 원화가이며 키프레임을 고릅니다. 이미지의 각 블록이 하나의 샷이고(제목에 shot 번호와 시간), 칸은 그 샷의 후보 프레임, 왼쪽 위가 칸 번호입니다(시간은 state에 있음).
+키프레임 = 가장 적은 프레임으로 이 구간의 화면을 확정하고 나머지 프레임은 그것들에서 보간할 수 있는 것: 상태의 시작점, 끝점, 전환점이며 "많이 변했으니 한 장"이 아닙니다.
+칸이 많은 샷은 도구가 동작이 많다고 본 것이라 골라야 합니다. 칸이 한두 개인 샷은 대개 그대로 수락합니다.
 
-按 JEV 格式回答，只回 JSON，不写解释：{"look": "code_render .9", "shots": {"shot_001": {...}, ...}}
-- look：这张图上多数镜头的底层画面是怎么做出来的，从 looks 里选，写一次；个别镜头不一样，在那个镜头里写 "look": "ai_video .7"。
-  这一步格子比总览大，看清楚质感：手绘描边是否逐帧抖动、纹理是否闪烁、物理是否合理、是不是同一套矢量风格。
-- 候选帧已经够用、look 也和整张一样的镜头不用写（等于接受）。
-- 要改的镜头写 frames 和 missing：frames 只写是关键帧的格子，"格子编号": "角色 概率"，例如 {"02": "extreme .8", "05": "enter"}，
-  角色从 roles 里选；missing 写漏了关键帧的相邻两格，例如 ["03-04"]（动作在两格之间转折了、有元素一闪而过）。
-- 第一格一般是 first；动作的转折和极值最重要，宁多勿漏。"""
-ZOOM_INSTRUCTIONS = """你是视频节奏审阅员，这一轮是放大细看：图里每一块（标题写着段编号和时间范围）是上一轮要细看的地方，按变化最大的帧密集抽取，
-转场里基本逐帧。格子左上角是编号（时间在 state 里），底部橙色条是到下一格画面变化多大，右边红色竖线是切镜检测器的切点。
-gap 编号写成 段编号.NN，例如 r2_01.03 是这一段第 03 格和第 04 格之间。
-先按顺序数清每一块里出现了哪几个主体 / 场景，写进 scenes：每一块一行，"格子编号 名称"，逗号分开，格子编号是这个东西第一次完整出现的那格，
-例如 {"r2_03": "00 螺旋, 05 粒子圈, 11 向日葵"}；只有一个场景就写一个。再按它填 gaps：每换一次东西，换的那几个 gap 写 cut / transition。
+JEV 형식으로 JSON만 답하고 설명은 쓰지 않습니다: {"look": "code_render .9", "shots": {"shot_001": {...}, ...}}
+- look: 이 이미지의 대다수 샷에서 바탕 화면이 어떻게 만들어졌는지 looks에서 골라 한 번 씁니다. 일부 샷이 다르면 그 샷에 "look": "ai_video .7"을 씁니다.
+  이 단계의 칸은 전체 모음보다 크니 질감을 확인하세요: 손그림 외곽선이 프레임마다 떨리는지, 텍스처가 깜빡이는지, 물리가 타당한지, 같은 벡터 스타일인지.
+- 후보 프레임이 충분하고 look도 전체와 같은 샷은 쓰지 않아도 됩니다(수락과 같음).
+- 고칠 샷은 frames와 missing을 씁니다. frames에는 키프레임인 칸만 "칸 번호": "역할 확률"로 씁니다. 예: {"02": "extreme .8", "05": "enter"}.
+  역할은 roles에서 고릅니다. missing에는 키프레임이 빠진 인접한 두 칸을 씁니다. 예: ["03-04"](두 칸 사이에서 동작이 꺾였거나 요소가 스쳐 지나감).
+- 첫 칸은 보통 first입니다. 동작의 전환점과 극값이 가장 중요하며 빠뜨리느니 더 넣습니다."""
+ZOOM_INSTRUCTIONS = """당신은 영상 리듬 검토자이며 이번에는 확대해서 자세히 봅니다. 이미지의 각 블록(제목에 구간 번호와 시간 범위)은 이전 단계에서 자세히 보기로 한 곳이며, 변화가 가장 큰 프레임을 중심으로 촘촘히 뽑았고
+전환 구간은 거의 프레임 단위입니다. 칸 왼쪽 위가 번호(시간은 state에 있음), 아래 주황색 막대는 다음 칸까지의 화면 변화량, 오른쪽 빨간 세로선은 컷 감지기의 편집점입니다.
+gap 번호는 구간번호.NN으로 씁니다. 예: r2_01.03은 이 구간의 03번 칸과 04번 칸 사이입니다.
+먼저 각 블록에 어떤 주체 / 장면이 나오는지 순서대로 세어 scenes에 씁니다. 블록마다 한 줄, "칸번호 이름"을 쉼표로 구분하며 칸 번호는 그 대상이 처음 완전히 나타난 칸입니다.
+예: {"r2_03": "00 나선, 05 입자 고리, 11 해바라기"}. 장면이 하나면 하나만 씁니다. 그다음 이에 따라 gaps를 채웁니다. 대상이 바뀔 때마다 해당 gap에 cut / transition을 씁니다.
 
 """
 SOURCE_CRITERIA = {
-    "live_action": "真实摄像机 / 手机实拍", "ai_video": "AI 生成视频（形变、纹理闪烁、物理不合理）", "avatar": "数字人口播",
-    "cg_3d": "3D 渲染（Blender / C4D / UE，几何干净、光影一致）",
-    "code_render": "代码 / 模板渲染：MG 动效、矢量图形、粒子、图表、按参数生成的动画（含手绘质感的矢量动画）",
-    "screen_capture": "录屏 / 截图", "still_motion": "一张静图推拉", "static_hold": "静帧", "anim_2d": "2D 逐帧手绘 / 骨骼动画",
-    "stop_motion": "定格动画（实物逐帧拍）", "film_footage": "剪进来的影视片段",
+    "live_action": "실제 카메라 / 휴대폰 실사 촬영", "ai_video": "AI 생성 영상(형태 변형, 텍스처 깜빡임, 물리 부자연)", "avatar": "디지털 휴먼 토크",
+    "cg_3d": "3D 렌더링(Blender / C4D / UE, 깔끔한 형상, 일관된 빛)",
+    "code_render": "코드 / 템플릿 렌더링: 모션 그래픽, 벡터 도형, 입자, 차트, 파라미터 생성 애니메이션(손그림 느낌의 벡터 애니메이션 포함)",
+    "screen_capture": "화면 녹화 / 캡처", "still_motion": "정지 이미지 한 장의 푸시/풀", "static_hold": "정지 프레임", "anim_2d": "2D 프레임별 손그림 / 본 애니메이션",
+    "stop_motion": "스톱모션(실물 프레임별 촬영)", "film_footage": "삽입한 영화·드라마 클립",
 }
-KINDS = {"cut": "硬切", "dissolve": "叠化", "morph": "形变：上一画面的图形直接变成下一画面", "zoom": "推进 / 拉出进入新画面",
-         "wipe": "划像", "slide": "推移", "whip": "甩镜", "fade": "经黑场 / 白场", "match": "匹配剪辑（形状或动作接上）",
-         "effect": "其他转场特效"}
+KINDS = {"cut": "하드 컷", "dissolve": "디졸브", "morph": "형태 변화: 이전 화면의 도형이 바로 다음 화면이 됨", "zoom": "푸시 / 풀로 새 화면 진입",
+         "wipe": "와이프", "slide": "푸시 전환", "whip": "휩 팬", "fade": "검은 화면 / 흰 화면 경유", "match": "매치 컷(형태나 동작으로 연결)",
+         "effect": "기타 전환 효과"}
 
-INSTRUCTIONS = """你是视频节奏审阅员。这一步只找镜头怎么切分：有多少个镜头 / 场景、在哪里换、怎么换；不判断画面是怎么做出来的（后面逐镜细看时再判断）。
-图里是按时间排开的帧，格子故意很小，够分辨场景就行；每格左上角是编号（时间在 state.times 里）。格子不是等距的：画面变化多的地方密，
-平稳的地方稀。格子之间叫 gap，
-编号 gNN 表示第 NN 格和下一格之间。格子底部的橙色条是这段里画面变化有多大（越长越大），右边红色竖线表示切镜检测器在这段里找到了切点。
+INSTRUCTIONS = """당신은 영상 리듬 검토자입니다. 이 단계에서는 샷이 어떻게 나뉘는지만 찾습니다: 샷 / 장면이 몇 개인지, 어디서 바뀌는지, 어떻게 바뀌는지. 화면이 어떻게 만들어졌는지는 판단하지 않습니다(뒤에서 샷별로 자세히 볼 때 판단).
+이미지는 시간순으로 펼친 프레임이며 칸은 장면을 구분할 정도로만 일부러 작게 했습니다. 칸 왼쪽 위가 번호입니다(시간은 state.times). 칸 간격은 일정하지 않아 화면 변화가 많은 곳은 촘촘하고
+안정된 곳은 성깁니다. 칸 사이를 gap이라 하며
+gNN은 NN번 칸과 다음 칸 사이입니다. 칸 아래 주황색 막대는 이 구간의 화면 변화량(길수록 큼), 오른쪽 빨간 세로선은 컷 감지기가 이 구간에서 편집점을 찾았다는 표시입니다.
 
-按 JEV 格式回答：只回 JSON，不写解释。
-- gaps：每个 gap 从 criteria 里选一项，简写成 "选项 [kind] 概率"，例如 {"g06": "transition zoom .85", "g09": "cut", "g12": "busy .7"}；
-  是 "same" 的 gap 不用写，但画了红线的 gap 必须写。选 cut / transition 的，kind 从 kinds 里选（太小看不出是哪种就写 unsure，下一轮放大看）。
-  一个转场跨几个 gap 时，这几个 gap 的 kind 写成一样；紧接着又是另一个转场（A 变成 B，B 马上又变成 C），换一个 kind，或者在 B 停留的那格写 busy。
-- busy 还是 transition，只问一句：这段结束时画面的主体或场景，还是开始时那个东西吗？还是同一个（只是动了、变大、变形、多了点东西）→ busy；
-  变成了另一个东西（向日葵变成鸟群、地球变成细胞、人物换成产品）→ transition。连着几次变成新东西，每次都算一次。
-- 拿不准就选 unsure，会在那里逐帧放大再看一轮；不要猜。
-- 宁可多报 transition / unsure，也不要漏掉换场景的地方：每个场景的第一帧都是关键帧。"""
-GAP_RULES = INSTRUCTIONS[INSTRUCTIONS.index("按 JEV 格式回答"):].replace("（太小看不出是哪种就写 unsure，下一轮放大看）", "")
+JEV 형식으로 답하기: JSON만 답하고 설명은 쓰지 않습니다.
+- gaps: gap마다 criteria에서 하나를 골라 "선택지 [kind] 확률"로 줄여 씁니다. 예: {"g06": "transition zoom .85", "g09": "cut", "g12": "busy .7"}.
+  "same"인 gap은 쓰지 않아도 되지만 빨간 선이 있는 gap은 반드시 씁니다. cut / transition을 고르면 kind를 kinds에서 고릅니다(너무 작아 어떤 종류인지 알 수 없으면 unsure로 쓰고 다음 단계에서 확대해 봄).
+  전환 하나가 여러 gap에 걸치면 그 gap들의 kind를 같게 씁니다. 바로 이어 다른 전환이 오면(A가 B로 바뀌고 B가 곧 C로) kind를 달리하거나 B가 머무는 칸에 busy를 씁니다.
+- busy인지 transition인지는 한 가지만 묻습니다: 이 구간이 끝날 때 화면의 주체나 장면이 시작 때의 그것인가? 같은 것(움직임, 커짐, 변형, 무언가 추가)이면 → busy.
+  다른 것으로 바뀌었으면(해바라기가 새 떼로, 지구가 세포로, 인물이 상품으로) → transition. 연달아 새것이 되면 매번 하나로 셉니다.
+- 확실하지 않으면 unsure를 고르면 그곳을 프레임 단위로 확대해 한 번 더 봅니다. 추측하지 마세요.
+- 장면이 바뀌는 곳을 놓치느니 transition / unsure를 더 보고하세요. 각 장면의 첫 프레임은 모두 키프레임입니다."""
+GAP_RULES = INSTRUCTIONS[INSTRUCTIONS.index("JEV 형식으로 답하기"):].replace("(너무 작아 어떤 종류인지 알 수 없으면 unsure로 쓰고 다음 단계에서 확대해 봄)", "")
 
 
 # ------------------------------------------------------------------ measurements -----------------------------------
@@ -434,7 +434,7 @@ def overview_task(video: str, info: VideoInfo, track: FrameTrack, shots: list[Sh
                   "tool_cuts": [round(s.start, 3) for s in shots[1:]],
                   "tool_cut_gaps": [g for g, c in zip(gaps, cuts) if c]},
         "questions": {
-            "shots_estimate": {"type": "integer", "instructions": "整条视频大约有多少个镜头 / 场景（数换场景的次数 + 1）；同时给 range"},
+            "shots_estimate": {"type": "integer", "instructions": "영상 전체에 샷 / 장면이 대략 몇 개인지(장면 전환 수 + 1); range도 함께 제시"},
             "gaps": {"type": "choice", "per": "gap", "ids": list(gaps), "criteria": GAP_CRITERIA, "kinds": KINDS},
         },
         "answer_template": {"shots_estimate": {"answer": None, "range": [None, None]}, "gaps": {}},
@@ -499,7 +499,7 @@ def zoom_tasks(video: str, info: VideoInfo, track: FrameTrack, shots: list[Shot]
             "id": tid, "round": rnd, "images": [f"survey/zoom/{tid}.jpg"], "instructions": ZOOM_INSTRUCTIONS + GAP_RULES,
             "state": {"windows": [meta[k][1] for k in ks]},
             "questions": {"scenes": {"type": "list", "per": "block", "ids": [meta[k][1]["id"] for k in ks],
-                                     "instructions": "每块里按顺序出现的主体 / 场景：\"格子编号 名称, ...\""},
+                                     "instructions": '블록별로 순서대로 나타난 주체 / 장면: \"칸번호 이름, ...\"'},
                           "gaps": {"type": "choice", "per": "gap", "ids": list(gaps), "criteria": GAP_CRITERIA, "kinds": KINDS}},
             "answer_template": {"scenes": {}, "gaps": {}}, "_gaps": gaps,
         })
@@ -555,7 +555,7 @@ def detail_tasks(video: str, info: VideoInfo, track: FrameTrack, sdir: Path, spa
                                 "pick_key_frames": [rows_meta[k][0] for k in ks if rows_meta[k][3]]},
                       "questions": {"look": {"type": "choice", "per": "sheet, a shot may differ", "criteria": SOURCE_CRITERIA},
                                     "shots": {"type": "per_shot", "frames": {"type": "choice", "per": "tile", "criteria": KEY_ROLES},
-                                              "missing": {"type": "multi_choice", "instructions": "漏了关键帧的相邻两格，写成 \"03-04\""}}},
+                                              "missing": {"type": "multi_choice", "instructions": '키프레임이 빠진 인접한 두 칸, \"03-04\" 형식'}}},
                       "answer_template": {"look": None, "shots": {}},
                       "_frames": {rows_meta[k][0]: rows_meta[k][2] for k in ks}})
     return tasks
@@ -1105,8 +1105,8 @@ def load_timeline(out: Path, video: str | Path, info: VideoInfo) -> dict | None:
 def vlm_asker(client, lang_note: str = "") -> Asker:
     def ask(task: dict, images: list[Path]) -> dict:
         q = {k: task[k] for k in ("state", "questions")}
-        prompt = (f"{task['instructions']}\n\n{lang_note}\n请求：\n{json.dumps(q, ensure_ascii=False)}\n\n"
-                  f"只输出 JSON，形如 {json.dumps(task['answer_template'], ensure_ascii=False)}，gaps 里按 gap 编号填。")
+        prompt = (f"{task['instructions']}\n\n{lang_note}\n요청:\n{json.dumps(q, ensure_ascii=False)}\n\n"
+                  f"JSON만 출력, 형식: {json.dumps(task['answer_template'], ensure_ascii=False)}, gaps에는 gap 번호별로 채웁니다.")
         got = client.ask_json(prompt, [(p, "image/jpeg") for p in images], max_tokens=2048)
         return got if isinstance(got, dict) else {}
     return ask
