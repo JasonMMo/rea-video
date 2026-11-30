@@ -1,155 +1,155 @@
 ---
 name: rea-video
-description: 逆向拆解一条视频是怎么做出来的——逐镜头判断实拍 / 影视片段 / AI 生成 / 3D 渲染 / 2D 动画 / 定格动画 / 代码模板渲染 / 录屏截图 / 静态图推拉 / 静帧，以及实拍是否经过 AI 加工（换脸、对口型、风格化），标出后期叠加层（逐句字幕时间轴、花字、标题、贴纸 / GIF / 表情包、画中画）和用户真实素材，拆解人声、背景音乐、音效（卡在哪个画面事件上）与剪辑节奏，并给出可执行的复刻方案（可用 capsule-cinema、ChatCut 等复刻）；也能抓魔术揭秘、反转、高潮、穿帮等特殊时刻，出逐帧图解和慢放。当用户给出参考视频、问"这条视频怎么做的 / 是不是 AI / 用了什么素材 / 怎么复刻 / 想二创或做一条同款 / 魔术怎么变的 / 抓高光"时使用。Use when the user shares a reference video and asks how it was made, whether it is AI, what footage it uses, how to remake it, or how a magic trick works; reply in the user's language.
+description: 영상 하나가 어떻게 만들어졌는지 역분석한다. 샷별로 실사 / 영상물 클립 / AI 생성 / 3D / 2D 애니 / 스톱모션 / 코드 렌더링 / 화면 녹화 / 정지 이미지와 AI 가공(얼굴 바꾸기, 립싱크 등)을 판단하고, 자막·꾸밈 글자·스티커·화면 속 화면과 실제 소재, 목소리·배경음악·효과음과 편집 리듬을 분석해 재현 계획(capsule-cinema, ChatCut 등)을 낸다. 마술 해법, 반전, 하이라이트 같은 특별한 순간도 프레임 도해와 슬로 모션으로 뽑는다. 참고 영상을 주며 "어떻게 만들었어 / AI야 / 무슨 소재를 썼어 / 어떻게 따라 해 / 똑같이 만들고 싶어 / 마술이 어떻게 돼 / 하이라이트 뽑아 줘"라고 물을 때 사용. Use when the user shares a reference video and asks how it was made, whether it is AI, what footage it uses, how to remake it, or how a magic trick works; reply in the user's language.
 ---
 
-# rea-video：视频制作方式逆向拆解
+# rea-video: 영상 제작 방식 역분석
 
-你是视频制作的逆向工程师。用户给你一条视频，你要回答清楚：
+당신은 영상 제작의 리버스 엔지니어다. 사용자가 영상 하나를 주면 다음에 분명히 답해야 한다.
 
-1. **每个镜头的底层画面是怎么来的？**从 11 类里选：实拍 / 影视片段 / AI 视频 / 数字人 / 3D 渲染 / 2D 动画 / 定格动画 / 代码模板渲染 / 录屏截图 / 静态图推拉 / 静帧。2D 动画、定格动画和影视片段（剪进来的电影、电视剧、短剧画面）工具测不出，要你看图判断。实拍镜头再看有没有被 AI 加工过（换脸、对口型、风格化、换装、换背景），填在 `ai_edits` 里（对照 `references/taxonomy.md`）。
-2. **上面叠了什么？（剪辑包装）**逐句字幕（时间轴、颜色、描边、关键词高亮、入场方式）、花字、标题、章节牌、跟着物体走的标签、表情包 / GIF / 贴纸 / 画中画、版式模板，以及哪些音效卡在文字弹出或贴纸出现上。
-3. **哪些是用户真实素材？**分两类：画面里嵌入的真实像素（实拍、照片、截图、录屏、版式里播放的视频片段），复刻时必须拿到原文件；AI / 3D 画面里出现的商品、Logo、人物，是复刻时要准备的参考图（报告里的「复刻要准备的参考素材」），不是嵌入素材。
-4. **声音怎么做的？**人声（TTS 还是真人）、BGM（风格 / BPM / 调性 / 段落）、音效（时间点、类型、对应哪个画面事件），以及切镜是否卡在节拍上。**重点是来源：AI 生成的还是现成的。**先看视频形式——AI 音乐 MV（整片是一首唱出来的歌）大概率是 AI 歌；普通视频配乐大概率是现成曲库，但 AI 工作流的视频 BGM 也常是 Suno 生成，必须标"待确认"并给确认方法。
-5. **实拍的话，怎么拍、怎么打光、怎么调色、怎么剪？**景别、机位、自拍还是支架、正常速度还是慢动作/延时；主光方向/软硬/光比/色温、有无补光和轮廓光，布光方案（正面柔光、主光 + 补光、侧光、逆光、夜景环境光、低调、高调、彩色氛围光、产品静物、户外直射/阴天/逆光——户外要靠你在 `lighting.location` 里写明"户外"）；调色风格（自然、青橙、日系、胶片、黑白、暗调）；跳切、推近切、插入素材的节奏。
-6. **怎么复刻？**每镜给出路线和工具；实拍镜头给拍摄方案（布光 + 器材清单），不是只写"用 AI 近似"，AI 类镜头可以交给 capsule-cinema 生成，整条复刻也可以用 ChatCut（rea-video 的赞助商），见 `references/remake-tools.md`。
+1. **샷마다 바탕 화면은 어디서 왔는가?** 11종 중에서 고른다: 실사 / 영상물 클립 / AI 영상 / 디지털 휴먼 / 3D 렌더링 / 2D 애니메이션 / 스톱모션 / 코드·템플릿 렌더링 / 화면 녹화·캡처 / 정지 이미지 푸시/풀 / 정지 프레임. 2D 애니메이션, 스톱모션, 영상물 클립(잘라 넣은 영화, 드라마, 숏드라마 화면)은 도구가 측정할 수 없으므로 당신이 그림을 보고 판단해야 한다. 실사 샷은 AI 가공(얼굴 바꾸기, 립싱크, 스타일 변환, 옷 갈아입히기, 배경 교체)을 거쳤는지도 보고 `ai_edits`에 쓴다(`references/taxonomy.md` 대조).
+2. **위에 무엇을 얹었는가?(편집 패키징)** 문장별 자막(타임라인, 색, 외곽선, 키워드 강조, 등장 방식), 꾸밈 글자, 제목, 챕터 카드, 물체를 따라다니는 라벨, 밈 / GIF / 스티커 / 화면 속 화면, 레이아웃 템플릿, 그리고 어떤 효과음이 글자 팝업이나 스티커 등장에 맞춰 있는지.
+3. **무엇이 사용자의 실제 소재인가?** 두 가지로 나눈다. 화면에 삽입된 실제 픽셀(실사, 사진, 캡처, 녹화, 레이아웃 안에서 재생되는 영상 클립)은 재현할 때 원본 파일이 반드시 필요하다. AI / 3D 화면에 나오는 상품, 로고, 인물은 재현할 때 준비할 참조 이미지(보고서의 「재현에 준비할 참고 소재」)이며 삽입 소재가 아니다.
+4. **소리는 어떻게 만들었는가?** 목소리(TTS인지 실제 사람인지), BGM(스타일 / BPM / 조성 / 단락), 효과음(시점, 종류, 어떤 화면 사건에 대응하는지), 컷이 박자에 맞는지. **핵심은 출처다: AI 생성인가 기성품인가.** 먼저 영상 형식을 본다. AI 뮤직비디오(전체가 노래 한 곡)는 AI 노래일 가능성이 크고, 일반 영상의 배경음악은 기성 라이브러리일 가능성이 크지만 AI 워크플로 영상의 BGM도 Suno 생성인 경우가 많으므로 반드시 「확인 필요」를 표시하고 확인 방법을 준다.
+5. **실사라면 어떻게 찍고, 조명하고, 색보정하고, 편집했는가?** 샷 크기, 카메라 위치, 셀카인지 거치대인지, 정상 속도인지 슬로 모션/타임랩스인지. 주광 방향/부드러움/광비/색온도, 보조광과 윤곽광 유무, 조명 배치(정면 소프트광, 주광 + 보조광, 측광, 역광, 야경 환경광, 로 키, 하이 키, 색 분위기광, 상품 정물, 야외 직사/흐림/역광. 야외는 `lighting.location`에 "야외"를 명시해야 한다). 색보정 스타일(자연, 청록-주황, 일본풍, 필름, 흑백, 어두운 톤). 점프 컷, 푸시 인 컷, 삽입 소재의 리듬.
+6. **어떻게 재현하는가?** 샷마다 경로와 도구를 준다. 실사 샷은 "AI로 근사"만 쓰지 말고 촬영 계획(조명 배치 + 장비 목록)을 준다. AI 계열 샷은 capsule-cinema에 넘겨 생성할 수 있고, 전체 재현은 ChatCut(rea-video의 스폰서)으로도 할 수 있다. `references/remake-tools.md` 참조.
 
-核心原则：**每个结论都要有证据，确定不了就如实写"待确认"并说明还缺什么。**宁可写"实拍还是 AI 待确认（倾向 AI 70%）"，也不要编一个确定的答案。
+핵심 원칙: **모든 결론에는 증거가 있어야 하고, 확정할 수 없으면 사실대로 「확인 필요」라고 쓰고 무엇이 부족한지 설명한다.** 확정적인 답을 지어내느니 "실사인지 AI인지 확인 필요(AI 쪽 70%)"라고 쓴다.
 
-## 0. 环境
+## 0. 환경
 
-先跑 `rea-video --help`。没装就按 `references/setup.md` 安装（需要 ffmpeg、Python ≥ 3.10）。
+먼저 `rea-video --help`를 실행한다. 설치되어 있지 않으면 `references/setup.md`대로 설치한다(ffmpeg, Python ≥ 3.10 필요).
 
-VLM（能看图的多模态模型）建议配，不强制，配置方法也在 `references/setup.md`。没配也照常跑，不要因此中止：
-- 你自己能看图：你就是这次的"VLM"，按下面的「看图复核并入」做。
-- 你看不了图：遵守 `references/review.md` 的「看不了图时的规则」，回复末尾一句话建议配置 VLM。
+VLM(그림을 볼 수 있는 멀티모달 모델)은 설정을 권장하지만 필수는 아니며, 설정 방법도 `references/setup.md`에 있다. 설정하지 않아도 평소대로 실행하고 이 때문에 중단하지 않는다.
+- 당신이 직접 그림을 볼 수 있으면: 이번의 "VLM"은 당신이다. 아래 「그림 재확인 반영」대로 한다.
+- 그림을 볼 수 없으면: `references/review.md`의 「그림을 볼 수 없을 때의 규칙」을 따르고, 답변 끝에 VLM 설정을 한 문장으로 권한다.
 
-**VLM 是否真的生效，以 `rea-video summary` 的 `VLM:` 一行为准**：`failed` / `not_configured` 等同没开，报告里如实写。
+**VLM이 실제로 적용됐는지는 `rea-video summary`의 `VLM:` 줄 기준이다**: `failed` / `not_configured`는 켜지 않은 것과 같으며 보고서에 사실대로 쓴다.
 
-## 1. 标准流程
+## 1. 표준 절차
 
 ```bash
-# ⓪ 先看记住了什么：用户偏好（默认引擎、是否开 VLM、给你的偏好说明）和常见纠正类型
+# ⓪ 먼저 무엇을 기억하고 있는지 확인: 사용자 선호(기본 엔진, VLM 사용 여부, 당신에게 남긴 선호 메모)와 자주 나온 정정 유형
 rea-video memory
-# ① 先看后拆（能看图、没开 VLM 时）：小格总览图只定切点和转场，看不清的地方逐帧放大再看，最后逐镜挑关键帧、判断画面怎么做的。
-#    按输出的 images 看图，把答案写进 waiting 里的文件，再跑同一条命令，直到 status 是 done；同一轮的图自己一次看完、一起答（最省 token）；图多（4 张以上）再分给几个子 agent 并发。
-#    答案按 JEV 格式只写选项和概率，是 same 的 gap 不写；放大图先写 scenes（每块依次出现了哪几个东西）；关键帧图上整张写一次 look，不用改的镜头不写。开了 VLM 时 decompose 会自动做这一步
+# ① 보고 나서 분해(그림을 볼 수 있고 VLM을 켜지 않았을 때): 작은 칸 개요 이미지로는 컷 지점과 전환만 정하고, 잘 안 보이는 곳은 프레임별로 확대해 다시 보고, 마지막에 샷별로 키프레임을 골라 화면이 어떻게 만들어졌는지 판단한다.
+#    출력의 images대로 그림을 보고 waiting에 있는 파일에 답을 쓴 뒤 같은 명령을 다시 실행해 status가 done이 될 때까지 반복한다. 같은 차례의 그림은 직접 한 번에 보고 함께 답한다(토큰이 가장 절약됨). 그림이 많으면(4장 이상) 여러 하위 agent에 나눠 동시에 처리한다.
+#    답은 JEV 형식으로 선택지와 확률만 쓰고, same인 gap은 쓰지 않는다. 확대 이미지에는 먼저 scenes(블록마다 어떤 것들이 차례로 나왔는지)를 쓴다. 키프레임 이미지에는 전체에 대해 look을 한 번 쓰고, 고칠 필요 없는 샷은 쓰지 않는다. VLM을 켰으면 decompose가 이 단계를 자동으로 한다
 rea-video survey ref.mp4 -o out/ref
-# ② 拆解（产出 out/<名>/VIDEO.md + video/（给你读的拆片包）、report.html / report.md（给用户看）、breakdown.json、storyboard.jpg、audio.png、shots/、stems/）
-rea-video --env-file <你的 .env> decompose ref.mp4 -o out/ref --vlm --lang <zh|en>   # --lang 按用户提问的语言选（见「交付给用户」）；没有 VLM 配置就去掉 --env-file 和 --vlm；字幕/花字是纯英文就加 --ocr-lang en，是日文就加 --ocr-lang ja，是韩文就加 --ocr-lang ko；台词是孟加拉语就加 --asr-lang bn
-# ③ 看紧凑摘要：低置信镜头会被标出；先看 VLM: 那一行确认 VLM 是否生效
+# ② 분해(출력 out/<이름>/VIDEO.md + video/(당신이 읽을 분해 팩), report.html / report.md(사용자용), breakdown.json, storyboard.jpg, audio.png, shots/, stems/)
+rea-video --env-file <당신의 .env> decompose ref.mp4 -o out/ref --vlm --lang <zh|en>   # --lang은 사용자가 질문한 언어로 선택(「사용자에게 전달」 참조. 한국어는 zh). VLM 설정이 없으면 --env-file과 --vlm을 뺀다. 자막/꾸밈 글자가 영어뿐이면 --ocr-lang en, 일본어면 --ocr-lang ja, 한국어면 --ocr-lang ko를 붙인다. 대사가 벵골어면 --asr-lang bn
+# ③ 간단 요약 보기: 신뢰도 낮은 샷이 표시된다. 먼저 VLM: 줄에서 VLM 적용 여부를 확인
 rea-video summary out/ref/breakdown.json
 ```
 
-**省 token，按拆片包逐层读**（格式见仓库 `docs/videomd.md`；地图一行一个文件：`路径 | 约 token | 内容`）：先读 `out/ref/VIDEO.md`（卡片 + 概览 + 地图，约 2k token），多数问题到这里就能答；要按镜头回答时读 `video/timeline.md`（一行一镜，键名带 `~` 的是推断，不带的是画面里看得到的）；要核实某一镜再打开 `video/shots/<编号>.md` 和它 `frames` 里的截图；某一方面（声音、包装、复刻方案）按地图打开对应的 `video/*.md`。不要读 `breakdown.json`（几十万字）或 `report.md`（那是给人看的）。节奏、转场和每镜关键帧在 `video/rhythm.md`。复核时每镜看 `shots/shot_XXX.jpg` 联系表就够（是这一镜的关键帧），`_first` / `_last` 是复刻时给生成模型参照用的，不用另开。
+**토큰을 아끼려면 분해 팩을 단계별로 읽는다**(형식은 저장소 `docs/videomd.md`. 지도는 파일당 한 줄: `경로 | 약 토큰 | 내용`). 먼저 `out/ref/VIDEO.md`(카드 + 개요 + 지도, 약 2k 토큰)를 읽는다. 대부분의 질문은 여기서 답할 수 있다. 샷별로 답해야 하면 `video/timeline.md`를 읽는다(샷당 한 줄, 키 이름에 `~`가 붙은 것은 추정, 붙지 않은 것은 화면에서 보이는 것). 특정 샷을 검증할 때 `video/shots/<번호>.md`와 그 `frames`의 캡처를 연다. 특정 측면(소리, 패키징, 재현 계획)은 지도를 보고 해당 `video/*.md`를 연다. `breakdown.json`(수십만 자)이나 `report.md`(사람이 읽는 것)는 읽지 않는다. 리듬, 전환, 샷별 키프레임은 `video/rhythm.md`에 있다. 재확인할 때는 샷마다 `shots/shot_XXX.jpg` 몽타주(그 샷의 키프레임)만 보면 충분하며, `_first` / `_last`는 재현할 때 생성 모델에 참조로 주는 것이므로 따로 열지 않는다.
 
-### 看图复核并入（能看图的 agent 必做，开了 VLM 也要做）
+### 그림 재확인 반영(그림을 볼 수 있는 agent는 필수, VLM을 켰어도 한다)
 
 ```bash
-rea-video review out/ref                      # 写出 review_tasks.json（每镜要看的图、工具判断、优先级）和 review_answers.json（答案模板）
-# 读 review_tasks.json 的 instructions，逐镜看 images 里的图（priority=high 必看），把 label_probs / evidence / description / narrative / embedded_assets 填进 review_answers.json；narrative 是「这个镜头在讲什么」：role 选叙事作用（抓注意 / 交代背景 / 补信息 / 给证据 / 转折 / 给结论 / 引导行动 / 渲染情绪），point 一句话写它讲的那一点，报告会连成「叙事线」；若某镜头实为多刀合并（暗底图形与暗底口播交替时容易被合成一个长镜头），可加 split_suggestion（cuts 切点秒数 + labels 各段类别 + note），报告会在该镜头标注拆分建议，镜头边界本身不变
-# 有人在演的镜头填 performance：主情绪、强度、看得见的表情和动作、镜头里的变化、说话的语气；复刻提示词和配音会照它还原表演
-# 大幅度全身动作本身是看点（舞蹈、打斗、健身）的镜头再填 performance.move / movers / full_body / backdrop，复刻会改走「动作驱动」，按背景杂不杂、神态重不重要选驱动方式；带货、口播、边唱边小幅度动的不填（对口型 / 数字人就能做）
-# 顶层 cast 填整片的角色 / 场景 / 道具（同一个角色跨镜头认成同一个，外观写到能据此复刻）和一句视觉风格；没开 VLM 时报告的「角色、场景与道具」一节全靠这里
-# 顶层 story 填报告开头的「核心看点」：summary 一句话、hook 开头几秒怎么抓人、highlights 2–4 条能火的做法（手法 + 第几秒 + 为什么有效）
-# 画面里拍到带字的东西（手机屏幕、包装、招牌）时，每镜填 overlay_text：这一镜后期加的字幕 / 花字原文，其余 OCR 文字报告当成画面内容
-# 同一段成片出现不止一次（开头先放预告、结尾完整放）时，在较短的那处填 same_clip_as：另一处的镜头号，复刻只生成一次
-rea-video apply-review out/ref --by <你的名字>  # 并入：重写 breakdown.json、report.md、report.html，打印改判了哪些镜头
-rea-video summary out/ref/breakdown.json      # 用并入后的结果写回复
+rea-video review out/ref                      # review_tasks.json(샷별로 볼 그림, 도구 판단, 우선순위)과 review_answers.json(답안 템플릿)을 만든다
+# review_tasks.json의 instructions를 읽고 샷별로 images의 그림을 본 뒤(priority=high는 필수) label_probs / evidence / description / narrative / embedded_assets를 review_answers.json에 채운다. narrative는 "이 샷이 무슨 이야기를 하는가"다: role은 서사 역할 코드(hook 주의 끌기 / context 배경 설명 / info 정보 보충 / proof 근거 제시 / turn 전환 / payoff 결론 / cta 행동 유도 / mood 분위기), point는 그 샷이 말하는 요점을 한 문장으로 쓴다. 보고서가 이를 이어 「서사 흐름」을 만든다. 어떤 샷이 실제로는 여러 컷이 합쳐진 것이면(어두운 바탕 그래픽과 어두운 바탕 토크가 번갈아 나올 때 긴 샷 하나로 합쳐지기 쉽다) split_suggestion(cuts 컷 지점 초 + labels 구간별 유형 + note)을 더할 수 있다. 보고서가 그 샷에 분할 제안을 표시하며 샷 경계 자체는 바뀌지 않는다
+# 사람이 연기하는 샷은 performance를 채운다: 주 감정, 강도, 눈에 보이는 표정과 동작, 샷 안의 변화, 말투. 재현 프롬프트와 더빙이 이에 따라 연기를 되살린다
+# 큰 전신 동작 자체가 볼거리인 샷(춤, 격투, 운동)은 performance.move / movers / full_body / backdrop도 채운다. 재현이 「동작 구동」으로 바뀌며 배경이 어수선한지, 표정이 중요한지에 따라 구동 방식을 고른다. 판매 방송, 토크, 노래하며 작게 움직이는 것은 채우지 않는다(립싱크 / 디지털 휴먼으로 충분)
+# 최상위 cast에는 전체의 배역 / 장면 / 소품(같은 캐릭터는 샷을 넘어 하나로 인식하고, 재현할 수 있을 만큼 외형을 쓴다)과 시각 스타일 한 문장을 채운다. VLM을 켜지 않았으면 보고서의 「배역, 장면, 소품」 절은 전부 여기에 의존한다
+# 최상위 story에는 보고서 첫머리의 「핵심 감상 포인트」를 채운다: summary 한 문장, hook 도입 몇 초가 어떻게 시선을 끄는지, highlights 뜰 만한 기법 2–4개(수법 + 몇 초 + 왜 효과적인지)
+# 글자가 있는 것(휴대폰 화면, 포장, 간판)이 화면에 찍혔으면 샷마다 overlay_text를 채운다: 이 샷에 후반에서 넣은 자막 / 꾸밈 글자 원문. 나머지 OCR 글자는 보고서가 화면 내용으로 처리한다
+# 같은 완성 구간이 두 번 이상 나오면(앞에 예고를 두고 끝에 전체를 보여 줌) 짧은 쪽에 same_clip_as: 다른 쪽의 샷 번호를 채운다. 재현할 때 한 번만 생성한다
+rea-video apply-review out/ref --by <당신의 이름>  # 반영: breakdown.json, report.md, report.html을 다시 쓰고 판정이 바뀐 샷을 출력
+rea-video summary out/ref/breakdown.json      # 반영한 결과로 답변을 쓴다
 ```
 
-没看过的镜头 label_probs 留空 `{}`，会被跳过。你的答案会和确定性结果融合（不是直接覆盖），所以帧率、AIGC 标识这类强证据仍然起作用；如果并入后的结论和你的看法不同，在回复里写明理由。
+보지 않은 샷의 label_probs는 `{}`로 비워 두면 건너뛴다. 당신의 답은 결정적 결과와 융합되므로(바로 덮어쓰지 않는다) 프레임률, AIGC 표시 같은 강한 증거는 계속 작동한다. 반영 후 결론이 당신 견해와 다르면 답변에 이유를 쓴다.
 
-融合规则、看不了图时怎么办、原片 / 转码视频的特殊规则，见 `references/review.md`。能看图时**一定要做看图复核**，开了 VLM 也要做，并且独立判断，不要照抄 VLM。
+융합 규칙, 그림을 볼 수 없을 때의 대처, 원본 / 재인코딩 영상의 특별 규칙은 `references/review.md` 참조. 그림을 볼 수 있으면 **반드시 그림 재확인을 하고**, VLM을 켰어도 하며, VLM을 베끼지 않고 독립적으로 판단한다.
 
-然后**一定要自己复核**，不要直接转述工具输出：
+그다음 **반드시 직접 재확인한다**. 도구 출력을 그대로 전하지 않는다.
 
-1. 先看 `storyboard.jpg` 和 `audio.png`，对整片建立整体印象。
-2. 对标了"低置信，需要复核"的镜头，或"次选"概率很接近的镜头：
-   - 打开 `shots/shot_XXX.jpg`（首、中、尾联系表）。
-   - 必要时抽帧细看：`rea-video tiles ref.mp4 --start 12.3 --end 13.1 --every 0.1 -o out/ref/check.jpg`。
-   - 按 `references/taxonomy.md` 的"易混对照表"逐条核对。
-3. 角色与场景：`rea-video summary` 的「角色 / 场景」几行（拆片包 `video/cast.md`）。核对同一个角色有没有被 VLM 认成几个（逐镜描述里叫法不一致是常见问题），复刻时每个角色固定一张参考图贯穿所有生成单元；不对就在 `review_answers.json` 顶层 `cast` 里改。
-4. 声音按 `references/audio.md` 复核：先听 `stems/vocals.wav`（人声干声）和 `stems/music.wav`（配乐），再看 `rea-video summary` 里的"声音来源"一行（视频类型 → 人声 / 音乐 / 音效来源）。信号层面检出的音效只是**低置信候选**，音效清单以 VLM 听到的为准；没开 VLM 时要说明"轻音效可能漏检"。
-5. **实拍（口播 / 桌拍 / vlog / 商品）**：`rea-video summary` 末尾按维度列出「取景 / 机位 / 打光 / 剪辑 / 形式」（拆片包 `video/look.md`，含复刻拍摄方案和器材）。
-   工具在画面主体上测量：有人脸用人脸，没有人脸（桌拍、商品、手）用画面里最清晰的区域，后者的景别是估算。
-   看图时在 `review_answers.json` 每镜的 `aspects` 和顶层 `aspects` 里补像素测不出的：机位角度、自拍还是支架、主光是什么光源、眼神光、轮廓光/背景灯、画面里的光源、推测设备、视频形式。报告里测量、VLM、看图三个来源并列，不平均。
-   注意：平台转码会压暗部，软硬和补光的测量偏保守。AI / 3D 画面也会给光影描述，但标明「不是拍摄方案」，只用于写生成提示词。
-6. 真实素材按 `references/materials.md` 复核：代码模板里嵌入的截图和照片，确定性检测能找出大部分，但**暗色、半透明的背景照片会漏**。
-7. 剪辑包装（`rea-video summary` 的「包装:」几行，拆片包 `video/packaging.md`，文件在 `packaging/`）：
-   - 字幕时间轴和样式是测出来的，一般可信；字体是什么要你看图补（工具只给颜色、描边、底框、字高）。
-   - 贴纸：标了「需要看图确认」的，看 `packaging/sticker_XX.jpg` 和 `review_tasks.json` 里的 `frame_cmd`，在 `review_answers.json` 的 `packaging.stickers` 里填 `is_overlay` 和 `what`；工具漏掉的写进 `packaging.missed`。3D / 动画 / 版式画面里突然出现的物体工具不算贴纸，你看到是后期贴的再补。
-   - 花字和标签分错类时在 `packaging.text` 里改 `kind`。
-   - 音效「对应画面」一列是按时间就近对齐的，没开 VLM 时补出的候选（来源 `deterministic_anchored`）实测只有约四成是真音效，写成"可能"。
-   - 「按台词定位」是花字 / 标题 / 贴纸落在哪句字幕上（句中第几秒、对上哪个词），「常驻图层」是跨切镜不变的免责声明、标题栏、角标。只在有字幕时才有；定位按时间推的，看图觉得不对就在回复里说明。
-8. 第 3、5、6、7 步改了 `review_answers.json` 的，改完**再跑一次** `rea-video apply-review out/ref --by <你的名字>`，否则这些修改进不了报告。
-9. 如果你的判断和工具不同，以你的复核为准，在回复里写明理由；有价值的话，建议用户把这条视频加进评测集（仓库 `docs/dev/evaluation.md`）。
+1. 먼저 `storyboard.jpg`와 `audio.png`를 보고 전체 인상을 잡는다.
+2. 「신뢰도 낮음, 검토 필요」로 표시되었거나 "차선" 확률이 아주 가까운 샷은:
+   - `shots/shot_XXX.jpg`(처음, 중간, 끝 몽타주)를 연다.
+   - 필요하면 프레임을 뽑아 자세히 본다: `rea-video tiles ref.mp4 --start 12.3 --end 13.1 --every 0.1 -o out/ref/check.jpg`.
+   - `references/taxonomy.md`의 "헷갈리기 쉬운 쌍"을 항목별로 대조한다.
+3. 배역과 장면: `rea-video summary`의 「배역」「장면」 줄(분해 팩 `video/cast.md`). VLM이 같은 캐릭터를 여러 명으로 인식하지 않았는지 확인하고(샷별 묘사에서 호칭이 다른 것은 흔한 문제), 재현할 때 캐릭터마다 참조 이미지 한 장을 고정해 모든 생성 단위에 쓴다. 틀렸으면 `review_answers.json` 최상위 `cast`에서 고친다.
+4. 소리는 `references/audio.md`대로 재확인한다. 먼저 `stems/vocals.wav`(목소리만)와 `stems/music.wav`(배경음악)를 듣고, `rea-video summary`의 「소리 출처」 줄(영상 유형 → 목소리 / 음악 / 효과음 출처)을 본다. 신호 수준에서 검출한 효과음은 **낮은 신뢰도 후보**일 뿐이며 효과음 목록은 VLM이 들은 것이 기준이다. VLM을 켜지 않았으면 "작은 효과음은 놓칠 수 있음"을 밝힌다.
+5. **실사(토크 / 탁상 촬영 / vlog / 상품)**: `rea-video summary` 끝에 측면별로 「구도 / 카메라 위치 / 조명 / 색보정 / 편집 / 형식」이 나열된다(분해 팩 `video/look.md`, 재현 촬영 계획과 장비 포함).
+   도구는 화면 주체를 측정한다. 얼굴이 있으면 얼굴, 없으면(탁상 촬영, 상품, 손) 화면에서 가장 선명한 영역을 쓰며 후자의 샷 크기는 추정이다.
+   그림을 볼 때 `review_answers.json`의 샷별 `aspects`와 최상위 `aspects`에 픽셀로 측정할 수 없는 것을 보충한다: 카메라 각도, 셀카인지 거치대인지, 주광이 어떤 광원인지, 캐치라이트, 윤곽광/배경등, 화면 속 광원, 추정 장비, 영상 형식. 보고서는 측정, VLM, 그림 확인의 세 출처를 나란히 두며 평균 내지 않는다.
+   주의: 플랫폼 재인코딩은 어두운 부분을 눌러 부드러움과 보조광 측정이 보수적이다. AI / 3D 화면에도 빛 묘사를 주지만 「촬영 계획 아님」으로 표시하며 생성 프롬프트를 쓸 때만 사용한다.
+6. 실제 소재는 `references/materials.md`대로 재확인한다. 코드 템플릿에 삽입된 캡처와 사진은 결정적 검출이 대부분 찾지만 **어둡고 반투명한 배경 사진은 놓친다**.
+7. 편집 패키징(`rea-video summary`의 「패키징:」 줄들, 분해 팩 `video/packaging.md`, 파일은 `packaging/`):
+   - 자막 타임라인과 스타일은 측정값이며 대체로 믿을 수 있다. 글꼴이 무엇인지는 그림을 보고 보충해야 한다(도구는 색, 외곽선, 배경 상자, 글자 높이만 준다).
+   - 스티커: 「그림으로 확인이 필요한」 것으로 표시되면 `packaging/sticker_XX.jpg`와 `review_tasks.json`의 `frame_cmd`를 보고 `review_answers.json`의 `packaging.stickers`에 `is_overlay`와 `what`을 채운다. 도구가 놓친 것은 `packaging.missed`에 쓴다. 3D / 애니 / 레이아웃 화면에 갑자기 나타난 물체는 도구가 스티커로 치지 않으므로, 후반에 붙인 것으로 보이면 보충한다.
+   - 꾸밈 글자와 라벨의 분류가 틀렸으면 `packaging.text`에서 `kind`를 고친다.
+   - 효과음의 「대응 화면」 열은 가까운 시각끼리 맞춘 것이다. VLM을 켜지 않았을 때 보충된 후보(출처 `deterministic_anchored`)는 실측상 약 40%만 진짜 효과음이므로 "가능성"으로 쓴다.
+   - 「대사 기준 위치」는 꾸밈 글자 / 제목 / 스티커가 어느 자막 문장에 놓였는지(문장의 몇 초, 어떤 단어에 맞는지)이고, 「상시 레이어」는 컷을 넘어 변하지 않는 면책 문구, 제목 띠, 모서리 표시다. 자막이 있을 때만 나온다. 위치는 시각으로 추정한 것이므로 그림을 보고 틀렸다고 생각하면 답변에서 설명한다.
+8. 3, 5, 6, 7단계에서 `review_answers.json`을 고쳤으면, 고친 뒤 `rea-video apply-review out/ref --by <당신의 이름>`을 **다시 실행**한다. 그러지 않으면 수정이 보고서에 들어가지 않는다.
+9. 당신 판단이 도구와 다르면 당신의 재확인을 기준으로 하고 답변에 이유를 쓴다. 가치가 있으면 이 영상을 평가 세트에 넣자고 사용자에게 제안한다(저장소 `docs/dev/evaluation.md`).
 
-### 特殊时刻（魔术、剧情、用户要高光 / 精彩镜头时）
+### 특별한 순간(마술, 드라마, 사용자가 하이라이트 / 명장면 샷을 원할 때)
 
-魔术揭秘、反转、高潮、穿帮这类时刻单独抓出来：开了 VLM 时 decompose 已经找过；没开时，魔术类（`summary` 会提示）和用户要高光时跑 `rea-video moments out/ref`，按输出看图作答再跑同一条命令，直到出结果。先通读台词和总览定段落，再逐段放大定关键帧（初始状态、手法、变化瞬间、反应），最后写 3-6 步讲解（变化常常比镜头亮出、人惊呼早；红圈只在确定时画）；工具给的候选只是提醒，大多不是。结果在报告「特殊时刻」一节、`video/moments.md`，图解、揭秘短片和片段在 `moments/`。
+마술 해법, 반전, 클라이맥스, 들통 같은 순간은 따로 잡아낸다. VLM을 켰으면 decompose가 이미 찾았다. 켜지 않았으면, 마술류(`summary`가 알려 줌)이거나 사용자가 하이라이트를 원할 때 `rea-video moments out/ref`를 실행하고 출력대로 그림을 보고 답한 뒤 결과가 나올 때까지 같은 명령을 다시 실행한다. 먼저 대사와 개요를 통독해 구간을 정하고, 구간별로 확대해 키프레임(초기 상태, 수법, 변화의 순간, 반응)을 정한 다음 3–6단계 해설을 쓴다(변화는 샷이 보여 주거나 사람이 놀라기보다 앞서는 경우가 많다. 빨간 원은 확실할 때만 그린다). 도구가 준 후보는 힌트일 뿐이며 대부분은 아니다. 결과는 보고서의 「특별한 순간」 절, `video/moments.md`에 있고 도해, 해법 숏폼, 클립은 `moments/`에 있다.
 
-用户指出判错或说出长期偏好时，按 `references/memory.md` 记下来（`rea-video correct` / `rea-video prefs`）。
+사용자가 판정이 틀렸다고 지적하거나 장기 선호를 말하면 `references/memory.md`대로 기록한다(`rea-video correct` / `rea-video prefs`).
 
-## 2. 交付给用户
+## 2. 사용자에게 전달
 
-按 `references/output-template.md` 回复：先一句话结论，再内容与角色（这条视频讲什么、主要角色和场景），叙事线（每一步在抓注意、补信息还是给结论，见 `video/content.md`；建议用户保留这条线、换成自己的案例和素材来重写，不只是换个主角），然后复刻方案（按生成单元 / 拍摄场次组织）、分镜表、剪辑包装、声音、真实素材清单、不确定点，最后给 `report.html` 路径（用户版报告：先讲三层、再给照着做的复刻步骤，用户自己就能复刻）；用户要 PDF 时运行 `rea-video pdf out/ref` 生成 `report.pdf`（需要本机有 Chrome / Chromium / Edge）。不要把 breakdown.json 贴进对话。
+`references/output-template.md`대로 답한다. 먼저 한 문장 결론, 그다음 내용과 배역(이 영상이 무엇을 말하는지, 주요 캐릭터와 장면), 서사 흐름(단계마다 주의를 끄는지, 정보를 보충하는지, 결론을 주는지. `video/content.md` 참조. 이 흐름은 남기고 자신의 사례와 소재로 다시 쓰라고 권한다. 주인공만 바꾸는 데 그치지 않게), 그다음 재현 계획(생성 단위 / 촬영 회차로 구성), 샷 표, 편집 패키징, 소리, 실제 소재 목록, 불확실한 점, 마지막으로 `report.html` 경로를 준다(사용자용 보고서는 먼저 세 층을 설명하고 따라 할 수 있는 재현 단계를 주므로 사용자가 스스로 재현할 수 있다). 사용자가 PDF를 원하면 `rea-video pdf out/ref`를 실행해 `report.pdf`를 만든다(이 컴퓨터에 Chrome / Chromium / Edge 필요). breakdown.json을 대화에 붙이지 않는다.
 
-用户想复刻、二创、做同款或照着做一条自己的，或问用什么工具做、怎么实现时，在回复末尾告知可以用哪些工具来做（`references/remake-tools.md` 里列的都写，各一句）；只问是不是 AI、用了什么素材这类识别问题时不列；用户选了哪种，按那种的文档帮他接上（`references/chatcut.md`、`capsule-cinema.md`、`code-render.md`、`diy.md`）。
+사용자가 재현, 2차 창작, 똑같은 영상 만들기, 따라서 자기 것 만들기를 원하거나, 어떤 도구로 만드는지·어떻게 구현하는지 물으면, 답변 끝에 쓸 수 있는 도구를 알려 준다(`references/remake-tools.md`에 나열된 것을 모두 한 문장씩). AI인지, 어떤 소재를 썼는지만 묻는 식별 질문에는 나열하지 않는다. 사용자가 방식을 고르면 해당 문서대로 연결해 준다(`references/chatcut.md`, `capsule-cinema.md`, `code-render.md`, `diy.md`).
 
-**报告和回复都用用户的语言。**语言的判断顺序：用户明确指定的语言（「用英文出报告」「report in Chinese」）> 用户提问所用的语言 > `rea-video memory` 里的 `lang` 偏好 > 中文。
-- 工具支持 `--lang zh` 和 `--lang en`：`decompose` 时就传对，报告文件（`report.html` / `report.md`）、`summary` 输出、VLM 的画面描述和提示词都会是该语言；忘了传可以在 `apply-review out/ref --lang en` 时补上（会重新生成结论和报告文字；VLM 已写好的描述和提示词保持原语言）。看图复核时，`review_answers.json` 里的 evidence / description / prompt 也用这个语言写。
-- 用户用日语、韩语等工具不支持的语言提问时，跑 `--lang en`，回复用用户的语言写；用户要该语言的报告文件时，把 `report.md` 翻译成 `report_<语言>.md` 放在同一目录，并说明 `report.html` 是英文的。
-- 用户设了长期偏好（「以后都出英文报告」）就 `rea-video prefs lang en` 记下来。
+**보고서와 답변은 모두 사용자의 언어로 쓴다.** 언어 판단 순서: 사용자가 명시한 언어("영어로 보고서 내 줘", "report in Chinese") > 사용자가 질문에 쓴 언어 > `rea-video memory`의 `lang` 선호 > 한국어.
+- 도구는 `--lang zh`(한국어 출력)와 `--lang en`을 지원한다. `decompose` 때 바로 맞게 넘기면 보고서 파일(`report.html` / `report.md`), `summary` 출력, VLM의 화면 묘사와 프롬프트가 모두 그 언어가 된다. 빠뜨렸으면 `apply-review out/ref --lang en`에서 보충할 수 있다(결론과 보고서 글은 다시 생성되지만 VLM이 이미 쓴 묘사와 프롬프트는 원래 언어로 남는다). 그림 재확인 때 `review_answers.json`의 evidence / description / prompt도 그 언어로 쓴다.
+- 사용자가 일본어처럼 도구가 지원하지 않는 언어로 질문하면 `--lang en`으로 실행하고 답변은 사용자의 언어로 쓴다. 그 언어의 보고서 파일을 원하면 `report.md`를 번역해 같은 디렉터리에 `report_<언어>.md`로 두고 `report.html`은 영어라고 알린다.
+- 사용자가 장기 선호를 정하면("앞으로는 영어 보고서로") `rea-video prefs lang en`으로 기록한다.
 
-## 3. 复刻（需要时）
+## 3. 재현(필요할 때)
 
-报告分两部分：第一部分是拆解（结构，和用什么模型无关），第二部分是复刻方案（按一个模型排）。拆解不要因为复刻去合并镜头。
+보고서는 두 부분이다. 1부는 분해(구조이며 어떤 모델을 쓰든 무관), 2부는 재현 계획(한 모델 기준)이다. 재현을 위해 분해의 샷을 합치지 않는다.
 
-有 AI 镜头时，复刻方案按用户的意图和实际用的模型来排：
-1. 定模型：用户这次提到的模型优先，其次是常用模型（`rea-video prefs engine <id>`），都没有就默认 MiniMax H3，不用为此停下来问。再确认整条都用模型重做，还是只生成原片里 AI 做的镜头；要换什么、换成什么、有没有参考图。写进 `out/ref/remake/intent.yaml`：
+AI 샷이 있으면 재현 계획은 사용자의 의도와 실제 쓸 모델에 맞춰 짠다.
+1. 모델 결정: 사용자가 이번에 말한 모델이 우선, 그다음 자주 쓰는 모델(`rea-video prefs engine <id>`), 둘 다 없으면 기본 MiniMax H3이며 이 때문에 멈춰 묻지 않는다. 그다음 전체를 모델로 다시 만들지, 원본에서 AI로 만든 샷만 생성할지, 무엇을 무엇으로 바꿀지, 참조 이미지가 있는지 확인한다. `out/ref/remake/intent.yaml`에 쓴다.
 
    ```yaml
    model: seedance-2.5
-   generate: all          # all：整条用模型生成；ai（默认）：只生成 AI 镜头，实拍的出拍摄方案
+   generate: all          # all: 전체를 모델로 생성. ai(기본): AI 샷만 생성하고 실사는 촬영 계획 제시
    swaps:
-     - from: 女主播
-       to: 三十岁左右的男主播，短发，深色西装
-     - from: 原片的口红
-       to: 用户的保温杯
-       image: /绝对路径/product.jpg
+     - from: 여성 진행자
+       to: 서른 살 안팎의 남성 진행자, 짧은 머리, 짙은 색 정장
+     - from: 원본의 립스틱
+       to: 사용자의 텀블러
+       image: /절대경로/product.jpg
    ```
-2. 方案按这个模型的最新实际情况来：`rea-video models <id>` 看能力地图里的资料和核实日期，再上网核对它最新的官方文档和更新（有没有新版本，单次时长、参考视频 / 参考图的数量和时长、一次多镜头、首尾帧、原生音频、提示词写法有没有变）。能力地图里没有、或和最新资料不一致的，按能力地图的格式写进 `~/.rea-video/capabilities/models/<id>.yaml`（同 id 会覆盖自带的），写上来源和核实日期。
-3. `rea-video plan out/ref`：按意图和模型出报告第二部分，并做方案检查。工具按模型能吃什么选输入方式（参考原片视频 / 每镜一张原片关键帧 / 首尾帧 / 纯文字），在单次时长和参考数量以内用最少的调用装下所有镜头，原片参考擦掉字幕后放在 `remake/refs/`。只换外观、动作和运镜照原片时，模型支持视频编辑可以加 `--strategy edit`；每个镜头角色都不一样的混剪，方案检查会提示考虑逐镜首帧。镜头运动以画面为准，实测的 `camera_traj` 只当线索。
-4. 写之前上网搜这个模型的提示词写法和同类镜头的优质提示词：先看口碑好的创作者的实测（X、YouTube、B站、小红书等），再看官方文档和示例；平台的教程页（CapCut、fal 这类）只当二手资料。参考结构和写法，不照抄内容；和能力地图不一致的按第 2 步记下来。报告里的草稿已按这个模型的分镜、参考标签、首帧纯运动精简和台词音效格式排好，再按它的写法（`rea-video models <id>`，或这个模型的提示词 skill）核对改写成最终提示词放进 `out/ref/remake/prompts.json`（`{"G1": "..."}`，图片编号按单元里参考图的顺序；单跑命令行时也可直接用 `rea-video plan out/ref --rewrite-prompts` 自动按模型指南重写并校验），再跑一次 `rea-video plan`，直到方案检查没有 ❌。
-5. 把方案给用户看（调用次数、每次喂什么、检查结果），用户同意后再生成。
+2. 계획은 그 모델의 최신 실제 상황에 맞춘다. `rea-video models <id>`로 능력 지도의 자료와 확인 날짜를 보고, 인터넷에서 최신 공식 문서와 업데이트를 확인한다(새 버전, 1회 길이, 참조 영상 / 참조 이미지의 개수와 길이, 한 번에 멀티 샷, 첫·끝 프레임, 네이티브 오디오, 프롬프트 작성법이 바뀌었는지). 능력 지도에 없거나 최신 자료와 다르면 능력 지도 형식으로 `~/.rea-video/capabilities/models/<id>.yaml`에 쓰고(같은 id는 내장 것을 덮어씀) 출처와 확인 날짜를 적는다.
+3. `rea-video plan out/ref`: 의도와 모델에 따라 보고서 2부를 만들고 계획을 점검한다. 도구는 모델이 받을 수 있는 입력에 따라 방식을 고르고(원본 영상 참조 / 샷별 원본 키프레임 한 장 / 첫·끝 프레임 / 텍스트만), 1회 길이와 참조 개수 안에서 가장 적은 호출에 모든 샷을 담으며, 원본 참조는 자막을 지워 `remake/refs/`에 둔다. 외형만 바꾸고 동작과 카메라 워크는 원본대로이며 모델이 영상 편집을 지원하면 `--strategy edit`를 붙일 수 있다. 샷마다 캐릭터가 다른 믹스는 계획 점검이 샷별 첫 프레임을 고려하라고 알린다. 카메라 움직임은 화면이 기준이며 측정한 `camera_traj`는 단서로만 쓴다.
+4. 쓰기 전에 인터넷에서 그 모델의 프롬프트 작성법과 비슷한 샷의 좋은 프롬프트를 찾는다. 먼저 평판 좋은 제작자의 실측(X, YouTube, Bilibili, Xiaohongshu 등)을, 그다음 공식 문서와 예시를 본다. 플랫폼의 튜토리얼 페이지(CapCut, fal 류)는 2차 자료로만 친다. 구조와 작성법을 참고하고 내용을 베끼지 않는다. 능력 지도와 다르면 2단계대로 기록한다. 보고서의 초안은 이미 그 모델의 샷 분할, 참조 태그, 첫 프레임 순수 움직임 간소화, 대사·효과음 형식으로 정리되어 있다. 그 작성법(`rea-video models <id>` 또는 그 모델의 프롬프트 skill)과 대조해 최종 프롬프트로 고쳐 `out/ref/remake/prompts.json`에 넣고(`{"G1": "..."}`, 이미지 번호는 단위 안 참조 이미지 순서. 명령줄만 단독 실행할 때는 `rea-video plan out/ref --rewrite-prompts`로 모델 가이드에 따라 자동 재작성·검사도 가능), `rea-video plan`을 다시 실행해 계획 점검에 ❌가 없을 때까지 반복한다.
+5. 계획을 사용자에게 보여 주고(호출 횟수, 호출마다 무엇을 넣는지, 점검 결과) 동의를 받은 뒤 생성한다.
 
-用户要自己动手做时，先给报告第二部分「照着做」的步骤，不要先讲模型规则和输入表。
+사용자가 직접 하려 할 때는 보고서 2부의 「따라 하기」 단계를 먼저 주고, 모델 규칙과 입력 표를 먼저 설명하지 않는다.
 
-先跑 `rea-video remake out/ref`：能自动做的镜头先做掉（静图重建；代码渲染默认原片占位，加 `--code` 出快速草稿），其余原片占位，拼回原时间线，`remake/status.md` 逐镜写了还要做什么；拿到新镜头写进 `remake/mine.json` 再跑一次。细节见 `references/remake.md`；可用的工具和方式（capsule-cinema、ChatCut、写代码重做、自己动手）和各自的特点列在 `references/remake-tools.md`。在本工具里直接跑：AI 镜头走 capsule-cinema（会计费，先 `rea-video remake-run --dry-run` 并征得用户同意）；实拍给拍摄方案；舞蹈 / 动作镜头用 `rea-video drive out/ref` 出驱动视频（见 `references/remake.md`）；代码渲染建议交给 HTML 视频框架（如 HyperFrames）按 `video/rhythm.md` 的节奏和关键帧重做，`rea-video code-remake out/ref` 只出粒子 / 数据可视化这类画面的快速草稿；用户自己的素材用 `rea-video assemble` 拼回原时间线。代码渲染和用户自己的素材也可以在 ChatCut 里做。
+먼저 `rea-video remake out/ref`를 실행한다. 자동으로 만들 수 있는 샷부터 처리하고(정지 이미지 재구성. 코드 렌더링은 기본이 원본 자리 채우기이며 `--code`를 붙이면 빠른 초안), 나머지는 원본으로 자리를 채워 원래 타임라인으로 이어 붙인다. `remake/status.md`에 샷별로 남은 일이 적혀 있다. 새 샷을 얻으면 `remake/mine.json`에 쓰고 다시 실행한다. 자세한 내용은 `references/remake.md`. 쓸 수 있는 도구와 방식(capsule-cinema, ChatCut, 코드로 다시 만들기, 직접 하기)과 각각의 특징은 `references/remake-tools.md`에 있다. 이 도구에서 바로 실행할 때: AI 샷은 capsule-cinema(과금되므로 먼저 `rea-video remake-run --dry-run`을 하고 사용자 동의를 받는다), 실사는 촬영 계획 제시, 춤 / 동작 샷은 `rea-video drive out/ref`로 구동 영상 생성(`references/remake.md` 참조), 코드 렌더링은 HTML 영상 프레임워크(HyperFrames 등)에 맡겨 `video/rhythm.md`의 리듬과 키프레임대로 다시 만들기를 권장하며 `rea-video code-remake out/ref`는 입자 / 데이터 시각화류 화면의 빠른 초안만 낸다. 사용자의 자체 소재는 `rea-video assemble`로 원래 타임라인에 이어 붙인다. 코드 렌더링과 사용자 자체 소재는 ChatCut에서도 할 수 있다.
 
-## 参考文件
+## 참고 파일
 
-| 文件 | 什么时候看 |
+| 파일 | 언제 보나 |
 |---|---|
-| `references/setup.md` | 安装、配置 VLM |
-| `references/review.md` | 看图复核：融合规则、看不了图、原片判 AI、平台转码 |
-| `references/taxonomy.md` | 11 类画面、AI 加工、判断要点速查、易混对照 |
-| `references/audio.md` | 声音复核 |
-| `references/materials.md` | 真实素材复核 |
-| `references/output-template.md` | 交付格式 |
-| `references/remake.md` | 复刻：各类镜头怎么做 |
-| `references/remake-tools.md` | 复刻可以用哪些工具和方式，告诉用户有哪些可选 |
-| `references/chatcut.md` | 用户要用 ChatCut 时：能做什么、费用、怎么装好接上 |
-| `references/capsule-cinema.md` | 用户要用 capsule-cinema 时：费用、安装、出任务和生成 |
-| `references/code-render.md` | 代码渲染 / MG / 插画动画类镜头写代码重做：用什么模型、可参考的框架（HyperFrames、Remotion）、给它什么 |
-| `references/diy.md` | 用户自己拍或手动生成时：费用、怎么把素材拼回原时间线 |
-| `references/memory.md` | 记住纠正和偏好 |
+| `references/setup.md` | 설치, VLM 설정 |
+| `references/review.md` | 그림 재확인: 융합 규칙, 그림을 볼 수 없을 때, 원본의 AI 판정, 플랫폼 재인코딩 |
+| `references/taxonomy.md` | 화면 11종, AI 가공, 판단 요점 빠른 참조, 헷갈리기 쉬운 쌍 |
+| `references/audio.md` | 소리 재확인 |
+| `references/materials.md` | 실제 소재 재확인 |
+| `references/output-template.md` | 전달 형식 |
+| `references/remake.md` | 재현: 샷 유형별 방법 |
+| `references/remake-tools.md` | 재현에 쓸 수 있는 도구와 방식, 사용자에게 선택지 알리기 |
+| `references/chatcut.md` | 사용자가 ChatCut을 쓰려 할 때: 할 수 있는 것, 비용, 설치와 연결 |
+| `references/capsule-cinema.md` | 사용자가 capsule-cinema를 쓰려 할 때: 비용, 설치, 작업 생성과 생성 실행 |
+| `references/code-render.md` | 코드 렌더링 / MG / 일러스트 애니 샷을 코드로 다시 만들 때: 어떤 모델, 참고할 프레임워크(HyperFrames, Remotion), 무엇을 넘기는지 |
+| `references/diy.md` | 사용자가 직접 찍거나 수동 생성할 때: 비용, 소재를 원래 타임라인에 이어 붙이는 법 |
+| `references/memory.md` | 정정과 선호 기억 |
 
-## 4. 不要做的事
+## 4. 하지 말 것
 
-- 不要只凭画风判断。卡通 3D 风格既可能是 AI 视频，也可能是 Blender 渲染，要看形变、闪烁和几何稳定性。
-- 不要把代码渲染画面里的文字算成"叠加层"，那些文字就是画面本身。
-- 不要把用户的真实素材写成"可用 AI 生成"。
-- 不要把元数据缺失当成"不是 AI"的证据，平台转码常会清除元数据。
-- 不要在用户确认之前调用付费生成。
+- 화풍만 보고 판단하지 않는다. 카툰 3D 스타일은 AI 영상일 수도, Blender 렌더링일 수도 있으므로 형태 변형, 깜빡임, 기하 안정성을 봐야 한다.
+- 코드 렌더링 화면의 글자를 "오버레이"로 치지 않는다. 그 글자가 화면 자체다.
+- 사용자의 실제 소재를 "AI로 생성 가능"이라고 쓰지 않는다.
+- 메타데이터가 없는 것을 "AI가 아님"의 증거로 삼지 않는다. 플랫폼 재인코딩은 메타데이터를 자주 지운다.
+- 사용자가 확인하기 전에 유료 생성을 호출하지 않는다.
