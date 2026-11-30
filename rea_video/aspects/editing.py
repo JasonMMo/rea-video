@@ -50,8 +50,8 @@ def _in_gap(t: float, segs: list, tol: float = 0.25) -> bool:
 
 class Editing(Aspect):
     def __init__(self):
-        super().__init__(key="editing", title="剪辑", title_en="Editing", video_fields=[
-            Field("editing", "剪辑手法", "剪气口/跳切、推近放大、多机位切换、插入截图/素材的节奏、转场、卡点", prefer="seen", en="editing style"),
+        super().__init__(key="editing", title="편집", title_en="Editing", video_fields=[
+            Field("editing", "편집 기법", "숨 구간 컷/점프 컷, 펀치 인, 멀티 카메라 전환, 캡처/소재 삽입 리듬, 전환, 비트 맞춤", prefer="seen", en="editing style"),
         ])
 
     def measure(self, ctx: ShotCtx) -> dict:
@@ -103,15 +103,15 @@ class Editing(Aspect):
                    avg_filmed_shot_s=round(f_dur / len(filmed), 2), jump_cuts=jump, punch_ins=punch,
                    filmed_joins=joins, cuts_in_pauses=round(in_gap / joins, 3) if joins and voice else None,
                    beat_synced=bool((b.get("audio") or {}).get("beat_synced_edit")))
-        line = T("剪辑：每分钟 {c} 刀，实拍镜头平均 {a}s；机位/场景 {n} 个；同机位跳切 {j} 处、推近切 {p} 处；插入画面（截图/录屏/卡片/素材）占 {i:.0%}",
+        line = T("편집: 분당 {c}컷, 실사 샷 평균 {a}s; 카메라 위치/장면 {n}개; 같은 위치 점프 컷 {j}곳, 펀치 인 {p}곳; 삽입 화면(캡처/화면 녹화/카드/소재) 비율 {i:.0%}",
                  "Editing: {c} cuts per minute, {a}s average live-action shot; {n} camera set-up(s) / location(s); {j} jump cut(s) and {p} punch-in(s) "
                  "within the same set-up; inserts (screenshots / screen recordings / cards / stock) take {i:.0%}",
                  c=out["cuts_per_min"], a=out["avg_filmed_shot_s"], n=n_pos, j=jump, p=punch, i=out["insert_share"])
         if out["cuts_in_pauses"] is not None and joins >= 3:
-            line += (semi() + T("{r:.0%} 的切点落在说话停顿处", "{r:.0%} of cuts land in pauses of the speech", r=out["cuts_in_pauses"])
-                     + (T("（剪气口）", " (cutting on breaths)") if out["cuts_in_pauses"] >= 0.6 else ""))
+            line += (semi() + T("컷 지점의 {r:.0%}가 말이 멈추는 곳에 위치", "{r:.0%} of cuts land in pauses of the speech", r=out["cuts_in_pauses"])
+                     + (T("(숨 구간에서 컷)", " (cutting on breaths)") if out["cuts_in_pauses"] >= 0.6 else ""))
         if out["beat_synced"]:
-            line += semi() + T("切镜卡在音乐节拍上", "cuts land on the music beat")
+            line += semi() + T("컷이 음악 비트에 맞음", "cuts land on the music beat")
         out["lines"] = [line]
         out["result"] = {"positions": n_pos, "jump_cuts": jump > 0}
         out["fields"] = field_table(self, filmed, b, {})
