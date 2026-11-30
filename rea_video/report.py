@@ -22,35 +22,35 @@ from .sound_source import MUSIC_ZH, SFX_ZH, VOICE_ZH
 from .util import fmt_time
 from .visual import LABEL_COLOR
 
-KIND_ZH = LangDict({"subtitle": "字幕", "title": "标题", "label": "文字", "static_graphic": "图形贴片", "layout_template": "版式模板",
-                    "huazi": "花字", "animated_sticker": "动态贴纸/GIF", "static_sticker": "静态贴纸", "pip": "画中画"},
+KIND_ZH = LangDict({"subtitle": "자막", "title": "제목", "label": "글자", "static_graphic": "그래픽 패치", "layout_template": "레이아웃 템플릿",
+                    "huazi": "꾸밈 글자", "animated_sticker": "움직이는 스티커/GIF", "static_sticker": "정지 스티커", "pip": "화면 속 화면"},
                    en={"subtitle": "subtitle", "title": "title", "label": "text", "static_graphic": "graphic", "layout_template": "layout template",
                        "huazi": "styled text", "animated_sticker": "animated sticker / GIF", "static_sticker": "static sticker", "pip": "picture-in-picture"})
-CAMERA_ZH = LangDict({"static": "固定", "static_with_subject_motion": "固定（主体在动）", "planar_zoom_pan": "整图推拉/平移",
-                      "handheld_like": "手持晃动", "smooth_move": "平滑运镜", "unknown": "—"},
+CAMERA_ZH = LangDict({"static": "고정", "static_with_subject_motion": "고정(피사체가 움직임)", "planar_zoom_pan": "전체 이미지 줌/팬",
+                      "handheld_like": "손떨림", "smooth_move": "부드러운 카메라 이동", "unknown": "—"},
                      en={"static": "static", "static_with_subject_motion": "static (subject moves)", "planar_zoom_pan": "whole-frame zoom / pan",
                          "handheld_like": "handheld shake", "smooth_move": "smooth move", "unknown": "—"})
-ANIM_ZH = LangDict({"cut": "直接出现", "pop": "弹出", "fade": "淡入", "slide": "滑入", "reveal": "逐字", "cut_out": "直接消失",
-                    "pop_out": "缩小消失", "fade_out": "淡出", "slide_out": "滑出"},
+ANIM_ZH = LangDict({"cut": "바로 등장", "pop": "팝업", "fade": "페이드 인", "slide": "슬라이드 인", "reveal": "한 글자씩", "cut_out": "바로 사라짐",
+                    "pop_out": "작아지며 사라짐", "fade_out": "페이드 아웃", "slide_out": "슬라이드 아웃"},
                    en={"cut": "hard in", "pop": "pop", "fade": "fade in", "slide": "slide in", "reveal": "type-on", "cut_out": "hard out",
                        "pop_out": "shrink out", "fade_out": "fade out", "slide_out": "slide out"})
-GENDER_ZH = LangDict({"male": "偏男声", "female": "偏女声"}, en={"male": "male-leaning", "female": "female-leaning"})
-CONF_ZH = LangDict({"medium": "中", "low": "低", "vlm": "VLM 看到"}, en={"medium": "medium", "low": "low", "vlm": "seen by VLM"})
-MODE_ZH = LangDict({"music": "背景音乐", "voice": "人声", "sfx": "音效"}, en={"music": "Music", "voice": "Voice", "sfx": "Sound effects"})
+GENDER_ZH = LangDict({"male": "남성 쪽 목소리", "female": "여성 쪽 목소리"}, en={"male": "male-leaning", "female": "female-leaning"})
+CONF_ZH = LangDict({"medium": "중", "low": "낮음", "vlm": "VLM이 본 것"}, en={"medium": "medium", "low": "low", "vlm": "seen by VLM"})
+MODE_ZH = LangDict({"music": "배경음악", "voice": "사람 목소리", "sfx": "효과음"}, en={"music": "Music", "voice": "Voice", "sfx": "Sound effects"})
 # how a shot gets remade, in words (the rule ids stay in breakdown.json for agents)
-ROUTE_ZH = LangDict({"ai_video": "AI 生成", "live_action": "实拍", "avatar": "TTS + 数字人", "cg_3d": "AI 生成 / 3D 渲染",
-                     "code_render": "代码渲染", "screen_capture": "录屏重建", "still_motion": "本地 ffmpeg 推拉", "static_hold": "静帧",
-                     "anim_2d": "AI 生成（2D 动画）", "stop_motion": "实拍定格", "film_footage": "找原片剪辑"},
+ROUTE_ZH = LangDict({"ai_video": "AI 생성", "live_action": "실사", "avatar": "TTS + 디지털 휴먼", "cg_3d": "AI 생성 / 3D 렌더링",
+                     "code_render": "코드 렌더링", "screen_capture": "화면 녹화 재구성", "still_motion": "로컬 ffmpeg 줌", "static_hold": "정지 화면",
+                     "anim_2d": "AI 생성(2D 애니메이션)", "stop_motion": "실사 스톱모션", "film_footage": "원본 영상을 찾아 편집"},
                     en={"ai_video": "AI generation", "live_action": "reshoot", "avatar": "TTS + avatar", "cg_3d": "AI generation / 3D render",
                         "code_render": "code render", "screen_capture": "screen recording", "still_motion": "local ffmpeg move", "static_hold": "static frame",
                         "anim_2d": "AI generation (2D animation)", "stop_motion": "stop motion shoot", "film_footage": "cut from the source film"})
-SFX_SRC_ZH = LangDict({"vlm": "听到", "effects_stem": "音效轨检出", "deterministic": "信号候选（低置信）", "deterministic_anchored": "信号候选，对上文字/贴纸出现（低置信）",
-                       "review": "看图复核", "merged": "听到 + 信号"},
+SFX_SRC_ZH = LangDict({"vlm": "청취", "effects_stem": "효과음 트랙 검출", "deterministic": "신호 후보(낮은 신뢰도)", "deterministic_anchored": "신호 후보, 글자/스티커 등장과 일치(낮은 신뢰도)",
+                       "review": "그림 확인 검토", "merged": "청취 + 신호"},
                       en={"vlm": "heard", "effects_stem": "on the effects track", "deterministic": "signal candidate (low confidence)", "deterministic_anchored": "signal candidate at a text / sticker pop (low confidence)",
                           "review": "agent review", "merged": "heard + signal"})
-ENDING_ZH = LangDict({"natural_end": "自然结束", "fade_out": "淡出", "hard_cut": "硬切断", "ends_early": "提前结束"},
+ENDING_ZH = LangDict({"natural_end": "자연 종료", "fade_out": "페이드 아웃", "hard_cut": "뚝 끊김", "ends_early": "일찍 종료"},
                      en={"natural_end": "ends naturally", "fade_out": "fades out", "hard_cut": "cut off hard", "ends_early": "ends before the video"})
-NARR_ZH = LangDict({"tts": "TTS 合成", "human": "真人", "none": "无", "mixed": "真人 + TTS"}, en={"tts": "TTS", "human": "human", "none": "none", "mixed": "human + TTS"})
+NARR_ZH = LangDict({"tts": "TTS 합성", "human": "실제 사람", "none": "없음", "mixed": "실제 사람 + TTS"}, en={"tts": "TTS", "human": "human", "none": "none", "mixed": "human + TTS"})
 
 _MIX_MARK = "<!--mix-->"
 _STEMS_MARK = "<!--stems-->"
@@ -84,7 +84,7 @@ def _table(header: list[str], rows: list[list], fold_title: str | None = None, f
 def _points(points: list[str], cap: int = 5) -> str:
     """What a run of shots says, in order; a long run keeps its first few (every shot's point is in the shot list)."""
     pts = list(dict.fromkeys(p for p in points if p))
-    more = T(" →（共 {n} 点，逐镜见「分镜表」）", " → (… {n} points, each shot in the shot list)", n=len(pts)) if len(pts) > cap else ""
+    more = T(" →(총 {n}개, 샷별 내용은 「콘티표」 참조)", " → (… {n} points, each shot in the shot list)", n=len(pts)) if len(pts) > cap else ""
     return " → ".join(pts[:cap]) + more if pts else "—"
 
 
@@ -111,10 +111,10 @@ def _origin(rec: dict, brief: bool = False) -> str:
             kinds.append(it["kind_zh"])
     unsure = sorted({it["kind_zh"] for it in m.get("items", []) if it.get("real_material") is None})
     refs = list(dict.fromkeys(x["kind_zh"] for x in m.get("references", [])))
-    # brief (shot list): the kinds of real material say it all ("实拍视频素材"); the origin ("用户真实素材") only when there are none
+    # brief (shot list): the kinds of real material say it all (「실사 영상 소재」); the origin (「사용자 실제 소재」) only when there are none
     return ((join(kinds) if brief and kinds else m.get("origin_zh", "—") + (f"{_colon()}{join(kinds)}" if kinds else ""))
-            + (semi() + T("待确认是否真实：", "real or not, to confirm: ") + join(unsure) if unsure else "")
-            + (semi() + T("复刻参考：", "references for the remake: ") + join(refs) if refs else ""))
+            + (semi() + T("실제인지 확인 필요:", "real or not, to confirm: ") + join(unsure) if unsure else "")
+            + (semi() + T("재현 참고:", "references for the remake: ") + join(refs) if refs else ""))
 
 
 def _unit_of(b: dict) -> dict[int, str]:
@@ -125,7 +125,7 @@ def _unit_of(b: dict) -> dict[int, str]:
         for i in u["shots"]:
             out[i] = u["id"]
         for x in u.get("reused") or []:
-            out[x["shot"]] = T("{u}（剪自 #{s}）", "{u} (cut from #{s})", u=u["id"], s=x["from"])
+            out[x["shot"]] = T("{u}(#{s}에서 잘라냄)", "{u} (cut from #{s})", u=u["id"], s=x["from"])
     for s in plan.get("shoot", []):
         for i in s["shots"]:
             out[i] = s["id"]
@@ -139,7 +139,7 @@ def _unit_of(b: dict) -> dict[int, str]:
 
 
 def _route(r: dict, units: dict[int, str]) -> str:
-    base = (T("动作驱动", "motion drive") if (r.get("replication") or {}).get("executor") == "motion_drive"
+    base = (T("동작 구동", "motion drive") if (r.get("replication") or {}).get("executor") == "motion_drive"
             else ROUTE_ZH.get(r["base"]["label"], r["replication"].get("executor", "")))
     u = units.get(r["index"])
     return f"{base} · {u}" if u else base
@@ -161,22 +161,22 @@ def _span(a, z) -> str:
 
 # ------------------------------------------------------------------ sections --------------------------------------
 
-TRANS_ZH = LangDict({"cut": "硬切", "jump": "跳剪", "flash": "闪亮切", "fade": "淡入淡出", "dissolve": "叠化", "wipe": "划像",
-                     "slide": "推移", "whip": "甩镜", "zoom": "缩放转场", "spin": "旋转转场", "blur": "模糊转场", "glitch": "故障转场",
-                     "shake": "抖动转场", "effect": "转场特效", "mg_transition": "版式切换", "morph": "形变转场", "match": "匹配剪辑"},
+TRANS_ZH = LangDict({"cut": "하드 컷", "jump": "점프 컷", "flash": "플래시 컷", "fade": "페이드 인/아웃", "dissolve": "디졸브", "wipe": "와이프",
+                     "slide": "푸시", "whip": "휩 팬", "zoom": "줌 전환", "spin": "회전 전환", "blur": "블러 전환", "glitch": "글리치 전환",
+                     "shake": "흔들림 전환", "effect": "전환 효과", "mg_transition": "레이아웃 전환", "morph": "변형 전환", "match": "매치 컷"},
                     en={"cut": "cut", "jump": "jump cut", "flash": "flash cut", "fade": "fade", "dissolve": "dissolve", "wipe": "wipe",
                         "slide": "slide", "whip": "whip pan", "zoom": "zoom transition", "spin": "spin transition",
                         "blur": "blur transition", "glitch": "glitch transition", "shake": "shake transition",
                         "effect": "transition effect", "mg_transition": "layout change", "morph": "morph", "match": "match cut"})
 # which way a transition moves: the direction the edge or the picture travels
-TRANS_DIR_ZH = LangDict({"left": "向左", "right": "向右", "up": "向上", "down": "向下", "diagonal": "斜向", "center_out": "从中心展开",
-                         "edges_in": "向中心收拢"},
+TRANS_DIR_ZH = LangDict({"left": "왼쪽으로", "right": "오른쪽으로", "up": "위로", "down": "아래로", "diagonal": "대각선", "center_out": "중심에서 펼침",
+                         "edges_in": "중심으로 모음"},
                         en={"left": "leftwards", "right": "rightwards", "up": "upwards", "down": "downwards", "diagonal": "diagonal",
                             "center_out": "opening from the centre", "edges_in": "closing in to the centre"})
-TRANS_MODE_ZH = LangDict({"push": "新旧画面一起移动", "cover": "新画面滑入盖住旧画面", "reveal": "旧画面滑走露出新画面"},
+TRANS_MODE_ZH = LangDict({"push": "새 화면과 이전 화면이 함께 이동", "cover": "새 화면이 미끄러져 들어와 이전 화면을 덮음", "reveal": "이전 화면이 미끄러져 나가며 새 화면이 드러남"},
                          en={"push": "both pictures move", "cover": "the new picture slides in over the old one",
                              "reveal": "the old picture slides away"})
-TRANS_VIA_ZH = LangDict({"black": "经黑场", "white": "经白场"}, en={"black": "through black", "white": "through white"})
+TRANS_VIA_ZH = LangDict({"black": "암전 경유", "white": "화이트 경유"}, en={"black": "through black", "white": "through white"})
 
 
 def transition_text(tr: dict) -> str:
@@ -184,7 +184,7 @@ def transition_text(tr: dict) -> str:
     bits = [TRANS_ZH[tr["type"]] if tr["type"] in TRANS_ZH else tr["type"]]
     bits += [d[tr[k]] for k, d in (("via", TRANS_VIA_ZH), ("direction", TRANS_DIR_ZH), ("mode", TRANS_MODE_ZH)) if tr.get(k) in d]
     if tr.get("duration"):
-        bits.append(T("{d:.1f} 秒", "{d:.1f}s", d=tr["duration"]) if tr["duration"] >= 0.1 else T("几帧", "a few frames"))
+        bits.append(T("{d:.1f}초", "{d:.1f}s", d=tr["duration"]) if tr["duration"] >= 0.1 else T("몇 프레임", "a few frames"))
     return T("，", ", ").join(bits)
 
 
@@ -194,23 +194,23 @@ _AGENTS = ("agent", "claude", "claude code", "codex", "gpt", "chatgpt", "gemini"
 def _readers(b: dict) -> str:
     """Who looked at it, in plain words (no model or service names: those are in breakdown.json)."""
     info, rv = b["analysis"]["vlm"], b["analysis"].get("review") or {}
-    bits = [T("工具测量", "tool measurements")]
+    bits = [T("도구 측정", "tool measurements")]
     status = info.get("status") or ("ok" if info.get("used") else "off")
     if status in ("ok", "partial"):
         n = sum(1 for r in b["shots"] if r.get("vlm"))
-        bits.append(T("AI 看图 {n}/{m} 镜", "AI image reading {n}/{m} shots", n=n, m=len(b["shots"])))
+        bits.append(T("AI 그림 확인 {n}/{m}샷", "AI image reading {n}/{m} shots", n=n, m=len(b["shots"])))
     if rv.get("shots"):
         by = str(rv.get("by") or "agent")
         # say who looked: an AI assistant's review is not a person checking the shots
         if any(a in by.lower() for a in _AGENTS):
-            bits.append(T("AI 助手看图复核 {n} 镜", "AI assistant reviewed {n} shots", n=rv["shots"]))
+            bits.append(T("AI 어시스턴트 그림 확인 검토 {n}샷", "AI assistant reviewed {n} shots", n=rv["shots"]))
         else:
-            bits.append(T("{by} 看图复核 {n} 镜", "{by} reviewed {n} shots", by=by, n=rv["shots"]))
+            bits.append(T("{by} 그림 확인 검토 {n}샷", "{by} reviewed {n} shots", by=by, n=rv["shots"]))
     if any(r["base"]["decided_by"] == "user" for r in b["shots"]):
-        bits.append(T("用户纠正", "user corrections"))
+        bits.append(T("사용자 정정", "user corrections"))
     out = " + ".join(bits)
     if status in ("failed", "not_configured") and not rv.get("shots"):
-        out += T("（AI 看图没有生效，只靠工具）", " (AI image reading did not run; tools only)")
+        out += T("(AI 그림 확인이 적용되지 않아 도구만 사용)", " (AI image reading did not run; tools only)")
     return out
 
 
@@ -236,24 +236,24 @@ def _story(b: dict) -> dict:
 def _head_md(b: dict) -> list[str]:
     """The card: what it is, how it was made, how sure. Every number here appears nowhere else in the summary part."""
     s, src = b["summary"], b["source"]
-    orient = T("竖屏", "vertical") if src["height"] > src["width"] else T("横屏", "horizontal") if src["width"] > src["height"] else T("方屏", "square")
-    L = [T("# 这条视频是怎么做的：{f}", "# How this video was made: {f}", f=src["filename"]), ""]
+    orient = T("세로 화면", "vertical") if src["height"] > src["width"] else T("가로 화면", "horizontal") if src["width"] > src["height"] else T("정사각 화면", "square")
+    L = [T("# 이 영상은 어떻게 만들었나: {f}", "# How this video was made: {f}", f=src["filename"]), ""]
     said = _story(b)["summary"] or _said_from_story(b)
     if said:
-        L.append(T("**一句话**：{x}", "**In one line**: {x}", x=said))
-    L.append(T("**怎么做的**：{v}", "**How it was made**: {v}", v=s["verdict"].split(T("；", "; "))[0]))
-    L += ["", T("- {d} · {o} {ar} · {n} 个镜头，平均 {avg} 秒一个", "- {d} · {o} {ar} · {n} shots, {avg}s each on average",
+        L.append(T("**한 줄 요약**: {x}", "**In one line**: {x}", x=said))
+    L.append(T("**만든 방법**: {v}", "**How it was made**: {v}", v=s["verdict"].split(T("；", "; "))[0]))
+    L += ["", T("- {d} · {o} {ar} · 샷 {n}개, 평균 {avg}초에 하나", "- {d} · {o} {ar} · {n} shots, {avg}s each on average",
                 d=_mmss(src["duration"]), o=orient, ar=src["aspect_ratio"], n=s["shots"], avg=f"{float(s['avg_shot_s']):.1f}"),
-          T("- 判断可靠度 {c:.0%}，依据：{by}", "- Confidence {c:.0%}, based on: {by}", c=s["confidence"], by=_readers(b))]
+          T("- 판단 신뢰도 {c:.0%}, 근거: {by}", "- Confidence {c:.0%}, based on: {by}", c=s["confidence"], by=_readers(b))]
     if _unseen(b):
-        L.append(T("- ⚠️ **画面还没有人看过**：实拍 / AI / 3D / 代码渲染只靠像素统计，平台转码后经常整体判错。"
-                   "先开 VLM 或让 agent 看图复核（`rea-video review`），再按这份报告去复刻",
+        L.append(T("- ⚠️ **화면을 아직 아무도 보지 않았습니다**: 실사 / AI / 3D / 코드 렌더링 구분을 픽셀 통계에만 의존해, 플랫폼 재인코딩 후에는 전체를 잘못 판정하는 일이 잦습니다. "
+                   "먼저 VLM을 켜거나 agent에게 그림 확인 검토(`rea-video review`)를 맡긴 뒤 이 보고서대로 재현하세요",
                    "- ⚠️ **Nobody has looked at the picture yet**: live action / AI / 3D / code render come from pixel statistics only and are "
                    "often wrong across the board after platform transcoding. Turn on a VLM or have an agent review the shots "
                    "(`rea-video review`) before remaking from this report"))
     qs = entities.open_questions(b)
     if qs:
-        L.append(T("- ⚠️ 有 {n} 处拿不准，见「不确定点」", "- ⚠️ {n} points are uncertain, see “Open questions”", n=len(qs)))
+        L.append(T("- ⚠️ 확실하지 않은 곳이 {n}군데 있습니다. 「불확실한 부분」 참조", "- ⚠️ {n} points are uncertain, see “Open questions”", n=len(qs)))
     L += ["", _MIX_MARK, "", "![storyboard](storyboard.jpg)"]
     return L
 
@@ -261,22 +261,22 @@ def _head_md(b: dict) -> list[str]:
 def _highlights_md(b: dict) -> list[str]:
     """Why it works: the hook and the few moves worth learning, each with where it happens."""
     st = _story(b)
-    L = [T("- **开头怎么抓人**：{h}", "- **The hook**: {h}", h=st["hook"])] if st["hook"] else []
+    L = [T("- **도입부 시선 끌기**: {h}", "- **The hook**: {h}", h=st["hook"])] if st["hook"] else []
     L += [f"- {h}" for h in st["highlights"]]
     if not L:  # no reader wrote it: what the story line itself shows
         beats = [x for x in narrative.beats(b) if x.get("points")]
         if not beats:
             return []
-        L.append(T("- **开头 {t}**：{p}", "- **Opening {t}**: {p}", t=_span(beats[0]["start"], beats[0]["end"]), p=beats[0]["points"][0]))
+        L.append(T("- **도입부 {t}**: {p}", "- **Opening {t}**: {p}", t=_span(beats[0]["start"], beats[0]["end"]), p=beats[0]["points"][0]))
         pay = next((x for x in beats if x["role"] == "payoff"), None)
         if pay:
-            L.append(T("- **{t} 给结论**：{p}", "- **Payoff at {t}**: {p}", t=_span(pay["start"], pay["end"]), p=pay["points"][0]))
-    return ["", T("## 核心看点", "## What makes it work"), ""] + L
+            L.append(T("- **{t}에 결론 제시**: {p}", "- **Payoff at {t}**: {p}", t=_span(pay["start"], pay["end"]), p=pay["points"][0]))
+    return ["", T("## 핵심 감상 포인트", "## What makes it work"), ""] + L
 
 
-_USER_VOICE_HOW = LangDict({"human_recording": "自己录：手机或领夹麦贴近嘴，安静房间里录；台词照「内容与结构」的脚本表改写",
-                            "tts": "TTS 配音：剪映「文本朗读」或其他配音工具，选相近的音色和语速",
-                            "ai_video_native": "跟 AI 视频一起生成：用能出对白的视频模型，台词写进提示词"},
+_USER_VOICE_HOW = LangDict({"human_recording": "직접 녹음: 휴대폰이나 핀 마이크를 입 가까이 두고 조용한 방에서 녹음; 대사는 「내용과 구조」의 대본 표를 참고해 다시 작성",
+                            "tts": "TTS 더빙: CapCut의 「텍스트 읽기」나 다른 더빙 도구로 비슷한 음색과 말 속도 선택",
+                            "ai_video_native": "AI 영상과 함께 생성: 대사를 낼 수 있는 영상 모델을 쓰고 대사를 프롬프트에 작성"},
                            en={"human_recording": "record it yourself: phone or lavalier mic close to the mouth, in a quiet room; rewrite the lines from the script table",
                                "tts": "TTS voice-over: CapCut text-to-speech or another TTS tool, with a similar voice and pace",
                                "ai_video_native": "generated with the AI video: use a video model that speaks, with the lines in the prompt"})
@@ -286,24 +286,24 @@ def _sound_brief(b: dict) -> tuple[str, str]:
     """(what the sound is, how to make it) in one line each."""
     a, src = b.get("audio") or {}, b.get("sound_sources") or {}
     if not a.get("has_audio"):
-        return T("没有声音", "silent"), "—"
+        return T("소리 없음", "silent"), "—"
     what, how = [], []
     vs = (src.get("voice") or {}).get("source")
     if (a.get("voice") or {}).get("present"):
-        what.append(T("人声", "voice") + (f"（{(src.get('voice') or {}).get('source_zh')}）" if vs and vs != "unknown" else ""))
+        what.append(T("사람 목소리", "voice") + (f"（{(src.get('voice') or {}).get('source_zh')}）" if vs and vs != "unknown" else ""))
         if vs in _USER_VOICE_HOW:
-            how.append(T("人声：", "voice: ") + _USER_VOICE_HOW[vs].split(T("：", ": "))[0])
+            how.append(T("사람 목소리:", "voice: ") + _USER_VOICE_HOW[vs].split(T(":", ": "))[0])
     mu = a.get("music") or {}
     if mu.get("present"):
         bits = [x for x in ((f"{mu['tempo_bpm']:.0f} BPM" if mu.get("tempo_bpm") else ""), (src.get("music") or {}).get("source_zh", "")) if x]
-        what.append(T("背景音乐", "music") + (f"（{join(bits)}）" if bits and lang() == "zh" else f" ({join(bits)})" if bits else ""))
-        how.append(T("配乐：按节奏和情绪找同类曲", "music: find a track with the same tempo and mood"))
+        what.append(T("배경음악", "music") + (f"（{join(bits)}）" if bits and lang() == "zh" else f" ({join(bits)})" if bits else ""))
+        how.append(T("배경음악: 리듬과 분위기가 비슷한 곡 찾기", "music: find a track with the same tempo and mood"))
     sfx = [e for e in (b.get("audio_plan") or {}).get("sfx_merged", []) if not e.get("in_scene")]
     if sfx:
         kinds = len([g for g in (b.get("audio_plan") or {}).get("sfx_groups") or [] if not g.get("in_scene")])
-        what.append(T("音效 {k} 种（共 {n} 处）", "{k} distinct effects ({n} hits)", k=kinds, n=len(sfx)) if 0 < kinds < len(sfx)
-                    else T("音效 {n} 处", "{n} sound effects", n=len(sfx)))
-        how.append(T("音效：按时间点从音效库加", "effects: add from a library at the listed times"))
+        what.append(T("효과음 {k}종(총 {n}곳)", "{k} distinct effects ({n} hits)", k=kinds, n=len(sfx)) if 0 < kinds < len(sfx)
+                    else T("효과음 {n}곳", "{n} sound effects", n=len(sfx)))
+        how.append(T("효과음: 시점에 맞춰 효과음 라이브러리에서 추가", "effects: add from a library at the listed times"))
     return join(what) or "—", semi().join(how) or "—"
 
 
@@ -337,53 +337,52 @@ def _picture_how(b: dict) -> str:
     plan = b.get("production_plan") or {}
     bits = []
     if plan.get("shoot"):
-        bits.append(T("分 {k} 个场景拍", "filmed in {k} scene{s}", k=len(plan["shoot"]), s="" if len(plan["shoot"]) == 1 else "s"))
+        bits.append(T("{k}개 장면으로 나눠 촬영", "filmed in {k} scene{s}", k=len(plan["shoot"]), s="" if len(plan["shoot"]) == 1 else "s"))
     if plan.get("units"):
         again = any(u.get("reused") for u in plan["units"])
-        bits.append(T("AI 分 {k} 次生成", "AI in {k} generation{s}", k=plan.get("calls") or len(plan["units"]), s="" if (plan.get("calls") or 1) == 1 else "s")
-                    + (T("，重复出现的片段从成片里剪", ", repeated clips cut from the result") if again else ""))
+        bits.append(T("AI {k}회로 나눠 생성", "AI in {k} generation{s}", k=plan.get("calls") or len(plan["units"]), s="" if (plan.get("calls") or 1) == 1 else "s")
+                    + (T(", 반복되는 구간은 완성본에서 잘라 사용", ", repeated clips cut from the result") if again else ""))
     if plan.get("avatar"):
-        bits.append(T("数字人口播", "avatar talking head"))
+        bits.append(T("디지털 휴먼 내레이션", "avatar talking head"))
     if plan.get("code"):
-        bits.append(T("录屏 / 代码做动效", "screen recording / motion graphics in code"))
+        bits.append(T("화면 녹화 / 코드로 모션 제작", "screen recording / motion graphics in code"))
     if plan.get("local"):
-        bits.append(T("一张图做静帧或推拉", "a single image held or moved"))
+        bits.append(T("이미지 한 장으로 정지 화면이나 줌", "a single image held or moved"))
     if plan.get("footage"):
-        bits.append(T("找原片剪", "cut from the source film"))
+        bits.append(T("원본 영상을 찾아 편집", "cut from the source film"))
     return semi().join(bits)
 
 
 def _layers_md(b: dict) -> list[str]:
     """Concrete production pipeline summary for this specific video (no generic textbook filler)."""
     s = b["summary"]
-    plan = b.get("production_plan") or {}
     n_by: dict[str, int] = {}
     for r in b["shots"]:
         n_by[r["base"]["label_zh"]] = n_by.get(r["base"]["label_zh"], 0) + 1
-    pic = join(T("{l} {n} 镜（{p}）", "{l} {n} shot{s} ({p})", l=m["label_zh"], n=n_by.get(m["label_zh"], 0),
+    pic = join(T("{l} {n}샷({p})", "{l} {n} shot{s} ({p})", l=m["label_zh"], n=n_by.get(m["label_zh"], 0),
                  s="" if n_by.get(m["label_zh"]) == 1 else "s", p=_pct(m["ratio"]))
                for m in s["production_mix"] if n_by.get(m["label_zh"]))
     pic_how = _picture_how(b) or s.get("production") or "—"
     rm = s.get("real_material") or {}
     if rm.get("shots"):
-        pic += T("；含真实素材 {n} 镜（{r:.0%}）", "; includes real material in {n} shot{s} ({r:.0%})",
+        pic += T("; 실제 소재 포함 {n}샷({r:.0%})", "; includes real material in {n} shot{s} ({r:.0%})",
                  n=len(rm["shots"]), s="" if len(rm["shots"]) == 1 else "s", r=rm["ratio"])
     pack = b.get("packaging") or {}
     pack_lines = [x for x in (pack.get("summary_zh") or []) if x]
     over = _overlay_kinds(b)
     snd, snd_how = _sound_brief(b)
-    L = ["", T("## 制作链路速览", "## Production pipeline at a glance"), ""]
-    rows = [[T("**底层画面**", "**Base picture**"), pic, pic_how]]
+    L = ["", T("## 제작 과정 한눈에 보기", "## Production pipeline at a glance"), ""]
+    rows = [[T("**기본 화면**", "**Base picture**"), pic, pic_how]]
     if pack_lines or over:
         p_what = semi().join(pack_lines) if pack_lines else join(over)
         files = (pack.get("files") or {})
-        f_hint = T("导出 `{f}` 对齐时间轴", "export `{f}` for timeline alignment",
+        f_hint = T("`{f}`를 내보내 타임라인 맞추기", "export `{f}` for timeline alignment",
                    f=files.get("srt") or files.get("ass") or "packaging/timeline.json")
-        rows.append([T("**后期包装**", "**Packaging**"), p_what, f_hint])
+        rows.append([T("**후반 패키징**", "**Packaging**"), p_what, f_hint])
     else:
-        rows.append([T("**后期包装**", "**Packaging**"), T("无后期字幕、花字或贴纸（纯画面呈现）", "no overlaid subtitles, styled text or stickers"), T("无需包装层", "none needed")])
-    rows.append([T("**声音配置**", "**Sound**"), snd, snd_how])
-    L += _table([T("环节", "Stage"), T("本片实际构成", "What this video uses"), T("复刻要点", "Remake approach")], rows)
+        rows.append([T("**후반 패키징**", "**Packaging**"), T("후편집 자막, 꾸밈 글자, 스티커 없음(순수 화면 구성)", "no overlaid subtitles, styled text or stickers"), T("패키징 층 불필요", "none needed")])
+    rows.append([T("**소리 구성**", "**Sound**"), snd, snd_how])
+    L += _table([T("항목", "Stage"), T("이 영상의 실제 구성", "What this video uses"), T("재현 요점", "Remake approach")], rows)
     return L
 
 
@@ -396,16 +395,16 @@ def _materials_md(b: dict) -> list[str]:
     gen = {i for u in plan.get("units") or [] for i in u["shots"]} | {x["shot"] for u in plan.get("units") or [] for x in u.get("reused") or []}
     ai_cast = [ch["name"] for ch in c["characters"] if set(ch.get("shots") or []) & gen]
     for r in refs:
-        person = any(k in r["what"] for k in ("人物", "character"))
+        person = any(k in r["what"] for k in ("인물", "character"))
         L.append(f"- `{r['tag']}` {r['what']}" + (T("：{n}", ": {n}", n=join(ai_cast)) if ai_cast and person else ""))
     # footage you shoot is the shoot step; only real files shown in the picture are material to collect
     real = _grouped_assets(b, lambda r: [a for a in r.get("replication", {}).get("user_assets", []) if a.get("kind") != "real_footage"], with_where=True)
     if real:
-        L += [T("- 画面里直接用的真实文件（截图、照片、录屏，要拿到原文件）：", "- Real files shown in the picture (screenshots, photos, recordings; get the originals):")]
+        L += [T("- 화면에 직접 쓰인 실제 파일(캡처, 사진, 화면 녹화; 원본 파일 필요):", "- Real files shown in the picture (screenshots, photos, recordings; get the originals):")]
         L += ["  " + x for x in real]
     refs2 = _grouped_assets(b, lambda r: (r.get("material") or {}).get("references", []), with_where=False)
     if refs2 and not refs:
-        L += [T("- 拍摄或生成时照着做的参考：", "- References to shoot or generate from:")] + ["  " + x for x in refs2]
+        L += [T("- 촬영이나 생성 때 참고할 자료:", "- References to shoot or generate from:")] + ["  " + x for x in refs2]
     return L
 
 
@@ -419,44 +418,44 @@ def _speakers_md(b: dict) -> list[str]:
 
     main = [p for p in people if not p.get("minor")]
     tracks = who.get("tracks") or {}
-    L = [T("- 说话人：按音色分出 {n} 个声音", "- Speakers: {n} voices told apart by timbre", n=len(main) or len(people))
-         + (T("，另有 {m} 个只出现几秒", ", plus {m} heard for a few seconds only", m=len(people) - len(main)) if main and len(main) < len(people) else "")]
+    L = [T("- 화자: 음색으로 {n}명의 목소리를 구분", "- Speakers: {n} voices told apart by timbre", n=len(main) or len(people))
+         + (T(", 그 밖에 몇 초만 나오는 {m}명", ", plus {m} heard for a few seconds only", m=len(people) - len(main)) if main and len(main) < len(people) else "")]
     for p in people:
-        bits = [T("{s:.0f} 秒（{r:.0%}）", "{s:.0f}s ({r:.0%})", s=p["seconds"], r=p["share"]),
-                T("{n} 段", "{n} turns", n=p["turns"]), T("第一次出现 {t:.1f}s", "first heard at {t:.1f}s", t=p["first"])]
+        bits = [T("{s:.0f}초({r:.0%})", "{s:.0f}s ({r:.0%})", s=p["seconds"], r=p["share"]),
+                T("{n}개 구간", "{n} turns", n=p["turns"]), T("첫 등장 {t:.1f}s", "first heard at {t:.1f}s", t=p["first"])]
         if p.get("f0_median_hz"):
-            bits.append(T("基频约 {f:.0f}Hz（{g}）", "pitch about {f:.0f}Hz ({g})", f=p["f0_median_hz"],
-                          g=GENDER_ZH.get(p.get("gender_hint"), T("性别不确定", "gender unclear"))))
+            bits.append(T("기본 주파수 약 {f:.0f}Hz({g})", "pitch about {f:.0f}Hz ({g})", f=p["f0_median_hz"],
+                          g=GENDER_ZH.get(p.get("gender_hint"), T("성별 불확실", "gender unclear"))))
         if tracks.get(p["id"]):
             bits.append(f"`stems/{tracks[p['id']]}`")
         L.append(f"  - {speaker_label(b, p['id'])}{_colon()}" + T("，", ", ").join(bits))
     ov = who.get("overlaps") or []
     if ov:
-        L.append(T("  - 有 {n} 处两人同时说话（{t}），这几处在两人的音轨里都保留着",
+        L.append(T("  - 두 사람이 동시에 말하는 곳이 {n}군데({t}) 있으며, 이 부분은 두 사람 트랙에 모두 남겨 둡니다",
                    "  - Two people talk at once in {n} places ({t}); those stay in both speakers' tracks",
                    n=len(ov), t=T("、", ", ").join(_span(a, z) for a, z in ov[:4]) + ("…" if len(ov) > 4 else "")))
-    L.append(T("  - 音色相近的两个人可能被并成一个，同一个人换语气也可能被拆成两个；人数要紧时听各人的音轨确认",
+    L.append(T("  - 음색이 비슷한 두 사람이 하나로 합쳐질 수 있고, 한 사람이 말투를 바꾸면 둘로 나뉠 수 있습니다. 인원수가 중요하면 각 트랙을 들어 확인하세요",
                "  - Two people with similar voices may be merged, and one person changing tone may be split; listen to the tracks when the head count matters"))
     return L
 
 
 def _edit_md(b: dict) -> list[str]:
     s = b["summary"]
-    edit = next((x for x in s.get("aspects") or [] if x.startswith(T("剪辑", "Edit"))), "")
+    edit = next((x for x in s.get("aspects") or [] if x.startswith(T("편집", "Edit"))), "")
     trans = join(f"{TRANS_ZH[k] if k in TRANS_ZH else k}×{v}" for k, v in s["transitions"].items() if k != "start")
     how = str(((b.get("review_aspects") or {}).get("editing") or {}).get("editing") or "")
-    L = [T("- 按「分镜表」的顺序和时长剪", "- Cut in the order and lengths of the shot list")]
+    L = [T("- 「콘티표」의 순서와 길이대로 편집", "- Cut in the order and lengths of the shot list")]
     if how:
-        L.append(T("- 手法：{h}", "- Approach: {h}", h=how))
-    L.append(T("- 节奏：{e}", "- Rhythm: {e}", e=edit.split(T("：", ": "), 1)[-1] if edit else T("平均 {a} 秒一刀", "{a}s per shot", a=f"{float(s['avg_shot_s']):.1f}"))
-             + (T("；转场 {t}", "; transitions {t}", t=trans) if trans else ""))
+        L.append(T("- 기법: {h}", "- Approach: {h}", h=how))
+    L.append(T("- 리듬: {e}", "- Rhythm: {e}", e=edit.split(T(":", ": "), 1)[-1] if edit else T("평균 {a}초마다 컷", "{a}s per shot", a=f"{float(s['avg_shot_s']):.1f}"))
+             + (T("; 전환 {t}", "; transitions {t}", t=trans) if trans else ""))
     # every transition that is more than a cut: where, what kind, which way, how long
     fx = [(r, r["transition"]) for r in b.get("shots", []) if (r.get("transition") or {}).get("type") not in (None, "cut", "jump")]
     if fx:
-        L += ["", T("**转场**", "**Transitions**")]
-        L += _table([T("时间", "Time"), T("进入镜头", "Into shot"), T("转场", "Transition")],
+        L += ["", T("**전환**", "**Transitions**")]
+        L += _table([T("시간", "Time"), T("들어가는 샷", "Into shot"), T("전환", "Transition")],
                     [[_span(tr.get("start"), tr.get("end")), f"#{r['index']}", transition_text(tr)] for r, tr in fx],
-                    fold_title=T("全部 {n} 处", "all {n}", n=len(fx)))
+                    fold_title=T("전체 {n}곳", "all {n}", n=len(fx)))
     return L
 
 
@@ -482,98 +481,98 @@ def _plan_md(b: dict) -> list[str]:
     def sub(title: str, body: list[str]) -> None:
         subs.extend(["", f"### {title}", ""] + body)
 
-    steps.append(T("**定内容**：照「内容与结构」的叙事线写自己的脚本",
+    steps.append(T("**내용 정하기**: 「내용과 구조」의 서사 흐름을 따라 자신의 대본 작성",
                    "**Plan the content**: write your script on the narrative line under “Content and structure”")
                  if narrative.beats(b) else
-                 T("**定内容**：先看一遍分镜表，记下每段在讲什么，再写你自己的版本",
+                 T("**내용 정하기**: 먼저 콘티표를 훑으며 각 구간이 무엇을 말하는지 적은 뒤 자신의 버전 작성",
                    "**Plan the content**: go through the shot list, note what each part says, then write your own version"))
     mats = _materials_md(b)
     if mats:
-        steps.append(T("**备素材**：见下方「要准备的素材」", "**Collect material**: see “What to prepare” below"))
-        sub(T("要准备的素材", "What to prepare"), mats)
+        steps.append(T("**소재 준비**: 아래 「준비할 소재」 참조", "**Collect material**: see “What to prepare” below"))
+        sub(T("준비할 소재", "What to prepare"), mats)
     shoot = plan.get("shoot") or []
     if parts.get("shoot"):
-        steps.append(T("**拍摄**：{sc} 个场景、{st} 个机位，见下方「拍摄」", "**Shoot**: {sc} scenes, {st} camera setups, see “Shoot” below",
+        steps.append(T("**촬영**: 장면 {sc}개, 카메라 위치 {st}개, 아래 「촬영」 참조", "**Shoot**: {sc} scenes, {st} camera setups, see “Shoot” below",
                        sc=len(shoot), st=sum(len(x.get("setups") or []) for x in shoot)))
         body = list(parts["shoot"])
         sp = b.get("shooting_plan") or {}
         if sp.get("gear") and not ((b.get("review_aspects") or {}).get("lighting") or {}).get("lighting_overall"):
-            body += [T("器材（按测得的光线推的）：", "Gear (inferred from the measured light):")] + [f"- {g}" for g in sp["gear"]]
-        sub(T("拍摄", "Shoot"), body)
+            body += [T("장비(측정한 빛을 기준으로 추정):", "Gear (inferred from the measured light):")] + [f"- {g}" for g in sp["gear"]]
+        sub(T("촬영", "Shoot"), body)
     if parts.get("units"):
-        steps.append(T("**AI 生成**：{c} 次生成，见下方「AI 生成」", "**Generate**: {c} generation{s}, see “AI generation” below",
+        steps.append(T("**AI 생성**: {c}회 생성, 아래 「AI 생성」 참조", "**Generate**: {c} generation{s}, see “AI generation” below",
                        c=plan.get("calls") or len(plan["units"]), s="" if (plan.get("calls") or 1) == 1 else "s"))
         pre = parts.get("pre", [])
         if pre:  # grouping rules, the model's prompt conventions, the input primer: needed when writing prompts, not to follow the steps
             # local patch: precompute the summary so the f-string stays single-quoted
             # (the apostrophe in "model's" breaks f-string parsing on Python <= 3.11)
-            _pre_summary = html.escape(T("写提示词前看：分组规则、模型写法、能喂哪些输入", "Before writing prompts: grouping, the model's conventions, what it takes as input"))
+            _pre_summary = html.escape(T("프롬프트를 쓰기 전에 확인: 묶음 규칙, 모델별 작성법, 입력할 수 있는 항목", "Before writing prompts: grouping, the model's conventions, what it takes as input"))
             pre = ["", f'<details class="ref"><summary>{_pre_summary}</summary>', ""] + pre + ["", "</details>", ""]
-        m = plan.get("model_name") or T("视频模型", "the video model")
+        m = plan.get("model_name") or T("영상 모델", "the video model")
         drafts = [u["id"] for u in plan.get("units") or [] if u["id"] not in (plan.get("prompts") or {})]
         shaped = drafts and all(u.get("draft_format") for u in plan["units"] if u["id"] in drafts)
-        tip = ((T("> ⚠️ {u} 的提示词是工具草稿，已按 {m} 的格式排好。生成前对照它的写法和同类优质提示词核对、改好，放进 `remake/prompts.json`；"
-                  "写好后 `rea-video plan` 会检查格式。",
+        tip = ((T("> ⚠️ {u}의 프롬프트는 도구가 만든 초안이며 {m} 형식으로 정리했습니다. 생성 전에 작성법과 좋은 유사 프롬프트를 대조해 고친 뒤 `remake/prompts.json`에 넣으세요; "
+                  "작성한 뒤 `rea-video plan`이 형식을 검사합니다.",
                   "> ⚠️ {u}: the prompts are the tool's drafts, already in {m}'s layout. Check them against the model's conventions and good "
                   "prompts for similar shots, then put the finals into `remake/prompts.json`; `rea-video plan` then checks the format.",
                   u=join(drafts), m=m) if shaped else
-                T("> ⚠️ {u} 的提示词还是通用草稿。生成前按 {m} 的官方写法改好（或让 agent 用这个模型的提示词 skill 写），放进 `remake/prompts.json`，"
-                  "图片编号按单元里「参考图」的顺序；写好后 `rea-video plan` 会检查格式。",
+                T("> ⚠️ {u}의 프롬프트는 아직 범용 초안입니다. 생성 전에 {m}의 공식 작성법에 맞게 고쳐(또는 agent에게 이 모델의 프롬프트 skill로 작성시켜) `remake/prompts.json`에 넣으세요, "
+                  "이미지 번호는 단위의 「참고 이미지」 순서를 따릅니다; 작성한 뒤 `rea-video plan`이 형식을 검사합니다.",
                   "> ⚠️ {u}: the prompts are still generic drafts. Rewrite them in {m}'s official format (or have the agent write them with that model's "
                   "prompting skill) into `remake/prompts.json`, numbering images in the unit's reference order; `rea-video plan` then checks the format.",
                   u=join(drafts), m=m)) if drafts else "")
         n_calls = plan.get("calls") or len(plan["units"])
-        sub(T("AI 生成", "AI generation"), [T("**分 {c} 次生成，共 {s:.0f} 秒**", "**{c} generation{p}, {s:.0f} s in total**", c=n_calls, p="" if n_calls == 1 else "s",
+        sub(T("AI 생성", "AI generation"), [T("**{c}회로 나눠 생성, 총 {s:.0f}초**", "**{c} generation{p}, {s:.0f} s in total**", c=n_calls, p="" if n_calls == 1 else "s",
                                               s=sum(float(u.get("duration") or 0) for u in plan["units"])), ""] + ([tip, ""] if tip else []) + parts["units"] + pre)
     if parts.get("drive"):
-        steps.append(T("**动作驱动**：舞蹈 / 动作镜头用原片当驱动，见下方「动作驱动」", "**Motion drive**: the dance / action shots are driven from the source, see “Motion drive” below"))
-        sub(T("动作驱动", "Motion drive"), parts["drive"])
-    for key, title, step in (("code", T("代码合成", "Code build"), T("**录屏和动效**：见下方「代码合成」", "**Screen and motion graphics**: see “Code build” below")),
-                             ("local", T("本地重建", "Local rebuild"), T("**静帧 / 推拉**：见下方「本地重建」", "**Stills / moves**: see “Local rebuild” below")),
-                             ("footage", T("影视原片", "Film / TV source"), T("**影视片段**：见下方「影视原片」", "**Film / TV clips**: see “Film / TV source” below"))):
+        steps.append(T("**동작 구동**: 춤 / 동작 샷은 원본을 구동 영상으로 사용, 아래 「동작 구동」 참조", "**Motion drive**: the dance / action shots are driven from the source, see “Motion drive” below"))
+        sub(T("동작 구동", "Motion drive"), parts["drive"])
+    for key, title, step in (("code", T("코드 합성", "Code build"), T("**화면 녹화와 모션**: 아래 「코드 합성」 참조", "**Screen and motion graphics**: see “Code build” below")),
+                             ("local", T("로컬 재구성", "Local rebuild"), T("**정지 화면 / 줌**: 아래 「로컬 재구성」 참조", "**Stills / moves**: see “Local rebuild” below")),
+                             ("footage", T("영상물 원본", "Film / TV source"), T("**영상 클립**: 아래 「영상물 원본」 참조", "**Film / TV clips**: see “Film / TV source” below"))):
         if parts.get(key):
             steps.append(step)
             sub(title, parts[key])
     acting = _acting_md(b)
     if acting:
-        steps.append(T("**表演与情绪**：每镜的表情、动作和语气，见下方「表演与情绪」",
+        steps.append(T("**연기와 감정**: 샷별 표정, 동작, 말투는 아래 「연기와 감정」 참조",
                        "**Acting and emotion**: each shot's expression, movement and delivery, see “Acting and emotion” below"))
-        sub(T("表演与情绪", "Acting and emotion"), acting)
-    steps.append(T("**剪辑**：见下方「剪辑」", "**Edit**: see “Edit” below"))
-    sub(T("剪辑", "Edit"), _edit_md(b))
+        sub(T("연기와 감정", "Acting and emotion"), acting)
+    steps.append(T("**편집**: 아래 「편집」 참조", "**Edit**: see “Edit” below"))
+    sub(T("편집", "Edit"), _edit_md(b))
     files = ((b.get("packaging") or {}).get("files") or {})
     if _overlay_kinds(b):
-        steps.append(T("**包装**：", "**Packaging**: ")
-                     + (T("字幕文件 `{f}` 可以直接导入剪辑软件；", "the subtitle file `{f}` imports straight into an editor; ", f=next(iter(files.values()))) if files else "")
-                     + T("样式和时间轴见「剪辑包装层」", "styles and timeline under “Packaging layer”"))
+        steps.append(T("**패키징**:", "**Packaging**: ")
+                     + (T("자막 파일 `{f}`는 편집 프로그램에 바로 가져올 수 있습니다;", "the subtitle file `{f}` imports straight into an editor; ", f=next(iter(files.values()))) if files else "")
+                     + T("스타일과 타임라인은 「편집 패키징 층」 참조", "styles and timeline under “Packaging layer”"))
     if (b.get("audio") or {}).get("has_audio"):
-        steps.append(T("**声音**：见「声音」，每处音效都能先试听", "**Sound**: see “Sound”; every effect can be played first"))
-    steps.append(T("**对照检查**：成片和原片并排看一遍：镜头长短、字幕位置、音乐起落对不对得上",
+        steps.append(T("**소리**: 「소리」 참조, 모든 효과음은 먼저 들어볼 수 있습니다", "**Sound**: see “Sound”; every effect can be played first"))
+    steps.append(T("**대조 확인**: 완성본과 원본을 나란히 보며 샷 길이, 자막 위치, 음악의 시작과 끝이 맞는지 확인",
                    "**Compare**: watch yours next to the original: shot lengths, subtitle positions, where the music comes in and drops"))
     from .production import model_facts
 
-    head = ["", T("# 第二部分 · 复刻方案", "# Part two · Remake plan"), ""]
+    head = ["", T("# 2부 · 재현 계획", "# Part two · Remake plan"), ""]
     if chosen and plan.get("units"):
         from .generation import check_lines
 
         it = b.get("intent") or {}
-        head += [T("按 **{m}** 排：{f}。想用别的模型直接说，分段、时长和提示词会按那个模型重排。",
+        head += [T("**{m}** 기준으로 구성: {f}. 다른 모델을 쓰고 싶다면 말씀해 주세요. 분할, 길이, 프롬프트를 그 모델에 맞춰 다시 구성합니다.",
                    "Planned for **{m}**: {f}. Name another model and the split, lengths and prompts are redone for it.",
                    m=plan.get("model_name") or plan.get("model"), f=model_facts(plan.get("model"), source=False)), ""]
-        head += [T("- 换：{f} → {t}", "- Swap: {f} → {t}", f=x["from"] or "—", t=x["to"] or T("参考图", "the reference image"))
-                 + (T("（有参考图）", " (with image)") if x.get("image") else "") for x in it.get("swaps") or []]
+        head += [T("- 교체: {f} → {t}", "- Swap: {f} → {t}", f=x["from"] or "—", t=x["to"] or T("참고 이미지", "the reference image"))
+                 + (T("(참고 이미지 있음)", " (with image)") if x.get("image") else "") for x in it.get("swaps") or []]
         must = [c for c in plan.get("checks") or [] if c["level"] == "error"]  # warnings are for the agent, printed by `plan`
-        head += ([""] + [T("**生成前要处理**", "**Fix before generating**"), ""] + check_lines(must) if must else []) + [""]
+        head += ([""] + [T("**생성 전에 처리할 것**", "**Fix before generating**"), ""] + check_lines(must) if must else []) + [""]
     elif _units_needed(b):
-        head += [T("> 还没选视频模型。AI 镜头怎么分段、一次能出多长、能不能直接拿原片当参考、提示词怎么写，每个模型都不一样，"
-                   "所以这部分要按你实际用的模型来排：告诉 agent 你用哪个模型或平台（即梦 / Seedance、可灵、Veo、海螺……），"
-                   "它会查这个模型的最新资料，跑 `rea-video plan <拆解目录> --model <模型>` 把方案补进来。",
+        head += [T("> 아직 영상 모델을 고르지 않았습니다. AI 샷의 분할 방식, 한 번에 낼 수 있는 길이, 원본을 바로 참고로 쓸 수 있는지, 프롬프트 작성법은 모델마다 다릅니다."
+                   "따라서 이 부분은 실제로 사용할 모델에 맞춰 구성해야 합니다: 사용하는 모델이나 플랫폼(Jimeng / Seedance, Kling, Veo, Hailuo 등)을 agent에게 알려 주세요."
+                   "agent가 해당 모델의 최신 자료를 조사하고 `rea-video plan <분석 디렉터리> --model <모델>`을 실행해 계획을 채웁니다.",
                    "> No video model chosen yet. How the AI shots are grouped, how long one call can be, whether the source can be fed as a "
                    "reference and how prompts are written all differ by model, so this part is planned for the model you will use: tell the "
                    "agent which model or platform (Seedance, Kling, Veo, Hailuo…); it looks the model up and runs "
                    "`rea-video plan <folder> --model <model>` to fill this in."), ""]
-    head += [T("## 自己复刻：按这个顺序做", "## Remake it yourself: do it in this order"), "",
-             T("复刻的是做法和节奏，不是照抄画面：保留每一段在讲什么，换成自己的内容和素材。",
+    head += [T("## 직접 재현하기: 이 순서대로", "## Remake it yourself: do it in this order"), "",
+             T("재현 대상은 만드는 방식과 리듬이며 화면을 그대로 베끼는 것이 아닙니다: 각 구간이 말하는 바는 유지하고 내용과 소재는 자신의 것으로 바꾸세요.",
                "Copy the method and the rhythm, not the pictures: keep what each part does and fill it with your own content and material."), ""]
     guide = playbook.md(b)
     if guide:
@@ -586,14 +585,14 @@ def _acting_md(b: dict) -> list[str]:
     rows, kinds = performance.table(b)
     if not rows:
         return []
-    L = [T("情绪写进提示词时用看得见的表情和动作，不写「开心」「难过」这类词，幅度宁小勿大（强情绪词容易出面具脸、假笑）；"
-           "首帧图先把表情做到位；有台词的镜头先做有语气的配音，再让画面跟着声音演。AI 生成的镜头，下面的「表情」「动作」已经写进生成单元的提示词。",
+    L = [T("감정을 프롬프트에 쓸 때는 「기쁨」「슬픔」 같은 단어 대신 눈에 보이는 표정과 동작을 쓰고, 강도는 크기보다 작게 잡으세요(강한 감정 단어는 가면 같은 얼굴이나 억지웃음이 나오기 쉬움);"
+           "첫 프레임 이미지에서 먼저 표정을 제대로 만드세요; 대사가 있는 샷은 말투가 살아 있는 더빙을 먼저 만든 뒤 화면이 소리에 맞춰 연기하게 하세요. AI 생성 샷은 아래의 「표정」「동작」이 이미 생성 단위 프롬프트에 들어 있습니다.",
            "In a prompt, describe the visible expression and movement rather than words like “happy” or “sad”, and keep it smaller rather "
            "than bigger (strong emotion words tend to give mask faces and forced smiles); get the expression right in the first frame; "
            "for shots with lines, make the voice with its delivery first and let the picture act to it. For generated shots the Face and "
            "Movement below are already in the generation-unit prompts."), ""]
-    L += _table([T("镜头", "Shot"), T("谁", "Who"), T("情绪（强度）", "Emotion (strength)"), T("表情", "Face"), T("动作 / 变化", "Movement / change"),
-                 T("语气", "Delivery"), T("复刻怎么做", "How to get it")], rows, fold_title=T("全部 {n} 镜", "all {n} shots", n=len(rows)))
+    L += _table([T("샷", "Shot"), T("누구", "Who"), T("감정(강도)", "Emotion (strength)"), T("표정", "Face"), T("동작 / 변화", "Movement / change"),
+                 T("말투", "Delivery"), T("재현 방법", "How to get it")], rows, fold_title=T("전체 {n}샷", "all {n} shots", n=len(rows)))
     L += [""] + [f"- **{performance.ROUTE_ZH[k]}**{_colon()}{performance.route_text(k)}" for k in kinds]
     return L
 
@@ -602,53 +601,53 @@ def _content_md(b: dict, user: bool = False) -> list[str]:
     """user=True: the summary and hook are already at the top of the reader's report."""
     w = b.get("whole_video_vlm") or {}
     lines = entities.script(b)
-    L = ["", T("## 内容与结构", "## Content and structure"), ""]
+    L = ["", T("## 내용과 구조", "## Content and structure"), ""]
     if not w and not lines:
         has_pack = bool(_overlay_kinds(b))
         if narrative.beats(b):
-            L.append(T("- 下面的叙事线来自逐镜看图；台词没有单独整理，字幕原文见「剪辑包装层」",
+            L.append(T("- 아래 서사 흐름은 샷별 그림 확인에서 얻었습니다; 대사는 따로 정리하지 않았으며 자막 원문은 「편집 패키징 층」 참조",
                        "- The narrative line below comes from reading each shot; the lines were not transcribed separately, subtitle text is under “Packaging layer”")
                      if has_pack else
-                     T("- 下面的叙事线来自逐镜看图；全片无口播台词与后期字幕",
+                     T("- 아래 서사 흐름은 샷별 그림 확인에서 얻었습니다; 영상 전체에 구두 대사와 후편집 자막이 없습니다",
                        "- The narrative line below comes from reading each shot; no spoken dialogue or overlaid subtitles"))
         else:
-            L.append(T("- 这次没有分析整片内容（要开 AI 看图）；字幕原文见「剪辑包装层」",
+            L.append(T("- 이번에는 영상 전체 내용을 분석하지 않았습니다(AI 그림 확인 필요); 자막 원문은 「편집 패키징 층」 참조",
                        "- The whole video's content was not analysed this time (needs AI image reading); subtitle text is under “Packaging layer”")
                      if has_pack else
-                     T("- 这次没有分析整片内容（要开 AI 看图）",
+                     T("- 이번에는 영상 전체 내용을 분석하지 않았습니다(AI 그림 확인 필요)",
                        "- The whole video's content was not analysed this time (needs AI image reading)"))
         return L + _narrative_md(b)
     if w.get("summary") and not user:
-        L.append(T("- 概括：{s}", "- Summary: {s}", s=w["summary"]))
+        L.append(T("- 개요: {s}", "- Summary: {s}", s=w["summary"]))
     bits = []
     if w.get("format"):
-        bits.append(T("形式：{f}", "format: {f}", f=w["format"]))
+        bits.append(T("형식: {f}", "format: {f}", f=w["format"]))
     if w.get("hook") and not user:
-        bits.append(T("钩子：{h}", "hook: {h}", h=w["hook"]))
+        bits.append(T("훅: {h}", "hook: {h}", h=w["hook"]))
     if bits:
         L.append("- " + semi().join(bits))
     if w.get("overall_production") and not user:
-        L.append(T("- 整体制作：{o}", "- Overall production: {o}", o=w["overall_production"]))
+        L.append(T("- 전체 제작: {o}", "- Overall production: {o}", o=w["overall_production"]))
     segs = [sg for sg in (w.get("segments") or []) if isinstance(sg, dict)][:30]
     if segs:
-        L += ["", T("**结构时间轴**", "**Structure**")]
-        L += _table([T("时间", "Time"), T("这一段在做什么", "Beat"), T("文案", "Copy"), T("声音", "Audio")],
+        L += ["", T("**구조 타임라인**", "**Structure**")]
+        L += _table([T("시간", "Time"), T("이 구간에서 하는 일", "Beat"), T("카피", "Copy"), T("소리", "Audio")],
                     [[_span(sg.get("start"), sg.get("end")), sg.get("beat", ""), sg.get("copy", ""), sg.get("audio", "")] for sg in segs])
     L += _narrative_md(b)
     if lines:
         n = w.get("narration") or {}
-        head = T("**脚本**", "**Script**")
+        head = T("**대본**", "**Script**")
         if n.get("type") and n.get("type") != "none":
             head += T("（{t}{v}）", " ({t}{v})", t=NARR_ZH.get(n["type"], n["type"]), v=(T("，", ", ") + n["voice"]) if n.get("voice") else "")
         if lines[0].get("source") == "asr":
-            head += T("（本地语音识别，未校对；同音字和专有名词以画面字幕为准）", " (local speech recognition, unchecked; trust on-screen subtitles for names and homophones)")
+            head += T("(로컬 음성 인식 결과이며 교정하지 않음; 동음이의어와 고유명사는 화면 자막을 기준으로 함)", " (local speech recognition, unchecked; trust on-screen subtitles for names and homophones)")
         L += ["", head]
         tone = any(ln.get("delivery") for ln in lines)
-        L += _table([T("时间", "Time"), T("谁", "Who"), T("台词 / 旁白", "Line"), *([T("语气", "Delivery")] if tone else [])],
-                    [[_span(ln["start"], ln["end"]), ln["speaker"] or T("旁白", "narration"), ln["text"], *([ln.get("delivery") or "—"] if tone else [])]
-                     for ln in lines], fold_title=T("全部 {n} 句", "all {n} lines", n=len(lines)))
+        L += _table([T("시간", "Time"), T("누구", "Who"), T("대사 / 내레이션", "Line"), *([T("말투", "Delivery")] if tone else [])],
+                    [[_span(ln["start"], ln["end"]), ln["speaker"] or T("내레이션", "narration"), ln["text"], *([ln.get("delivery") or "—"] if tone else [])]
+                     for ln in lines], fold_title=T("전체 {n}문장", "all {n} lines", n=len(lines)))
         if any(ln.get("voice") for ln in lines) and lines[0].get("source") == "asr":
-            L.append(T("- 「谁」这一列按音色分出来的说话人填写，对应的单人音轨见「声音」",
+            L.append(T("- 「누구」 열은 음색으로 구분한 화자에 따라 채웠으며, 해당 화자 트랙은 「소리」 참조",
                        "- The “Who” column is filled from the voices separated by timbre; each one's own track is under “Sound”"))
     return L
 
@@ -657,12 +656,12 @@ def _narrative_md(b: dict) -> list[str]:
     """The story as a sequence of jobs (hook, information, conclusion ...), each with the point it makes."""
     steps = narrative.beats(b)
     if not steps:
-        return ["", T("- 这次没有整理出叙事线（每个镜头在讲什么，要开 AI 看图）；可以先看分镜表的「画面」列",
+        return ["", T("- 이번에는 서사 흐름을 정리하지 못했습니다(각 샷이 무엇을 말하는지는 AI 그림 확인 필요); 먼저 콘티표의 「화면」 열을 보세요",
                       "- No narrative line this time (what each shot is doing in the story needs AI image reading); the “Picture” column of the shot list is a start")]
-    L = ["", T("**叙事线**", "**Narrative line**"), "",
-         T("复刻时保留这条线：每一步的顺序和作用照搬，讲的那一点换成自己的案例、数据和素材，就不只是换个主角。",
+    L = ["", T("**서사 흐름**", "**Narrative line**"), "",
+         T("재현할 때 이 흐름은 유지하세요: 각 단계의 순서와 역할은 그대로 두고, 다루는 요점을 자신의 사례, 데이터, 소재로 바꾸면 단순히 주인공만 바꾼 것이 아니게 됩니다.",
            "Keep this line in a remake: same order, same job at each step, with the point refilled from your own cases, numbers and material, so it is more than a change of subject.")]
-    L += _table([T("时间", "Time"), T("镜头", "Shots"), T("作用", "Job"), T("在讲什么", "What it says")],
+    L += _table([T("시간", "Time"), T("샷", "Shots"), T("역할", "Job"), T("말하는 내용", "What it says")],
                 [[_span(s["start"], s["end"]), _shots_str(s["shots"]), s["role_zh"] or "—", _points(s["points"])] for s in steps])
     return L
 
@@ -673,32 +672,32 @@ def _cast_md(b: dict) -> list[str]:
     non_char_only = bool(b.get("shots")) and all(r["base"]["label"] in ("code_render", "screen_capture") for r in b.get("shots", []))
     if has_reader and non_char_only and not (c["characters"] or c["scenes"] or c["props"] or c.get("style")):
         return []
-    L = ["", T("## 角色、场景与道具", "## Cast, scenes and props"), ""]
+    L = ["", T("## 배역, 장면, 소품", "## Cast, scenes and props"), ""]
     if c.get("style"):
-        L.append(T("- **视觉风格**：{s}", "- **Visual style**: {s}", s=c["style"]))
+        L.append(T("- **비주얼 스타일**: {s}", "- **Visual style**: {s}", s=c["style"]))
         L.append("")
     if c["characters"]:
-        L += _table([T("编号", "Id"), T("称呼", "Name"), T("类型", "Kind"), T("外观", "Look"), T("作用", "Role"), T("声音", "Voice"), T("出场", "Shots")],
+        L += _table([T("번호", "Id"), T("호칭", "Name"), T("유형", "Kind"), T("외형", "Look"), T("역할", "Role"), T("소리", "Voice"), T("등장", "Shots")],
                     [[ch["id"], ch["name"], entities.KIND_ZH.get(ch["kind"], ch["kind"]), ch["look"], ch["role"], ch["voice"], _shots_str(ch["shots"])] for ch in c["characters"]])
         rec_names = [ch["name"] for ch in c["characters"] if ch.get("name") and len(ch.get("shots") or []) >= 2]
         if len(c["characters"]) >= 2 and not rec_names:
-            L += ["", T("- 角色关系：各镜头为独立单次角色（合集/混剪结构），复刻时按镜独立出图即可，无需跨镜头锁同一张角色设定图",
+            L += ["", T("- 배역 관계: 샷마다 독립적인 일회성 배역(모음/믹스 구성)이므로, 재현할 때 샷별로 이미지를 만들면 되고 같은 캐릭터 설정 이미지를 샷 사이에 고정할 필요가 없습니다",
                         "- Cast structure: each shot features a distinct one-off character (anthology / montage); generate frames independently per shot without cross-shot face locking")]
         elif rec_names:
-            L += ["", T("- 角色一致性：{n} 跨多个镜头出场，复刻时需先固定基准图并在后续镜头用图生图/参考图锁住外观",
+            L += ["", T("- 배역 일관성: {n}이(가) 여러 샷에 등장하므로, 재현할 때 먼저 기준 이미지를 고정하고 이후 샷은 이미지→이미지/참고 이미지로 외형을 유지하세요",
                         "- Character consistency: {n} appear across multiple shots; lock an anchor image first and feed it as reference in later shots", n=join(rec_names[:5]))]
     else:
-        L.append(T("- 这次没有整理出角色（要开 AI 看图）",
+        L.append(T("- 이번에는 배역을 정리하지 못했습니다(AI 그림 확인 필요)",
                    "- No cast extracted this time (needs AI image reading)")
-                 + (T("；人脸检测器在这些镜头看到脸（真人或角色）：{s}", "; shots where the face detector saw a face (person or character): {s}", s=_shots_str(c["face_shots"])) if c["face_shots"] else ""))
+                 + (T("; 얼굴 검출기가 이 샷들에서 얼굴을 발견함(실제 사람 또는 캐릭터): {s}", "; shots where the face detector saw a face (person or character): {s}", s=_shots_str(c["face_shots"])) if c["face_shots"] else ""))
     if c["scenes"]:
-        L += ["", T("**场景**", "**Scenes**")]
-        L += _table([T("场景", "Scene"), T("地点", "Where"), T("时间", "When"), T("布景 / 光线", "Set / light"), T("镜头", "Shots")],
+        L += ["", T("**장면**", "**Scenes**")]
+        L += _table([T("장면", "Scene"), T("장소", "Where"), T("시간", "When"), T("세트 / 조명", "Set / light"), T("샷", "Shots")],
                     [[sc["id"], sc["where"], sc["when"], sc["look"], _shots_str(sc["shots"])] for sc in c["scenes"]])
     if c["props"]:
-        L += ["", T("**道具 / 商品 / Logo**", "**Props / products / logos**"), ""]
+        L += ["", T("**소품 / 상품 / 로고**", "**Props / products / logos**"), ""]
         for p in c["props"]:
-            L.append(f"- {p['name']}" + (T("（镜头 {s}）", " (shots {s})", s=_shots_str(p["shots"])) if p["shots"] else "") + (f"{_colon()}{p['note']}" if p.get("note") else ""))
+            L.append(f"- {p['name']}" + (T("(샷 {s})", " (shots {s})", s=_shots_str(p["shots"])) if p["shots"] else "") + (f"{_colon()}{p['note']}" if p.get("note") else ""))
     return L
 
 
@@ -712,22 +711,22 @@ def _plain_how(h: str) -> str:
 
 def _audio_md(b: dict) -> list[str]:
     a = b.get("audio", {})
-    L = ["", T("## 声音", "## Sound"), ""]
+    L = ["", T("## 소리", "## Sound"), ""]
     if not a.get("has_audio"):
-        L.append(T("- 没有音轨", "- No audio track"))
+        L.append(T("- 오디오 트랙 없음", "- No audio track"))
         return L
     w = b.get("whole_video_vlm") or {}
     src = b.get("sound_sources") or {}
     tracks = {t["track"]: t for t in (b.get("audio_plan") or {}).get("plan", [])}
     basis: list[str] = ["![audio](audio.png)", ""]  # measurements and evidence, folded under the plain answer
-    basis.append(T("- 响度 {r} dBFS，峰值 {p} dBFS", "- Loudness {r} dBFS, peak {p} dBFS", r=a.get("rms_dbfs"), p=a.get("peak_dbfs")))
+    basis.append(T("- 음량 {r} dBFS, 피크 {p} dBFS", "- Loudness {r} dBFS, peak {p} dBFS", r=a.get("rms_dbfs"), p=a.get("peak_dbfs")))
     if w.get("mix"):
-        basis.append(T("- 混音：{m}", "- Mix: {m}", m=w["mix"]))
+        basis.append(T("- 믹스: {m}", "- Mix: {m}", m=w["mix"]))
     pc = b.get("per_clip_audio") or {}
     if pc.get("ratio") is not None:
-        basis.append("- " + (T("每段画面自带声音（切点处背景声跳变 {a}dB，镜头内 {w}dB）", "each clip carries its own sound (background jumps {a}dB at cuts vs {w}dB within shots)", a=pc["at_cuts_db"], w=pc["within_shots_db"])
+        basis.append("- " + (T("각 화면에 자체 소리가 있음(컷 지점의 배경음 급변 {a}dB, 샷 내부 {w}dB)", "each clip carries its own sound (background jumps {a}dB at cuts vs {w}dB within shots)", a=pc["at_cuts_db"], w=pc["within_shots_db"])
                              if pc.get("resets_at_cuts") else
-                             T("声音跨切点连续，是后期整体铺的（切点处背景声变化 {a}dB，镜头内 {w}dB）", "sound runs across cuts, laid in post as one bed (background changes {a}dB at cuts vs {w}dB within shots)", a=pc["at_cuts_db"], w=pc["within_shots_db"])))
+                             T("소리가 컷 지점을 넘어 이어지므로 후반에서 전체에 깐 것(컷 지점의 배경음 변화 {a}dB, 샷 내부 {w}dB)", "sound runs across cuts, laid in post as one bed (background changes {a}dB at cuts vs {w}dB within shots)", a=pc["at_cuts_db"], w=pc["within_shots_db"])))
 
     def _source_lines(k: str, title: str) -> list[str]:
         """The source in one line; its odds, evidence and how to confirm go to the folded basis."""
@@ -738,85 +737,85 @@ def _audio_md(b: dict) -> list[str]:
         probs = T("，", ", ").join(f"{names.get(kk, kk)} {vv:.0%}" for kk, vv in sorted(v["probs"].items(), key=lambda kv: -kv[1])[:3])
         basis.append(f"- {title}{_colon()}{v['source_zh']}（{probs}）" if lang() == "zh" else f"- {title}: {v['source_zh']} ({probs})")
         basis.extend(f"  - {e}" for e in v.get("evidence", [])[:4])
-        basis.extend(T("  - 确认方法：{h}", "  - How to confirm: {h}", h=h) for h in v.get("how_to_confirm", [])[:2])
-        return [T("- 来源：{s}", "- Source: {s}", s=v["source_zh"])]
+        basis.extend(T("  - 확인 방법: {h}", "  - How to confirm: {h}", h=h) for h in v.get("how_to_confirm", [])[:2])
+        return [T("- 출처: {s}", "- Source: {s}", s=v["source_zh"])]
 
     # voice
     v = a.get("voice", {})
     n = w.get("narration") or {}
     who = _speakers_md(b)
     if v.get("present") or who or (b.get("speech") or {}).get("lines"):
-        L += [T("**人声**", "**Voice**"), ""]
+        L += [T("**사람 목소리**", "**Voice**"), ""]
         bits = []
         if n.get("type") and n["type"] != "none":
             bits.append(NARR_ZH.get(n["type"], n["type"]) + (T("，{v}", ", {v}", v=n["voice"]) if n.get("voice") else "") + (T("，{s}", ", {s}", s=n["style"]) if n.get("style") else ""))
         if v.get("gender_hint") in GENDER_ZH:
             bits.append(GENDER_ZH[v["gender_hint"]])
         if v.get("sung"):
-            bits.append(T("是唱的", "sung"))
+            bits.append(T("노래임", "sung"))
         if bits:
             L.append("- " + semi().join(bits))
         if v.get("f0_median_hz"):
-            basis.append(T("- 人声占 {r:.0%} 时长，基频约 {f}Hz", "- Voice on {r:.0%} of the duration, pitch about {f}Hz", r=v.get("ratio", 0), f=v["f0_median_hz"]))
+            basis.append(T("- 사람 목소리 비율 {r:.0%}, 기본 주파수 약 {f}Hz", "- Voice on {r:.0%} of the duration, pitch about {f}Hz", r=v.get("ratio", 0), f=v["f0_median_hz"]))
         L += who
-        L += _source_lines("voice", T("人声来源", "Voice source"))
+        L += _source_lines("voice", T("목소리 출처", "Voice source"))
         vs = (src.get("voice") or {}).get("source")
         if vs in _USER_VOICE_HOW:
-            L.append(T("- 复刻：{h}", "- Remake: {h}", h=_USER_VOICE_HOW[vs]))
+            L.append(T("- 재현: {h}", "- Remake: {h}", h=_USER_VOICE_HOW[vs]))
         elif tracks.get("voice"):
-            L.append(T("- 复刻：{h}", "- Remake: {h}", h=_plain_how(tracks["voice"]["how"])))
+            L.append(T("- 재현: {h}", "- Remake: {h}", h=_plain_how(tracks["voice"]["how"])))
         L.append("")
 
     # music
     mu = a.get("music", {})
     vm = w.get("music") or {}
     if mu.get("present") or vm.get("present"):
-        L += [T("**配乐**", "**Music**"), ""]
+        L += [T("**배경음악**", "**Music**"), ""]
         if vm.get("song_guess"):
-            L.append(T("- 歌曲：{s}", "- Song: {s}", s=vm["song_guess"]))
+            L.append(T("- 곡: {s}", "- Song: {s}", s=vm["song_guess"]))
         desc = [x for x in (vm.get("style"), vm.get("genre"), vm.get("mood")) if x]
         if vm.get("instruments"):
             desc.append(join(vm["instruments"][:5]))
         if vm.get("has_vocals") is not None:
-            desc.append(T("有人声演唱", "with vocals") if vm.get("has_vocals") else T("纯音乐", "instrumental"))
+            desc.append(T("보컬 있음", "with vocals") if vm.get("has_vocals") else T("연주곡", "instrumental"))
         if desc:
-            L.append(T("- 风格：", "- Style: ") + semi().join(desc))
+            L.append(T("- 스타일:", "- Style: ") + semi().join(desc))
         if vm.get("lyrics_excerpt"):
-            L.append(T("- 歌词：{l}", "- Lyrics: {l}", l=str(vm["lyrics_excerpt"])[:120])
-                     + (T("（唱的就是画面内容）", " (the lyrics describe the video itself)") if vm.get("lyrics_match_content") else ""))
+            L.append(T("- 가사: {l}", "- Lyrics: {l}", l=str(vm["lyrics_excerpt"])[:120])
+                     + (T("(부르는 내용이 화면 내용과 같음)", " (the lyrics describe the video itself)") if vm.get("lyrics_match_content") else ""))
         tempo = []
         if mu.get("no_beat"):
-            tempo.append(T("无明显节拍", "no clear beat"))
+            tempo.append(T("뚜렷한 비트 없음", "no clear beat"))
         if mu.get("tempo_bpm"):
             tempo.append(f"{mu['tempo_bpm']:.0f} BPM")
         key = mu.get("key") or {}
         if key:
             tempo.append(f"{key.get('tonic')} {key.get('mode')}")
         if a.get("beat_synced_edit"):
-            tempo.append(T("切镜卡在节拍上", "cuts land on the beat"))
+            tempo.append(T("컷이 비트에 맞음", "cuts land on the beat"))
         ending = vm.get("ending") or (src.get("music") or {}).get("ending")
         if ending:
-            tempo.append(T("片尾{e}", "ending: {e}", e=ENDING_ZH.get(ending, ending)))
+            tempo.append(T("엔딩 {e}", "ending: {e}", e=ENDING_ZH.get(ending, ending)))
         if tempo:
-            L.append(T("- 节奏：", "- Tempo: ") + semi().join(tempo))
+            L.append(T("- 리듬:", "- Tempo: ") + semi().join(tempo))
         detail = []
         if mu.get("tempo_alternatives"):
-            detail.append(T("速度也可能是 {alt} BPM", "tempo may also be {alt} BPM", alt="/".join(str(t) for t in mu["tempo_alternatives"])))
+            detail.append(T("속도는 {alt} BPM일 수도 있음", "tempo may also be {alt} BPM", alt="/".join(str(t) for t in mu["tempo_alternatives"])))
         if mu.get("present"):
-            detail.append(T("配乐占 {r:.0%} 时长（{s}–{e}s）", "music on {r:.0%} of the duration ({s}–{e}s)", r=mu.get("ratio", 0), s=mu.get("start"), e=mu.get("end")))
+            detail.append(T("배경음악 비율 {r:.0%}({s}–{e}s)", "music on {r:.0%} of the duration ({s}–{e}s)", r=mu.get("ratio", 0), s=mu.get("start"), e=mu.get("end")))
         if mu.get("section_changes"):
-            detail.append(T("段落变化点 {p}", "section changes at {p}", p=", ".join(str(t) + "s" for t in mu["section_changes"][:8])))
+            detail.append(T("구간 변화 지점 {p}", "section changes at {p}", p=", ".join(str(t) + "s" for t in mu["section_changes"][:8])))
         if "cuts_on_beat_ratio" in a:
-            detail.append(T("{r:.0%} 的切点落在节拍上（随机约 {c:.0%}）", "{r:.0%} of cuts land on a beat (chance: about {c:.0%})", r=a["cuts_on_beat_ratio"], c=a["cuts_on_beat_chance"]))
+            detail.append(T("컷 지점의 {r:.0%}가 비트에 위치(무작위라면 약 {c:.0%})", "{r:.0%} of cuts land on a beat (chance: about {c:.0%})", r=a["cuts_on_beat_ratio"], c=a["cuts_on_beat_chance"]))
         if detail:
             basis.append("- " + semi().join(detail))
-        L += _source_lines("music", T("配乐来源", "Music source"))
+        L += _source_lines("music", T("배경음악 출처", "Music source"))
         if tracks.get("music"):
-            L.append(T("- 复刻：{h}", "- Remake: {h}", h=_plain_how(tracks["music"]["how"])))
+            L.append(T("- 재현: {h}", "- Remake: {h}", h=_plain_how(tracks["music"]["how"])))
         L.append("")
     elif mu.get("steady_tone"):
-        L += [T("**持续单音**", "**Held tone**"), "",
-              T("- 不是音乐：整段是一个持续单音（约 {hz:.0f} Hz），像测试音、提示音或电流声",
+        L += [T("**지속 단음**", "**Held tone**"), "",
+              T("- 음악이 아님: 구간 전체가 지속되는 단음(약 {hz:.0f} Hz)으로 테스트 톤, 알림음, 전류음처럼 들림",
                 "- Not music: one held pitch (about {hz:.0f} Hz), like a test tone, a beep or mains hum", hz=mu["steady_tone"]["hz"]), ""]
 
     # sfx: only when there are some, one playable row per distinct sound
@@ -828,41 +827,41 @@ def _audio_md(b: dict) -> list[str]:
         rows = []
         for k, g in enumerate(gs, 1):
             mem = [e for e in sfx if e.get("group") == g["id"]]
-            on = list(dict.fromkeys(x for x in (((e.get("on") or {}).get("what") or (T("切镜", "cut") if e.get("sync_with_visual") else "")) for e in mem) if x))
+            on = list(dict.fromkeys(x for x in (((e.get("on") or {}).get("what") or (T("컷 전환", "cut") if e.get("sync_with_visual") else "")) for e in mem) if x))
             clip = g.get("clip") or next((e.get("clip") for e in mem if e.get("clip")), None)
-            rows.append([f"F{k}", f"[{T('试听', 'listen')}]({clip})" if clip else "—", g.get("type") or "—", g["count"],
+            rows.append([f"F{k}", f"[{T('미리듣기', 'listen')}]({clip})" if clip else "—", g.get("type") or "—", g["count"],
                          join(f"{t:.1f}s" for t in g["times"]), semi().join(on[:3]) or "—"])
         return rows
 
     if groups:
         n_add = sum(g["count"] for g in groups)
-        count = T("{n} 处，{k} 种声音", "{n} hits, {k} distinct sounds", n=n_add, k=len(groups)) if len(groups) < n_add else str(n_add)
-        L += [T("**音效**（{c}）", "**Sound effects** ({c})", c=count)]
-        L += _table([T("声音", "Sound"), T("试听", "Listen"), T("类型", "Type"), T("次数", "Times used"), T("出现在", "At"), T("对应画面", "On screen")],
-                    group_rows(groups), fold_title=T("全部 {n} 种音效（可试听）", "all {n} distinct effects (with audio)", n=len(groups)))
-        L += ["", T("- 复刻：听一下每种声音，到剪辑软件的音效库找同类的，放到「出现在」的时间点",
+        count = T("{n}곳, {k}종 소리", "{n} hits, {k} distinct sounds", n=n_add, k=len(groups)) if len(groups) < n_add else str(n_add)
+        L += [T("**효과음**({c})", "**Sound effects** ({c})", c=count)]
+        L += _table([T("소리", "Sound"), T("미리듣기", "Listen"), T("유형", "Type"), T("횟수", "Times used"), T("등장 위치", "At"), T("대응 화면", "On screen")],
+                    group_rows(groups), fold_title=T("전체 {n}종 효과음(미리듣기 가능)", "all {n} distinct effects (with audio)", n=len(groups)))
+        L += ["", T("- 재현: 각 소리를 들어 보고 편집 프로그램의 효과음 라이브러리에서 비슷한 것을 찾아 「등장 위치」 시점에 배치",
                     "- Remake: play each sound, find a similar one in your editor's library and place it at the times under “At”"), ""]
     elif sfx and not all_groups:
         has_clip = any(e.get("clip") for e in sfx)
         rows = []
         for e in sfx[:60]:
-            on = (e.get("on") or {}).get("what") or e.get("sync_with", T("切点", "cut") if e.get("sync_with_visual") else "")
-            clip = [f"[{T('试听', 'listen')}]({e['clip']})" if e.get("clip") else "—"] if has_clip else []
+            on = (e.get("on") or {}).get("what") or e.get("sync_with", T("컷 지점", "cut") if e.get("sync_with_visual") else "")
+            clip = [f"[{T('미리듣기', 'listen')}]({e['clip']})" if e.get("clip") else "—"] if has_clip else []
             rows.append([f"{float(e.get('t', 0)):.2f}s", *clip, e.get("type", ""), e.get("description", "") or e.get("anchor", ""), on])
-        L += [T("**音效**（{n} 处）", "**Sound effects** ({n})", n=len(sfx))]
-        L += _table([T("时间", "Time"), *([T("试听", "Listen")] if has_clip else []), T("类型", "Type"), T("描述", "Description"), T("对应画面", "On screen")], rows,
-                    fold_title=T("全部 {n} 处音效", "all {n} sound effects", n=len(rows)))
-        _source_lines("sfx", T("音效来源", "Effects source"))
-        L += ["", T("- 复刻：到剪辑软件的音效库找同类音效，按时间点放", "- Remake: take a similar effect from your editor's library and place it at that time"), ""]
+        L += [T("**효과음**({n}곳)", "**Sound effects** ({n})", n=len(sfx))]
+        L += _table([T("시간", "Time"), *([T("미리듣기", "Listen")] if has_clip else []), T("유형", "Type"), T("설명", "Description"), T("대응 화면", "On screen")], rows,
+                    fold_title=T("전체 {n}곳 효과음", "all {n} sound effects", n=len(rows)))
+        _source_lines("sfx", T("효과음 출처", "Effects source"))
+        L += ["", T("- 재현: 편집 프로그램의 효과음 라이브러리에서 비슷한 효과음을 찾아 시점에 배치", "- Remake: take a similar effect from your editor's library and place it at that time"), ""]
 
     amb = w.get("ambience") or (tracks.get("ambience") or {}).get("what")
     if amb:
-        basis.append(T("- 环境声：{a}", "- Ambience: {a}", a=amb))
+        basis.append(T("- 환경음: {a}", "- Ambience: {a}", a=amb))
     if (b.get("audio_plan") or {}).get("mix"):
-        L += [T("**混音**", "**Mix**"), "", f"- {b['audio_plan']['mix']}", ""]
+        L += [T("**믹스**", "**Mix**"), "", f"- {b['audio_plan']['mix']}", ""]
     if (b.get("stems") or {}).get("ok") and _stem_tracks(b):
-        L += [T("**听分轨**", "**Listen to the tracks**"), "", _STEMS_MARK, ""]
-    L += [f'<details class="ref"><summary>{html.escape(T("声音的测量和判断依据", "Sound measurements and evidence"))}</summary>', ""] + basis + ["", "</details>"]
+        L += [T("**분리 트랙 듣기**", "**Listen to the tracks**"), "", _STEMS_MARK, ""]
+    L += [f'<details class="ref"><summary>{html.escape(T("소리 측정값과 판단 근거", "Sound measurements and evidence"))}</summary>', ""] + basis + ["", "</details>"]
     return L
 
 
@@ -871,7 +870,7 @@ def _visual_md(b: dict, user: bool = False) -> list[str]:
 
 
 def packaging_md(b: dict) -> list[str]:
-    """剪辑包装层: subtitles / 花字 / titles / labels / stickers and the sound effects that land on them."""
+    """편집 패키징 층: subtitles / 꾸밈 글자 / titles / labels / stickers and the sound effects that land on them."""
     pack = b.get("packaging")
     if not pack:
         return []
@@ -879,7 +878,7 @@ def packaging_md(b: dict) -> list[str]:
     stickers = [st for st in pack.get("stickers", []) if not st.get("in_picture")]
     if not cues and not stickers and not pack.get("vlm_text_effects"):
         return []
-    L = ["", T("## 剪辑包装层（字幕 / 花字 / 贴纸 / 音效卡点）", "## Packaging layer (subtitles / styled text / stickers / sound-effect hits)"), ""]
+    L = ["", T("## 편집 패키징 층(자막 / 꾸밈 글자 / 스티커 / 효과음 비트 맞춤)", "## Packaging layer (subtitles / styled text / stickers / sound-effect hits)"), ""]
     for line in pack.get("summary_zh") or []:
         L.append(f"- {line}")
     if cues:
@@ -892,51 +891,51 @@ def packaging_md(b: dict) -> list[str]:
         for c in sorted(cues, key=lambda c: c["t0"])[:120]:
             anim = " / ".join(x for x in (ANIM_ZH.get((c.get("anim_in") or {}).get("kind"), ""), ANIM_ZH.get((c.get("anim_out") or {}).get("kind"), "")) if x)
             if c.get("mid_motion"):
-                anim += T("（中途有弹跳/变色）", " (bounces / changes colour midway)")
-            kind = c["kind_zh"] + (T("·跟随物体", " · follows an object") if c.get("follows") else "")
+                anim += T("(중간에 튕김/색 변화 있음)", " (bounces / changes colour midway)")
+            kind = c["kind_zh"] + (T("·물체를 따라감", " · follows an object") if c.get("follows") else "")
             rows.append([f"{c['t0']:.2f}–{c['t1']:.2f}s", kind, " ⏎ ".join(cue_rows(c))[:40], c.get("style_zh", ""), anim or "—", join(sfx_by_ref.get(c["id"], [])) or "—"])
-        L += _table([T("时间", "Time"), T("类型", "Kind"), T("文字", "Text"), T("样式", "Style"), T("入场 / 出场", "In / out"), T("音效", "SFX")], rows,
-                    fold_title=T("文字时间轴（{n} 条）", "text timeline ({n} rows)", n=len(rows)), fold_over=0)
+        L += _table([T("시간", "Time"), T("유형", "Kind"), T("글자", "Text"), T("스타일", "Style"), T("등장 / 퇴장", "In / out"), T("효과음", "SFX")], rows,
+                    fold_title=T("글자 타임라인({n}개)", "text timeline ({n} rows)", n=len(rows)), fold_over=0)
     if stickers:
         rows = []
         for st in stickers:
-            where = (T("x{0:.0%} y{1:.0%} 宽{2:.0%} 高{3:.0%}", "x{0:.0%} y{1:.0%} w{2:.0%} h{3:.0%}").format(*st["bbox"]) if st.get("bbox") else (st.get("where") or "—"))
-            dyn = (T("循环，周期 {p:.2f}s", "loops every {p:.2f}s", p=st["loop_period_s"]) if st.get("looping")
-                   else (T("在动", "animated") if st.get("animated") else T("静止", "static")))
+            where = (T("x{0:.0%} y{1:.0%} 너비{2:.0%} 높이{3:.0%}", "x{0:.0%} y{1:.0%} w{2:.0%} h{3:.0%}").format(*st["bbox"]) if st.get("bbox") else (st.get("where") or "—"))
+            dyn = (T("반복, 주기 {p:.2f}s", "loops every {p:.2f}s", p=st["loop_period_s"]) if st.get("looping")
+                   else (T("움직임", "animated") if st.get("animated") else T("정지", "static")))
             why = []
             if st.get("crosses_cut"):
-                why.append(T("跨切镜不变", "unchanged across a cut"))
+                why.append(T("컷을 넘어 변화 없음", "unchanged across a cut"))
             if st.get("disappears_mid_shot"):
-                why.append(T("镜头中途出现又消失", "appears and disappears mid-shot"))
+                why.append(T("샷 중간에 나타났다 사라짐", "appears and disappears mid-shot"))
             conf = CONF_ZH.get(st.get("confidence"), st.get("confidence", "")) + (T("（{w}）", " ({w})", w=join(why)) if why else "")
             rows.append([f"{st['t0']:.2f}–{st['t1']:.2f}s", st["kind_zh"], where, dyn, conf, f"![{st['id']}]({st['image']})" if st.get("image") else "—"])
-        L += ["", T("**贴纸 / 动图 / 画中画**", "**Stickers / GIFs / picture-in-picture**")]
-        L += _table([T("时间", "Time"), T("类型", "Kind"), T("位置", "Position"), T("动态", "Motion"), T("置信", "Confidence"), T("截图", "Crop")], rows)
+        L += ["", T("**스티커 / 움짤 / 화면 속 화면**", "**Stickers / GIFs / picture-in-picture**")]
+        L += _table([T("시간", "Time"), T("유형", "Kind"), T("위치", "Position"), T("움직임", "Motion"), T("신뢰도", "Confidence"), T("캡처", "Crop")], rows)
         dropped = [st for st in pack.get("stickers", []) if st.get("in_picture")]
         if dropped:
-            L.append(T("- 另有 {n} 处画面里突然出现的东西没算作贴纸（3D/动画/版式画面里元素本来就会出现）",
+            L.append(T("- 화면에 갑자기 나타난 것 중 {n}곳은 스티커로 세지 않았습니다(3D/애니메이션/레이아웃 화면에서는 요소가 원래 나타남)",
                        "- {n} more things that pop up in the picture were not counted as stickers (elements appear on their own in 3D / animation / layout shots)", n=len(dropped)))
     anchored = sorted((e for e in cues + stickers if e.get("anchor")), key=lambda e: e["t0"])
     if anchored:
         rows = [[f"{e['t0']:.2f}s", layer_name(e), anchor_text(e["anchor"])] for e in anchored[:80]]
-        L += _table([T("时间", "Time"), T("元素", "Layer"), T("跟哪句台词", "Spoken line")], rows,
-                    fold_title=T("按台词定位（{n} 处，复刻换文案时按这句话放，不按原秒数）", "placed by spoken line ({n}; with new wording place each on its line, not the old second)", n=len(anchored)))
+        L += _table([T("시간", "Time"), T("요소", "Layer"), T("따라가는 대사", "Spoken line")], rows,
+                    fold_title=T("대사 기준 위치({n}곳, 재현에서 카피를 바꾸면 원래 초가 아니라 이 문장에 맞춰 배치)", "placed by spoken line ({n}; with new wording place each on its line, not the old second)", n=len(anchored)))
     if pack.get("vlm_text_effects"):
         fx = pack["vlm_text_effects"][:20]
-        L += ["", f"<details class=\"ref\"><summary>{html.escape(T('VLM 看到的文字特效（{n}）', 'Text effects seen by the VLM ({n})', n=len(fx)))}</summary>", ""]
+        L += ["", f"<details class=\"ref\"><summary>{html.escape(T('VLM이 본 글자 효과({n})', 'Text effects seen by the VLM ({n})', n=len(fx)))}</summary>", ""]
         for e in fx:
             L.append(f"- {e.get('t', '')}s {e.get('kind', '')}「{e.get('text', '')}」{e.get('style', '')} {e.get('animation', '')}")
         L += ["", "</details>"]
     files = pack.get("files") or {}
     rem_bits = []
     if files.get("srt"):
-        rem_bits.append(T("字幕文件 `{f}` 可直接导入剪辑软件换成自己的话", "import `{f}` into your editor and replace the words", f=files["srt"]))
+        rem_bits.append(T("자막 파일 `{f}`를 편집 프로그램에 바로 가져와 자신의 말로 바꾸세요", "import `{f}` into your editor and replace the words", f=files["srt"]))
     if files.get("ass"):
-        rem_bits.append(T("带样式的字幕/花字版本在 `{f}`", "styled version in `{f}`", f=files["ass"]))
+        rem_bits.append(T("스타일이 적용된 자막/꾸밈 글자 버전은 `{f}`에 있습니다", "styled version in `{f}`", f=files["ass"]))
     if stickers:
-        rem_bits.append(T("贴纸和动图去素材库找同款", "find matching stickers and GIFs in an asset library"))
+        rem_bits.append(T("스티커와 움짤은 소재 라이브러리에서 같은 종류 찾기", "find matching stickers and GIFs in an asset library"))
     if rem_bits:
-        L += ["", T("- 复刻：", "- Remake: ") + semi().join(rem_bits)]
+        L += ["", T("- 재현:", "- Remake: ") + semi().join(rem_bits)]
     return L
 
 
@@ -944,25 +943,25 @@ def _remake_md(b: dict) -> list[str]:
     s = b["summary"]
     L = production_md(b.get("production_plan") or {})
     if not L:
-        L = ["", T("## 复刻方案", "## Remake plan"), ""]
+        L = ["", T("## 재현 계획", "## Remake plan"), ""]
     guide = playbook.md(b)
     if guide:  # the hands-on steps for this kind of video, before the per-unit detail
-        L = L[:3] + [T("### 照着做", "### Step by step"), ""] + guide + L[3:]
+        L = L[:3] + [T("### 따라 하기", "### Step by step"), ""] + guide + L[3:]
     rm = s.get("real_material") or {}
     if rm.get("shots"):
-        L += ["", T("### 画面里的真实素材（必须拿到原文件）", "### Real material in the picture (the original files are needed)"), "",
-              T("共 {n} 个镜头、{s}s（{r:.0%}）的画面里有真实素材（录屏、截图、照片、嵌入视频），模型生成替代不了：",
+        L += ["", T("### 화면 속 실제 소재(원본 파일 필수)", "### Real material in the picture (the original files are needed)"), "",
+              T("총 {n}개 샷, {s}s({r:.0%})의 화면에 실제 소재(화면 녹화, 캡처, 사진, 삽입 영상)가 있어 모델 생성으로 대체할 수 없습니다:",
                 "{n} shots, {s}s ({r:.0%}) contain real material (screen recordings, screenshots, photos, embedded video); a model cannot stand in for them:",
                 n=len(rm["shots"]), s=rm["seconds"], r=rm["ratio"]), ""]
         L += _grouped_assets(b, lambda r: r.get("replication", {}).get("user_assets", []), with_where=True)
     if s.get("references"):
-        L += ["", T("### 复刻要准备的参考素材", "### Reference material to prepare for the remake"), "",
-              T("这些镜头的画面是生成或拍摄出来的，下面是画面里出现、复刻时应作为参考图 / 道具准备的东西（不是嵌入的真实像素）：",
+        L += ["", T("### 재현에 준비할 참고 소재", "### Reference material to prepare for the remake"), "",
+              T("이 샷들의 화면은 생성하거나 촬영한 것이며, 아래는 화면에 나타나 재현할 때 참고 이미지 / 소품으로 준비해야 할 것입니다(삽입된 실제 픽셀이 아님):",
                 "These shots were generated or filmed; the items below appear in them and should be prepared as reference images / props for the remake (they are not embedded real pixels):"), ""]
         L += _grouped_assets(b, lambda r: (r.get("material") or {}).get("references", []), with_where=False)
     acting = _acting_md(b)
     if acting:
-        L += ["", T("### 表演与情绪", "### Acting and emotion"), ""] + acting
+        L += ["", T("### 연기와 감정", "### Acting and emotion"), ""] + acting
     return L
 
 
@@ -975,7 +974,7 @@ def _grouped_assets(b: dict, items, with_where: bool) -> list[str]:
             g = groups.setdefault(key, {"shots": [], "s": 0.0})
             if r["index"] not in g["shots"]:
                 g["shots"].append(r["index"]); g["s"] += r["duration"]
-    return [T("- **{k}**{w}{d}：镜头 {sh}，共 {s:.1f}s", "- **{k}**{w}{d}: shots {sh}, {s:.1f}s in all",
+    return [T("- **{k}**{w}{d}: 샷 {sh}, 총 {s:.1f}s", "- **{k}**{w}{d}: shots {sh}, {s:.1f}s in all",
               k=k, w=(T("（{w}）", " ({w})", w=w) if w else ""), d=(T("，", ", ") + d if d else ""), sh=shot_ids(g["shots"]), s=g["s"])
             for (k, w, d), g in groups.items()]
 
@@ -1000,15 +999,15 @@ def _shotlist_md(b: dict) -> list[str]:
         rows.append([r["index"], f"![#{r['index']}]({pic})" if pic else "—", f"{_clock(r['start'])} · {r['duration']:.1f}s", *([says[:60] + ("…" if len(says) > 60 else "") or "—"] if told else []),
                      desc[:60] + ("…" if len(desc) > 60 else "") or "—", CAMERA_ZH.get(r["features"].get("camera", "unknown"), "—"),
                      *([base["label_zh"]] if mixed else [])])
-    return ["", T("## 分镜表", "## Shot list")] + _table(
-        ["#", T("截图", "Frame"), T("时间", "Time"), *([T("在讲什么", "What it says")] if told else []),
-         T("画面", "Picture"), T("运镜", "Camera"), *([T("制作方式", "Made with")] if mixed else [])], rows)
+    return ["", T("## 콘티표", "## Shot list")] + _table(
+        ["#", T("캡처", "Frame"), T("시간", "Time"), *([T("말하는 내용", "What it says")] if told else []),
+         T("화면", "Picture"), T("카메라 워크", "Camera"), *([T("제작 방식", "Made with")] if mixed else [])], rows)
 
 
 def _questions_md(b: dict) -> list[str]:
     qs = entities.open_questions(b)
-    L = ["", T("## 不确定点", "## Open questions"), ""]
-    L += [f"- {q}" for q in qs] or [T("- 没有需要特别复核的地方", "- Nothing needs a second look")]
+    L = ["", T("## 불확실한 부분", "## Open questions"), ""]
+    L += [f"- {q}" for q in qs] or [T("- 특별히 검토할 곳 없음", "- Nothing needs a second look")]
     return L
 
 
@@ -1017,24 +1016,24 @@ def _shot_detail_md(r: dict) -> list[str]:
     seen, measured = list(base.get("seen") or []), list(base.get("measured") or [])
     L = [f"![{r['id']}]({r['assets']['sheet']})", ""]
     # what you can check against the frames
-    L.append(T("**画面里看得到的**（可以对照截图核实）", "**Visible on screen** (check against the frames)"))
+    L.append(T("**화면에서 보이는 것**(캡처와 대조해 확인 가능)", "**Visible on screen** (check against the frames)"))
     desc = shot_description(r)
     if desc:
-        L.append(T("- 画面：{d}", "- Picture: {d}", d=desc))
+        L.append(T("- 화면: {d}", "- Picture: {d}", d=desc))
     act = performance.of(r)
     if act:
-        L.append(T("- 表演：{a}", "- Acting: {a}", a=performance.summary(act))
-                 + (T("；语气：{v}", "; delivery: {v}", v=act["voice"]) if act.get("voice") else ""))
+        L.append(T("- 연기: {a}", "- Acting: {a}", a=performance.summary(act))
+                 + (T("; 말투: {v}", "; delivery: {v}", v=act["voice"]) if act.get("voice") else ""))
     if base["label"] in aspects.OWN_FILMED:
         cl = aspects.shot_text(r)
         if cl:
-            L.append(T("- 拍法/打光：{c}", "- Camera / lighting: {c}", c=cl))
+            L.append(T("- 촬영/조명: {c}", "- Camera / lighting: {c}", c=cl))
     elif base["label"] in aspects.PHOTOGRAPHIC:
         vl = aspects.visual_shot_text(r)
         if vl:
-            L.append(T("- 构图/光影：{c}", "- Framing / light: {c}", c=vl))
+            L.append(T("- 구도/빛: {c}", "- Framing / light: {c}", c=vl))
     if base.get("scene_text"):
-        L.append(T("- 画面里物体上的字（不是后期字幕）：", "- Text on objects in the scene (not subtitles): ") + join(base["scene_text"][:6]))
+        L.append(T("- 화면 속 물체의 글자(후편집 자막 아님):", "- Text on objects in the scene (not subtitles): ") + join(base["scene_text"][:6]))
     intrinsic = base["label"] in ("code_render", "screen_capture")
     said = shot_overlay_text(r)
     from .classify import _same_words
@@ -1045,62 +1044,62 @@ def _shot_detail_md(r: dict) -> list[str]:
             texts = [t for t in texts if any(_same_words(t, str(o)) for o in said)]
             if not texts:
                 continue
-        kind = T("画面内容文字", "text in the picture") if intrinsic else KIND_ZH.get(tr["kind"], tr["kind"])
-        L.append(T("- 文字轨（{k}/{b}）：", "- Text track ({k}/{b}): ", k=kind, b=tr["band"]) + " / ".join(t[:40] for t in texts[:4]))
+        kind = T("화면 내용 글자", "text in the picture") if intrinsic else KIND_ZH.get(tr["kind"], tr["kind"])
+        L.append(T("- 글자 트랙({k}/{b}):", "- Text track ({k}/{b}): ", k=kind, b=tr["band"]) + " / ".join(t[:40] for t in texts[:4]))
     if r.get("beats"):
-        L.append(T("- 镜头内动效节拍：", "- Motion beats within the shot: ") + join(f"{t:.2f}s" for t in r["beats"]))
+        L.append(T("- 샷 내부 모션 박자:", "- Motion beats within the shot: ") + join(f"{t:.2f}s" for t in r["beats"]))
     L += [f"- {e}" for e in seen[:8]]
     if len(L) == 3:
-        L.append(T("- 没有看图描述（这次没开 VLM，也没有 agent 看图）", "- No image description (no VLM or agent image review in this run)"))
+        L.append(T("- 그림 확인 설명 없음(이번에는 VLM을 켜지 않았고 agent의 그림 확인도 없음)", "- No image description (no VLM or agent image review in this run)"))
     # what the tools concluded about how it was made, and on what basis
-    L += ["", T("**工具推断的制作方式**（是推断，不是看到的）", "**How it was made, as inferred by the tools** (inferred, not seen)")]
+    L += ["", T("**도구가 추정한 제작 방식**(본 것이 아니라 추정)", "**How it was made, as inferred by the tools** (inferred, not seen)")]
     probs = sorted(base["probs"].items(), key=lambda kv: -kv[1])[:3]
-    L.append(T("- 推断：", "- Inference: ") + T("，", ", ").join(f"{LABEL_ZH[k]} {v:.0%}" for k, v in probs) + T("（{d}）", " ({d})", d=base["decided_by"]))
-    for key, name in (("uncertain", T("待确认", "To confirm")), ("disputed", T("有分歧", "Disputed"))):
+    L.append(T("- 추정:", "- Inference: ") + T("，", ", ").join(f"{LABEL_ZH[k]} {v:.0%}" for k, v in probs) + T("（{d}）", " ({d})", d=base["decided_by"]))
+    for key, name in (("uncertain", T("확인 필요", "To confirm")), ("disputed", T("이견 있음", "Disputed"))):
         if base.get(key):
             L.append(f"- ⚠️ {name}{_colon()}{base[key]}")
     if base.get("image_source"):
-        L.append(T("- 静帧来源：{s}", "- Still source: {s}", s=base["image_source"]))
-    L.append(T("- 素材来源：{o}", "- Material: {o}", o=_origin(r)))
+        L.append(T("- 정지 화면 출처: {s}", "- Still source: {s}", s=base["image_source"]))
+    L.append(T("- 소재 출처: {o}", "- Material: {o}", o=_origin(r)))
     for it in (r.get("material") or {}).get("items", []):
         if it.get("real_material") and it.get("evidence"):
             L.append(f"  - {it['kind_zh']}{_colon()}{it['evidence']}")
     if base.get("generator_guess") and base["generator_guess"] != "unknown":
-        L.append(T("- 可能的工具：{g}", "- Likely tool: {g}", g=base["generator_guess"]))
+        L.append(T("- 가능한 도구: {g}", "- Likely tool: {g}", g=base["generator_guess"]))
     if measured:
-        L.append(T("- 判断依据（工具测量，肉眼不一定看得出）：", "- Basis (tool measurements, not necessarily visible to the eye):"))
+        L.append(T("- 판단 근거(도구 측정이며 눈으로는 알기 어려울 수 있음):", "- Basis (tool measurements, not necessarily visible to the eye):"))
         L += [f"  - {e}" for e in measured[:8]]
     rep = r["replication"]
-    L += ["", T("- 复刻：{n}", "- Remake: {n}", n=rep["note"])]
+    L += ["", T("- 재현: {n}", "- Remake: {n}", n=rep["note"])]
     p = shot_prompts(r)
     if p.get("image_prompt"):
-        L.append(T("  - 首帧生图提示词：{p}", "  - First-frame image prompt: {p}", p=p["image_prompt"]))
+        L.append(T("  - 첫 프레임 이미지 생성 프롬프트: {p}", "  - First-frame image prompt: {p}", p=p["image_prompt"]))
     if p.get("motion_prompt"):
-        L.append(T("  - 图生视频动作提示词：{p}", "  - Image-to-video motion prompt: {p}", p=p["motion_prompt"]))
+        L.append(T("  - 이미지→영상 동작 프롬프트: {p}", "  - Image-to-video motion prompt: {p}", p=p["motion_prompt"]))
     if p.get("video_prompt"):
-        L.append(T("  - 完整视频提示词：{p}", "  - Full video prompt: {p}", p=p["video_prompt"]))
+        L.append(T("  - 전체 영상 프롬프트: {p}", "  - Full video prompt: {p}", p=p["video_prompt"]))
     return L
 
 
 def _appendix_md(b: dict) -> list[str]:
-    L = ["", T("## 附录", "## Appendix"), "", T("### 逐镜取证", "### Shot by shot"), "",
-         T("每个镜头分两块：画面里看得到的，和工具推断的制作方式（附判断依据）；最后是复刻提示词。默认折叠，点开看。", "Each shot has two parts: what is visible on screen, and how the tools infer it was made (with the basis); remake prompts last. Folded by default."), ""]
+    L = ["", T("## 부록", "## Appendix"), "", T("### 샷별 포렌식", "### Shot by shot"), "",
+         T("각 샷은 화면에서 보이는 것과 도구가 추정한 제작 방식(판단 근거 포함) 두 부분으로 나뉘고 마지막에 재현 프롬프트가 있습니다. 기본은 접혀 있으니 눌러서 보세요.", "Each shot has two parts: what is visible on screen, and how the tools infer it was made (with the basis); remake prompts last. Folded by default."), ""]
     for r in b["shots"]:
         title = f"#{r['index']} {fmt_time(r['start'])}–{fmt_time(r['end'])} · {r['verdict']}"
         L += [f'<details class="ref"><summary>{html.escape(title)}</summary>', ""] + _shot_detail_md(r) + ["", "</details>", ""]
     prov = b.get("provenance", {})
     if prov.get("hints") or prov.get("encoder"):
-        L += [T("### 元数据线索", "### Metadata clues"), ""]
+        L += [T("### 메타데이터 단서", "### Metadata clues"), ""]
         if prov.get("encoder"):
-            L.append(T("- 编码器：`{e}`", "- Encoder: `{e}`", e=prov["encoder"]))
+            L.append(T("- 인코더: `{e}`", "- Encoder: `{e}`", e=prov["encoder"]))
         for k, v in (prov.get("hints") or {}).items():
             L.append(f"- {k}{_colon()}{', '.join(v)}")
         L.append("")
-    L += [T("### 说明", "### Notes"), "",
-          T("- 确定性取证对「是否在动、是否整图推拉、是否渲染纹理、是否 24→30 帧率转换」很可靠；对实拍 / AI / 3D 的区分要靠看图（看图模型或 AI 助手复核），最好再自己对照截图看一眼。",
+    L += [T("### 안내", "### Notes"), "",
+          T("- 결정적 포렌식은 「움직이는지, 이미지 전체 줌/팬인지, 렌더링 질감인지, 24→30프레임 변환인지」에는 믿을 만합니다. 실사 / AI / 3D 구분은 그림 확인(그림 확인 모델이나 AI 어시스턴트 검토)이 필요하며, 직접 캡처와 대조해 보는 것이 가장 좋습니다.",
             "- Deterministic forensics is reliable on motion, whole-frame pan/zoom, rendered texture and 24→30 fps conversion; telling live action from AI from 3D needs image reading (a VLM or an AI assistant's review), and a look at the frames yourself."),
-          T("- 元数据经平台转码常被清除，缺失不代表没有。", "- Platform transcoding usually strips metadata; missing metadata proves nothing."),
-          T("- 完整数据在 `breakdown.json`；给模型读的拆片包从 `VIDEO.md` 开始。", "- The full data is in `breakdown.json`; the package for models starts at `VIDEO.md`."), ""]
+          T("- 메타데이터는 플랫폼 재인코딩 때 자주 지워지므로, 없다고 해서 원래 없었다는 뜻은 아닙니다.", "- Platform transcoding usually strips metadata; missing metadata proves nothing."),
+          T("- 전체 데이터는 `breakdown.json`에 있고, 모델용 분석 패키지는 `VIDEO.md`부터 읽으세요.", "- The full data is in `breakdown.json`; the package for models starts at `VIDEO.md`."), ""]
     return L
 
 
@@ -1120,7 +1119,7 @@ def markdown(b: dict, credit: bool = True, html_marks: bool = False) -> str:
     # what it is and why it works, how it is told and cut, how to remake it, then the reference detail
     # part one is the breakdown (what is there and how it was made, the same whatever model you use); part two is the
     # remake, planned for one model; the reference detail closes the report
-    part1 = ["", T("# 第一部分 · 拆解：这条视频的结构", "# Part one · Breakdown: how this video is built"), ""]
+    part1 = ["", T("# 1부 · 분석: 이 영상의 구조", "# Part one · Breakdown: how this video is built"), ""]
     from .moments import report_md as _moments_md
 
     L = (_head_md(b) + part1 + _highlights_md(b) + _moments_md(b) + _layers_md(b) + _content_md(b, user=True) + _shotlist_md(b)
@@ -1129,15 +1128,15 @@ def markdown(b: dict, credit: bool = True, html_marks: bool = False) -> str:
     if not html_marks:
         L = _expand_md_marks(L, b)
     if credit:
-        L += ["", "---", "", T("由 [REA-VIDEO]({u}) 生成 · {u}", "Made with [REA-VIDEO]({u}) · {u}", u=PROJECT_URL)]
-    text = re.sub(r"\[[\w.-]*agent 看图\]", "[AI 看图]", "\n".join(L))  # who reviewed it is in breakdown.json
+        L += ["", "---", "", T("[REA-VIDEO]({u})가 생성 · {u}", "Made with [REA-VIDEO]({u}) · {u}", u=PROJECT_URL)]
+    text = re.sub(r"\[[\w.-]*agent (?:看图|그림 확인)\]", "[AI 그림 확인]", "\n".join(L))  # who reviewed it is in breakdown.json
     return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
 
 
 # ------------------------------------------------------------------ HTML ------------------------------------------
 
 _RE_IMG = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
-# 只有报告自己生成的这几种行可以原样进 HTML；VLM / OCR 文字里换行带出来的标签一律转义
+# 보고서가 직접 만든 이런 줄만 HTML에 그대로 넣음; VLM / OCR 글자의 줄바꿈으로 들어온 태그는 모두 이스케이프
 # class="ref": reference data (timelines, per-shot evidence) that stays folded when the report is printed
 _RE_RAW_OK = re.compile(r'<details(?: class="ref")?><summary>[^<>]*</summary>|</details>|<!--[^<>]*-->')
 
@@ -1323,9 +1322,9 @@ def _hero_line(x: str) -> str:
 
 def _hero_stats(b: dict) -> str:
     s, src = b["summary"], b["source"]
-    orient = T("竖屏", "Vertical") if src["height"] > src["width"] else T("横屏", "Horizontal") if src["width"] > src["height"] else T("方屏", "Square")
-    cells = ((T("时长", "Length"), _mmss(src["duration"])), (orient, src["aspect_ratio"]), (T("镜头", "Shots"), s["shots"]),
-             (T("平均镜长", "Avg shot"), f"{float(s['avg_shot_s']):.1f}s"))
+    orient = T("세로 화면", "Vertical") if src["height"] > src["width"] else T("가로 화면", "Horizontal") if src["width"] > src["height"] else T("정사각 화면", "Square")
+    cells = ((T("길이", "Length"), _mmss(src["duration"])), (orient, src["aspect_ratio"]), (T("샷", "Shots"), s["shots"]),
+             (T("평균 샷 길이", "Avg shot"), f"{float(s['avg_shot_s']):.1f}s"))
     return "<div class='stats'>" + "".join(f"<div><b>{html.escape(str(v))}</b><span>{k}</span></div>" for k, v in cells) + "</div>"
 
 
@@ -1360,7 +1359,7 @@ def _stem_tracks(b: dict) -> list[tuple[str, str]]:
     a, w = b.get("audio") or {}, b.get("whole_video_vlm") or {}
     voice = (a.get("voice") or {}).get("present") or (b.get("speech") or {}).get("lines")
     music = (a.get("music") or {}).get("present") or (w.get("music") or {}).get("present")
-    return ([("vocals.wav", T("人声", "voice")), *_speaker_tracks(b)] if voice else []) + ([("music.wav", T("配乐", "music"))] if music else [])
+    return ([("vocals.wav", T("사람 목소리", "voice")), *_speaker_tracks(b)] if voice else []) + ([("music.wav", T("배경음악", "music"))] if music else [])
 
 
 def _speaker_tracks(b: dict) -> list[tuple[str, str]]:
@@ -1435,10 +1434,10 @@ _CSP = "script-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none';
 
 def html_report(b: dict) -> str:
     body = _md_to_html(markdown(b, credit=False, html_marks=True).split("\n"), b)
-    tagline = T("视频逆向拆解报告", "Video breakdown report")
+    tagline = T("영상 역분석 보고서", "Video breakdown report")
     return (f"<!doctype html><html lang=\"{lang()}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             f"<meta http-equiv=\"Content-Security-Policy\" content=\"{_CSP}\">"
-            f"<meta name=\"generator\" content=\"REA-VIDEO\"><title>{T('拆解：', 'Breakdown: ')}{html.escape(b['source']['filename'])} · REA-VIDEO</title><style>{_CSS}</style></head><body>"
+            f"<meta name=\"generator\" content=\"REA-VIDEO\"><title>{T('분석:', 'Breakdown: ')}{html.escape(b['source']['filename'])} · REA-VIDEO</title><style>{_CSS}</style></head><body>"
             f"<div class='wm' aria-hidden='true'></div><div class='brand'><a class='logo' href='{PROJECT_URL}'><i></i>REA-VIDEO</a><span>{tagline}</span>"
             f"<a class='path' href='{PROJECT_URL}'>{PROJECT_PATH}</a></div><div class='layout'>{_toc(body)}<main>\n{body}\n"
             f"<footer class='credit'><span><b>REA-VIDEO</b> · {tagline}</span><a href='{PROJECT_URL}'>{PROJECT_PATH}</a></footer></main></div></body></html>")
