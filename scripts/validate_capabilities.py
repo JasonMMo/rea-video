@@ -184,7 +184,7 @@ def main() -> int:
         if mid in models:
             m_aud = (models[mid].get("audio") or {}).get("native")
             dlg = str(n.get("dialogue") or "")
-            if m_aud is True and ("没有音频" in dlg or "没有原生音频" in dlg):
+            if m_aud is True and ("没有音频" in dlg or "没有原生音频" in dlg or "오디오 없음" in dlg):
                 errors.append(f"{mid}: models 标了 audio.native=true，但 prompting.yaml 写无原生音频")
             if m_aud is False and "video.native_audio" in (models[mid].get("primitives") or []):
                 errors.append(f"{mid}: audio.native=false 但 primitives 含 video.native_audio")
@@ -214,23 +214,23 @@ def main() -> int:
 def write_matrix(primitives: dict, models: dict, by_prim: dict) -> None:
     conf = {"high": "●", "medium": "◐", "low": "○"}
     lines = [
-        "# 能力矩阵（自动生成，请勿手改）",
+        "# 능력 매트릭스(자동 생성, 직접 수정 금지)",
         "",
-        "由 `python3 scripts/validate_capabilities.py --matrix` 根据 `rea_video/capabilities/` 生成。",
-        "置信度：● high ◐ medium ○ low。已关停的模型不列出。",
+        "`python3 scripts/validate_capabilities.py --matrix`가 `rea_video/capabilities/`를 바탕으로 생성합니다.",
+        "신뢰도: ● high ◐ medium ○ low. 종료된 모델은 표시하지 않습니다.",
         "",
-        "| 原语 | 名称 | 可用模型 |",
+        "| 원시 요소 | 이름 | 사용 가능 모델 |",
         "|---|---|---|",
     ]
     for pid, p in primitives.items():
         ms = sorted(by_prim[pid])
-        cell = "、".join(f"{conf[models[m]['confidence']]} `{m}`" for m in ms) or "—（空缺）"
+        cell = ", ".join(f"{conf[models[m]['confidence']]} `{m}`" for m in ms) or "—(공백)"
         lines.append(f"| `{pid}` | {p['name']} | {cell} |")
-    lines += ["", "## 模型一览", "", "| 模型 | 厂商 | 类别 | 状态 | 时长上限(s) | 原生音频 | 商用 | 验证依据 |", "|---|---|---|---|---|---|---|---|"]
+    lines += ["", "## 모델 일람", "", "| 모델 | 업체 | 분류 | 상태 | 길이 상한(s) | 네이티브 오디오 | 상업 이용 | 검증 근거 |", "|---|---|---|---|---|---|---|---|"]
     for mid, m in sorted(models.items(), key=lambda kv: (kv[1]["category"], kv[0])):
         dur = (m.get("limits", {}).get("duration_s") or {}).get("max", "")
-        aud = {True: "是", False: "否"}.get((m.get("audio") or {}).get("native"), "")
-        com = {True: "是", False: "否", "conditional": "有条件"}[m["license"]["commercial"]]
+        aud = {True: "예", False: "아니오"}.get((m.get("audio") or {}).get("native"), "")
+        com = {True: "예", False: "아니오", "conditional": "조건부"}[m["license"]["commercial"]]
         lines.append(f"| {m['name']} | {m['vendor']} | {m['category']} | {m['status']} | {dur} | {aud} | {com} | {m['verified']['basis']} {m['verified']['date']} |")
     (CAP / "MATRIX.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
