@@ -14,20 +14,20 @@ dependencies = [
   "opencv-python-headless>=4.8,<5",
   "Pillow>=9.0",
   "PyYAML>=6.0",
-  "videomd>=1.2",        # VIDEO.md 拆片包的校验和读取（https://github.com/videomd/videomd）
-  "onnxruntime>=1.16",   # 人声/配乐/音效分离（UVR MDX-Net 约 67 MB + BandIt v2 约 149 MB，首次运行自动下载）
+  "videomd>=1.2",        # VIDEO.md 분해 패키지의 검증 및 읽기(https://github.com/videomd/videomd)
+  "onnxruntime>=1.16",   # 보컬/배경음악/음향 효과 분리(UVR MDX-Net 약 67 MB + BandIt v2 약 149 MB, 처음 실행 시 자동 다운로드)
 ]
 
 [project.optional-dependencies]
-# Python ≤ 3.12 用 rapidocr-onnxruntime；它没有 3.13 及以上的版本，那里改用 rapidocr 3（同一个作者的新包）。
-# rapidocr-onnxruntime 会顺带装 opencv-python（带 GUI 的那套），和上面的 headless 抢同一个 cv2 目录；
-# scripts/install_skill.sh 装完会删掉它、重装 headless。手动安装见 setup.md。rapidocr 3 本身就用 headless。
+# Python ≤ 3.12는 rapidocr-onnxruntime을 쓴다. 3.13 이상 버전은 없으므로 그 환경에서는 rapidocr 3(같은 작성자의 새 패키지)을 쓴다.
+# rapidocr-onnxruntime은 opencv-python(GUI 포함 버전)을 함께 설치하며, 위의 headless 버전과 같은 cv2 디렉터리를 두고 충돌한다.
+# scripts/install_skill.sh는 설치가 끝나면 그것을 지우고 headless를 다시 설치한다. 수동 설치는 setup.md를 본다. rapidocr 3 자체는 headless를 쓴다.
 ocr = [
   "rapidocr-onnxruntime>=1.3,<2; python_version < '3.13'",
   "rapidocr>=3.4,<4; python_version >= '3.13'",
 ]
-# 本地语音识别（SenseVoice，中英日韩粤）：没有字幕、没开 VLM 时也能拿到带时间的台词；首次使用下载约 160 MB 模型
-# 同一个包也用来分说话人（pyannote 分段 + 3D-Speaker 音色向量，另下约 35 MB）
+# 로컬 음성 인식(SenseVoice, 중국어·영어·일본어·한국어·광둥어): 자막이 없고 VLM을 켜지 않았을 때도 시간 정보가 붙은 대사를 얻을 수 있다. 처음 사용 시 모델 약 160 MB를 다운로드한다
+# 같은 패키지로 화자도 구분한다(pyannote 구간 분할 + 3D-Speaker 음색 벡터, 추가로 약 35 MB 다운로드)
 asr = ["sherpa-onnx>=1.12"]
 dev = ["pytest>=7", "jsonschema>=4"]
 
