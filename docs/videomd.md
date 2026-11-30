@@ -1,46 +1,46 @@
-# VIDEO.md 拆片包
+# VIDEO.md 분해 패키지
 
-拆一条视频，会得到两样东西：
+영상 한 편을 분해하면 두 가지 결과물을 얻는다:
 
-- **给人看的报告**（`report.html` / `report.pdf`）：这条视频讲什么、为什么能火、怎么做的、照着怎么复刻。
-- **给模型和程序读的拆片包**（`VIDEO.md` + `video/`）：同样的结论，按固定格式放进一个目录。agent 回答问题、下游项目生成复刻任务，都读它。
+- **사람이 보는 보고서**(`report.html` / `report.pdf`): 이 영상이 무엇을 다루는지, 왜 인기를 끌었는지, 어떻게 만들었는지, 그리고 어떻게 재현할지를 담는다.
+- **모델과 프로그램이 읽는 분해 패키지**(`VIDEO.md` + `video/`): 같은 결론을 고정된 형식으로 한 디렉터리에 담는다. agent가 질문에 답하거나 하위 프로젝트가 재현 작업을 생성할 때 이 패키지를 읽는다.
 
-每个技能有一个 `SKILL.md`，每条视频也有一个 `VIDEO.md`。VIDEO.md 是一个开放格式，规范、设计思路、接入和生成指南、校验器都在 [videomd/videomd](https://github.com/videomd/videomd)（[中文](https://videomd.github.io/videomd/zh/)），以那边为准。这一页只讲 rea-video 生成的拆片包里有什么。
+각 스킬에는 `SKILL.md`가 있고, 각 영상에는 `VIDEO.md`가 있다. VIDEO.md는 공개 형식으로, 규격, 설계 방향, 연동 및 생성 가이드, 검증기는 모두 [videomd/videomd](https://github.com/videomd/videomd)([중국어판](https://videomd.github.io/videomd/zh/))에 있으며 그 내용이 기준이다. 이 페이지는 rea-video가 생성한 분해 패키지에 무엇이 들어 있는지만 설명한다.
 
-## 逐层读
+## 단계별 읽기
 
-1. **卡片**（`VIDEO.md` 前置信息，几百 token）：这条视频讲什么、怎么做的、有多确定。
-2. **概览和地图**（`VIDEO.md` 正文，约 1–2k token）：结论、叙事线、复刻概要、不确定点。地图一行一个文件：`路径 | 约 token | 里面有什么 · 什么时候读`。
-3. **时间线**（`video/timeline.md`）：一行一个镜头。键名带 `~` 的是推断，不带的是画面里看得到或测得的。
-4. **镜头文件**（`video/shots/<编号>.md`）和截图：核实某一镜时才打开。
+1. **카드**(`VIDEO.md` 머리말, 수백 토큰): 이 영상이 무엇을 다루는지, 어떻게 만들었는지, 얼마나 확실한지.
+2. **개요와 지도**(`VIDEO.md` 본문, 약 1–2k 토큰): 결론, 서사 흐름, 재현 개요, 불확실한 지점. 지도는 파일당 한 줄이며 형식은 `경로 | 약 토큰 | 내용 · 읽는 시점`이다.
+3. **타임라인**(`video/timeline.md`): 한 줄에 샷 하나씩 기록한다. 키 이름에 `~`가 붙은 것은 추론이고, 붙지 않은 것은 화면에서 보이거나 측정된 값이다.
+4. **샷 파일**(`video/shots/<번호>.md`)과 스크린샷: 특정 샷을 검증할 때만 연다.
 
-同一条 3 分钟口播，读到概览约 2k token，加上时间线约 4k token；完整数据 `breakdown.json` 约 19 万 token。
+같은 3분짜리 내레이션 영상의 경우, 개요까지 읽으면 약 2k 토큰, 타임라인까지 더하면 약 4k 토큰이며, 전체 데이터인 `breakdown.json`은 약 19만 토큰이다.
 
-## rea-video 写进包里的内容
+## rea-video가 패키지에 담는 내용
 
-| 文件 | 内容 |
+| 파일 | 내용 |
 |---|---|
-| `VIDEO.md` | 卡片带 `made_mix`（按时长的制作方式占比）、`confidence`、`readers`（工具 / 看图模型 / agent / 人工）、`source.sha256`；正文是结论、讲什么、叙事线、复刻概要、要拿到的真实素材、不确定点、地图 |
-| `video/timeline.md` | `story` 叙事作用 · `seen` 画面 · `act` 表演 · `camera` 运镜 · `overlay` 叠加层 · `made~` 制作方式 · `material~` 素材来源 · `remake` 复刻路线 · `flag` 需要复核 |
-| `video/content.md` | 内容与结构、叙事线、台词 |
-| `video/cast.md` | 角色、场景、道具 |
-| `video/sound.md` | 人声、BGM、音效、节拍和来源 |
-| `video/rhythm.md` | 节奏与关键帧：每分钟几刀、镜头长度、画面变化曲线（每 0.5 秒一位数字）、切点和转场的时间与时长（每个时间带原片帧号 @N；survey 看过的，后面写着切到了什么）、每镜关键帧（时间 + 是哪一种：首帧、动作开始 / 到位、转折、元素出入、构图变化、表情峰值、转场中段……） |
-| `video/moments.md` | 特殊时刻（魔术揭秘、反转、高潮、穿帮）：一行一个，类型、变化瞬间的时间、初始状态 / 手法 / 变化 / 反应四个关键帧、发生了什么、片段和揭秘短片路径，下一行是讲解步骤（* 是关键一步）和看得到的 / 推测的 / 为什么没发现；还没找时写怎么找 |
-| `video/look.md` | 实拍镜头的景别、机位、打光、剪辑和器材（有实拍镜头时） |
-| `video/packaging.md` | 字幕、花字、贴纸、画中画的时间和样式 |
-| `video/remake.md` | 复刻方案：生成单元、拍摄场次、代码合成、要准备的真实素材、表演与情绪 |
-| `video/shots/<编号>.md` | 每镜的 `inferred`（制作方式、概率、次选、由谁判定、有没有真实素材）、`flags`、`keyframes`（时间和种类）、`frames`；正文是看得到的、推断和依据、提示词 |
-| `breakdown.json`、`shots/`、`stems/`、`sfx/`、`packaging/`、`frames/`（有代码渲染镜头时才有）、`storyboard.jpg`、`audio.png` | 完整数据和媒体文件，地图里都列着 |
+| `VIDEO.md` | 카드에는 `made_mix`(길이 기준 제작 방식 비율), `confidence`, `readers`(도구 / 이미지 분석 모델 / agent / 사람), `source.sha256`이 들어간다. 본문은 결론, 다루는 내용, 서사 흐름, 재현 개요, 확보해야 할 실제 소재, 불확실한 지점, 지도다 |
+| `video/timeline.md` | `story` 서사 역할 · `seen` 화면 · `act` 연기 · `camera` 카메라 움직임 · `overlay` 오버레이 · `made~` 제작 방식 · `material~` 소재 출처 · `remake` 재현 경로 · `flag` 재검토 필요 |
+| `video/content.md` | 내용과 구조, 서사 흐름, 대사 |
+| `video/cast.md` | 배역, 장면, 소품 |
+| `video/sound.md` | 목소리, BGM, 효과음, 박자와 출처 |
+| `video/rhythm.md` | 리듬과 키프레임: 분당 컷 수, 샷 길이, 화면 변화 곡선(0.5초마다 한 자리 숫자), 컷 지점과 전환의 시간 및 길이(각 시간대에 원본 프레임 번호 @N 표기, survey에서 확인한 경우 뒤에 어디로 전환되었는지 적는다), 샷별 키프레임(시간 + 종류: 첫 프레임, 동작 시작 / 도달, 전환점, 요소 등장·퇴장, 구도 변화, 표정 정점, 전환 중간……) |
+| `video/moments.md` | 특별한 순간(마술 폭로, 반전, 클라이맥스, 실수 노출): 한 줄에 하나씩, 유형, 변화가 일어난 순간의 시간, 초기 상태 / 수법 / 변화 / 반응 네 개의 키프레임, 무슨 일이 일어났는지, 클립과 폭로 영상 경로를 적고, 다음 줄에는 해설 단계(* 는 핵심 단계)와 보이는 것 / 추측한 것 / 왜 눈치채지 못했는지를 적는다. 아직 찾지 못했다면 찾는 방법을 적는다 |
+| `video/look.md` | 실사 샷의 프레이밍, 카메라 위치, 조명, 편집 및 장비(실사 샷이 있을 때) |
+| `video/packaging.md` | 자막, 화려한 글자, 스티커, PIP(화면 속 화면)의 시간과 스타일 |
+| `video/remake.md` | 재현 방안: 생성 단위, 촬영 세션, 코드 합성, 준비할 실제 소재, 연기와 감정 |
+| `video/shots/<번호>.md` | 샷별 `inferred`(제작 방식, 확률, 차선책, 판정자, 실제 소재 유무), `flags`, `keyframes`(시간과 종류), `frames`. 본문은 보이는 것, 추론과 근거, 프롬프트다 |
+| `breakdown.json`, `shots/`, `stems/`, `sfx/`, `packaging/`, `frames/`(코드 렌더링 샷이 있을 때만 생성), `storyboard.jpg`, `audio.png` | 전체 데이터와 미디어 파일. 모두 지도에 나열되어 있다 |
 
-没有内容的主题文件不生成。
+내용이 없는 주제 파일은 생성하지 않는다.
 
-## 命令
+## 명령
 
 ```bash
-rea-video decompose ref.mp4 -o out/ref      # 拆解时一起生成拆片包
-rea-video videomd out/ref                   # 从 breakdown.json 重新生成拆片包
-rea-video videomd out/ref --check           # 按 VIDEO.md 规范校验（用的是 videomd 包）
+rea-video decompose ref.mp4 -o out/ref      # 분해할 때 분해 패키지도 함께 생성
+rea-video videomd out/ref                   # breakdown.json에서 분해 패키지를 다시 생성
+rea-video videomd out/ref --check           # VIDEO.md 규격에 따라 검증(videomd 패키지 사용)
 ```
 
 ```python
