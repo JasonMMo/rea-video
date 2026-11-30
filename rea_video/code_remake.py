@@ -126,7 +126,7 @@ def code_remake(out: Path, reset: bool = False, render: bool = True, score: bool
     out = Path(out)
     b = read_json(out / "breakdown.json")
     if not any(shot_label(s) == "code_render" for s in b.get("shots", [])) and not (out / "frames" / "scenes.json").exists():
-        raise ValueError(T("没有代码渲染镜头", "no code-rendered shots"))
+        raise ValueError(T("코드 렌더링 샷이 없습니다", "no code-rendered shots"))
     cdir = out / "code"
     cdir.mkdir(exist_ok=True)
     spec_path = cdir / "spec.json"
@@ -140,7 +140,7 @@ def code_remake(out: Path, reset: bool = False, render: bool = True, score: bool
     if reset or not spec_path.exists():
         spec = build_spec(out)
         if not spec["scenes"]:
-            raise ValueError(T("没有可重画的场景（先运行 rea-video frames）", "no scenes to redraw (run rea-video frames first)"))
+            raise ValueError(T("다시 그릴 장면이 없습니다(먼저 rea-video frames 실행)", "no scenes to redraw (run rea-video frames first)"))
         write_json(spec_path, spec)
         res["matched"] = match(out, spec_path)
     else:
