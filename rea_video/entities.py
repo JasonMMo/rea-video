@@ -10,7 +10,7 @@ from __future__ import annotations
 from .classify import LABEL_ZH
 from .i18n import LangDict, T, join, semi
 
-KIND_ZH = LangDict({"person": "真人", "animal": "动物", "cartoon": "卡通形象", "avatar": "数字人", "product": "商品", "other": "其他"},
+KIND_ZH = LangDict({"person": "사람", "animal": "동물", "cartoon": "카툰 캐릭터", "avatar": "디지털 휴먼", "product": "상품", "other": "기타"},
                    en={"person": "person", "animal": "animal", "cartoon": "cartoon character", "avatar": "digital avatar", "product": "product", "other": "other"})
 _KINDS = tuple(KIND_ZH)
 _MAX = 12
@@ -93,10 +93,10 @@ def cast(b: dict) -> dict:
 
 
 def speaker_label(b: dict, sid: str) -> str:
-    """How a separated voice (S1, S2 ...) is called in the report: the name a viewer gave it, else "说话人 N"."""
+    """How a separated voice (S1, S2 ...) is called in the report: the name a viewer gave it, else "화자 N"."""
     for sp in (b.get("speakers") or {}).get("speakers") or []:
         if sp.get("id") == sid:
-            return sp.get("name") or T("说话人 {n}", "Speaker {n}", n=sid[1:])
+            return sp.get("name") or T("화자 {n}", "Speaker {n}", n=sid[1:])
     return ""
 
 
@@ -169,46 +169,46 @@ def open_questions(b: dict) -> list[str]:
     status = vlm.get("status") or ("ok" if vlm.get("used") else "off")
     reviewed = ((b.get("analysis") or {}).get("review") or {}).get("shots")
     if s.get("vlm") and status in ("off", "not_configured", "failed") and not reviewed:
-        q.append(T("VLM 没有生效（{v}）：实拍 / AI / 3D 的区分只靠信号取证，建议配置多模态模型后加 --vlm 重跑，或由 agent 看图复核",
+        q.append(T("VLM이 작동하지 않음({v}): 실사 / AI / 3D 구분이 신호 분석에만 의존하므로, 멀티모달 모델을 설정하고 --vlm으로 다시 실행하거나 agent가 그림을 보고 재확인하는 것을 권장",
                    "The VLM did not run ({v}): live action / AI / 3D is decided by signal forensics alone; configure a multimodal model and rerun with --vlm, or have an agent review the frames", v=s["vlm"]))
     for r in b.get("shots", []):
         base = r.get("base") or {}
-        tag = T("镜头 #{i}（{a:.1f}–{z:.1f}s）", "Shot #{i} ({a:.1f}–{z:.1f}s)", i=r["index"], a=r["start"], z=r["end"])
+        tag = T("샷 #{i}({a:.1f}–{z:.1f}s)", "Shot #{i} ({a:.1f}–{z:.1f}s)", i=r["index"], a=r["start"], z=r["end"])
         if base.get("disputed"):
             q.append(f"{tag}{T('：', ': ')}{base['disputed']}")
         elif base.get("uncertain"):
             q.append(f"{tag}{T('：', ': ')}{base['uncertain']}")
         elif base.get("confidence", 1) < 0.6:
             alt = [kv for kv in sorted((base.get("probs") or {}).items(), key=lambda kv: -kv[1]) if kv[0] != base.get("label")]
-            q.append(tag + T("：{l} 只有 {c:.0%} 置信", ": {l} at only {c:.0%} confidence", l=base.get("label_zh", ""), c=base["confidence"])
-                     + (T("，次选 {a}", ", runner-up {a}", a=LABEL_ZH.get(alt[0][0], alt[0][0])) if alt else ""))
+            q.append(tag + T(": {l}의 신뢰도가 {c:.0%}뿐", ": {l} at only {c:.0%} confidence", l=base.get("label_zh", ""), c=base["confidence"])
+                     + (T(", 차순위 {a}", ", runner-up {a}", a=LABEL_ZH.get(alt[0][0], alt[0][0])) if alt else ""))
         unsure = sorted({it.get("kind_zh", "") for it in (r.get("material") or {}).get("items", []) if it.get("real_material") is None})
         if unsure:
-            q.append(tag + T("：{k} 是真实素材还是生成的，待确认", ": {k}: real material or generated, to confirm", k=join(unsure)))
+            q.append(tag + T(": {k}이(가) 실제 소재인지 생성물인지 확인 필요", ": {k}: real material or generated, to confirm", k=join(unsure)))
     if (b.get("audio") or {}).get("has_audio") and not vlm.get("whole_ok"):
         # an image review covers the picture; the soundtrack is only heard by a model that takes video
         fx = bool((b.get("stems") or {}).get("effects"))
-        q.append(T("声音没有 AI 听过{r}：人声是真人还是 TTS 是按波形推断的；音效{f}。可以在「声音」里试听分轨和每处音效核对",
+        q.append(T("소리는 AI가 들어보지 않았음{r}: 목소리가 사람인지 TTS인지는 파형으로 추정한 것이며, 효과음{f}. 「소리」에서 분리 트랙과 효과음 위치를 직접 들어 확인할 수 있음",
                    "No AI listened to the soundtrack{r}: real voice versus TTS is inferred from the waveform; the effects {f}. "
                    "Play the stems and each effect under “Sound” to check",
-                   r=T("（复核只看了画面）", " (the review covered the picture only)") if reviewed else "",
-                   f=T("是从单独分离出的音效轨里找的，类型是按声音特征估的", "were found on the separated effects track and their types are estimated from the sound")
-                   if fx else T("是从混音里按突然变响的点找的，人声的爆破音、配乐的鼓点也可能被算进去", "were picked off the mix where the sound jumps, so plosives and drum hits can be counted too")))
+                   r=T("(재확인은 화면만 봄)", " (the review covered the picture only)") if reviewed else "",
+                   f=T("은 따로 분리한 효과음 트랙에서 찾았고 종류는 소리 특징으로 추정", "were found on the separated effects track and their types are estimated from the sound")
+                   if fx else T("은 혼합음에서 갑자기 커지는 지점으로 찾았으므로 목소리의 파열음, 배경음악의 드럼도 포함될 수 있음", "were picked off the mix where the sound jumps, so plosives and drum hits can be counted too")))
     from .sound_source import MUSIC_ZH, VOICE_ZH
 
     src = b.get("sound_sources") or {}
-    for k, name, names in (("music", T("背景音乐", "music"), MUSIC_ZH), ("voice", T("人声", "voice"), VOICE_ZH)):
+    for k, name, names in (("music", T("배경음악", "music"), MUSIC_ZH), ("voice", T("사람 목소리", "voice"), VOICE_ZH)):
         v = src.get(k) or {}
         probs = v.get("probs") or {}
         top = max(probs.values()) if probs else 1.0
         if v and (v.get("source") == "unknown" or top < 0.6):
             lean = v.get("leaning") or (max(probs, key=probs.get) if probs else "")
-            q.append(T("{n}来源待确认：更像{s}（{p:.0%}），确认方法见「声音」", "{n} source to confirm: most likely {s} ({p:.0%}); how to check is under “Sound”",
+            q.append(T("{n} 출처 확인 필요: {s}에 더 가까움({p:.0%}), 확인 방법은 「소리」 참조", "{n} source to confirm: most likely {s} ({p:.0%}); how to check is under “Sound”",
                        n=name, s=names.get(lean, v.get("source_zh", "")), p=top))
     pack = b.get("packaging") or {}
     low = [st for st in pack.get("stickers", []) if not st.get("in_picture") and st.get("confidence") in ("low", "vlm")]
     if low:
-        q.append(T("贴纸 / 动图 {n} 处需要看图确认是不是后期贴的（截图在 packaging/）：{ids}",
+        q.append(T("스티커 / GIF {n}곳은 후반에 붙인 것인지 그림 확인 필요(캡처는 packaging/): {ids}",
                    "{n} stickers / GIFs need a look to confirm they were added in post (crops under packaging/): {ids}",
                    n=len(low), ids=join(f"{st['id']} {st['t0']:.1f}s" for st in low[:6])))
     seen: set[str] = set()
