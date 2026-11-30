@@ -8,6 +8,8 @@
 - **능력 지도 번역** (`rea_video/capabilities/`): 모델 YAML, `prompting.yaml`, `routing.yaml`, `primitives.yaml`, `README.md`, `MATRIX.md`.
 - **입력 인식 규칙**: 중국어를 인식하는 규칙은 남기고 한국어 표현을 추가했습니다.
 - **Windows(cp949) 수정**: CLI 출력에서 나던 `UnicodeEncodeError`를 막기 위해 표준 출력/오류를 재설정합니다.
+- **skill 문서 번역** (`skills/rea-video/`): `SKILL.md`와 `references/` 13개 파일을 한국어로 바꿨습니다. 항목 이름은 도구가 출력하는 한국어 표기에 맞췄고, 답변 기본 언어는 한국어입니다. 플랫폼 참조 태그(`@图片`, `@视频`)만 중국어로 남겼습니다.
+- **문서·설정 번역** (haiku로 번역): `docs/`의 중국어 문서, `eval/RESULTS.md`, `AGENTS.md`, `pyproject.toml`, 플러그인 설정, GitHub 이슈 양식, `scripts/install_skill.sh`, `scripts/validate_capabilities.py`. 기존 링크가 끊기지 않도록 `docs/cases.md`에는 옛 제목 ID를 앵커로 남겼습니다.
 - **한글 글꼴**: 글꼴 후보에 맑은 고딕 등 한글 글꼴을 추가했습니다.
 - **스크립트**: `scripts/validate_capabilities.py`가 만드는 `MATRIX.md`의 표 머리글을 한국어로 바꿨습니다. `scripts/render_flow_svg.py`도 소폭 수정했습니다.
 
@@ -17,7 +19,7 @@
 
 ### 바꾸지 않은 곳
 
-`docs/`, `skills/`, 루트 README, `scripts/validate_capabilities.py`의 콘솔 메시지.
+`i18n/`, 다국어판 예시 보고서와 흐름도(`*_en`, `*_ja` 등), 중국어 예시 보고서(`docs/cases/*/report.md`), 중국어 흐름도(`docs/flow/rea-flow.svg`)와 생성 스크립트(`scripts/render_flow_svg.py`).
 
 ### 알려진 문제
 
