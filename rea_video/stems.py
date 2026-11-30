@@ -37,7 +37,7 @@ def models_dir() -> Path:
     return Path(os.getenv("REA_VIDEO_MODELS", str(Path.home() / ".cache/rea-video/models"))).expanduser()
 
 
-MODEL_SHA256 = "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc"  # 校验下载，防替换
+MODEL_SHA256 = "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc"  # 다운로드 검증, 교체 방지
 
 
 def ensure_file(name: str, url: str, sha256: str, size: str, force: bool = False) -> Path:
