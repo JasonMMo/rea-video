@@ -1,34 +1,34 @@
-# 写代码重做
+# 코드로 다시 만들기
 
-代码渲染、MG 动效、插画动画这类镜头本来就是写代码做出来的，复刻也照这样做：让编程能力强的模型（如 Claude Opus 5.5 及以上、Gemini 4 系列）按拆解结果直接写动画代码，渲染成 MP4，得到一个可改的工程，比 rea-video 自带的 `code-remake` 草稿更接近原片。
+코드 렌더링, MG 모션, 일러스트 애니메이션 같은 샷은 원래 코드로 만든 것이므로 재현도 그렇게 한다. 코딩 능력이 강한 모델(Claude Opus 5.5 이상, Gemini 4 계열 등)이 분해 결과에 따라 애니메이션 코드를 직접 작성해 MP4로 렌더링하면, 수정 가능한 프로젝트가 생기고 rea-video에 내장된 `code-remake` 초안보다 원본에 가깝다.
 
-可以直接写 HTML / CSS / Canvas 动画，也可以参考现成的开源框架，用哪个由用户定：
+HTML / CSS / Canvas 애니메이션을 직접 써도 되고, 기존 오픈소스 프레임워크를 참고해도 된다. 무엇을 쓸지는 사용자가 정한다.
 
-| 框架 | 是什么 | 费用和条件 |
+| 프레임워크 | 무엇인가 | 비용과 조건 |
 |---|---|---|
-| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML 视频框架，写 HTML / CSS 动画渲染成 MP4 | 免费（Apache-2.0），本地渲染，需要 Node.js 22 以上；它的 Studio 应用另有付费套餐，只重做代码类镜头用不到 |
-| [Remotion](https://www.remotion.dev) | 用 React 组件写视频，逐帧渲染成 MP4 | 个人和小团队免费，公司使用要买许可；需要 Node.js |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | HTML 영상 프레임워크. HTML / CSS 애니메이션을 작성해 MP4로 렌더링 | 무료(Apache-2.0), 로컬 렌더링, Node.js 22 이상 필요. Studio 앱에는 별도 유료 요금제가 있으나 코드 샷만 다시 만들 때는 필요 없다 |
+| [Remotion](https://www.remotion.dev) | React 컴포넌트로 영상을 작성하고 프레임별로 MP4 렌더링 | 개인과 소규모 팀은 무료, 회사에서 쓰려면 라이선스 구매 필요. Node.js 필요 |
 
-## 怎么装
+## 설치 방법
 
-HyperFrames，Claude Code 里：
+HyperFrames, Claude Code에서:
 
 ```bash
 claude plugin marketplace add heygen-com/hyperframes
 claude plugin install hyperframes@hyperframes
 ```
 
-其他编程助手（Codex、Cursor 等）运行一次 `npx hyperframes skills update`。装完以后按它的 skill 让助手写视频。
+다른 코딩 도우미(Codex, Cursor 등)는 `npx hyperframes skills update`를 한 번 실행한다. 설치한 뒤에는 그 skill에 따라 도우미에게 영상을 작성하게 한다.
 
-Remotion：`npx create-video@latest` 建一个工程，让助手在里面写。
+Remotion: `npx create-video@latest`로 프로젝트를 만들고 그 안에서 도우미에게 작성하게 한다.
 
-## 给它什么
+## 무엇을 넘겨줄까
 
-把这些交给写代码的模型，说明「照这个节奏和画面重做，不要用原片像素」：
+다음을 코드를 작성하는 모델에게 넘기고 "이 리듬과 화면대로 다시 만들되 원본 픽셀은 쓰지 말 것"이라고 설명한다.
 
-1. `video/rhythm.md`：每个切点和转场的时间、转场类型和时长、每镜关键帧（时间 + 是哪一种：动作开始 / 到位、转折、元素出入、构图变化……）。每个时间后面的 @数字 是原片帧号，按帧号排（工程用同样的帧率），不要按四舍五入的秒数；动画的关键帧就按这里排，中间交给缓动。
-2. 每镜关键帧图 `shots/shot_XXX.jpg`，和报告「代码合成」一节：版式、配色（色值）、元素是什么、怎么入场。
-3. 声音：`stems/music.wav` 当配乐，或按 `video/sound.md` 的 BPM 和情绪换一首；音效时间点在 `video/sound.md`。
-4. 字幕和花字：`packaging/timeline.json`（时间、位置、样式）。
+1. `video/rhythm.md`: 모든 컷 지점과 전환의 시각, 전환 유형과 길이, 샷별 키프레임(시각 + 종류: 동작 시작 / 도착, 변곡점, 요소 등장·퇴장, 구도 변화……). 각 시각 뒤의 @숫자는 원본 프레임 번호이므로 프레임 번호로 배치한다(프로젝트도 같은 프레임률을 쓴다). 반올림한 초로 배치하지 않는다. 애니메이션 키프레임은 여기에 맞춰 두고 중간은 이징에 맡긴다.
+2. 샷별 키프레임 이미지 `shots/shot_XXX.jpg`와 보고서의 「코드 합성」 절: 레이아웃, 배색(색상값), 어떤 요소가 어떻게 등장하는지.
+3. 소리: `stems/music.wav`를 배경음악으로 쓰거나 `video/sound.md`의 BPM과 분위기에 맞춰 다른 곡을 쓴다. 효과음 시점은 `video/sound.md`에 있다.
+4. 자막과 꾸밈 글자: `packaging/timeline.json`(시각, 위치, 스타일).
 
-只想重做其中几镜时，说清楚镜头号和时间范围；其余镜头可以原片占位，做好的片段写进 `remake/mine.json`，用 `rea-video remake out/ref` 拼回原时间线（见 `diy.md`）。
+일부 샷만 다시 만들 때는 샷 번호와 시간 범위를 분명히 말한다. 나머지 샷은 원본으로 자리를 채울 수 있고, 만든 클립을 `remake/mine.json`에 쓴 뒤 `rea-video remake out/ref`로 원래 타임라인에 이어 붙인다(`diy.md` 참조).
