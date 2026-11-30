@@ -1,20 +1,20 @@
-# 代码渲染 / 合成 / 后期
+# 코드 렌더링 / 합성 / 후반 작업
 
 models:
   - id: remotion
     name: Remotion
-    vendor: Remotion（开源，商用需许可）
+    vendor: Remotion(오픈 소스, 상용은 라이선스 필요)
     category: render
     status: ga
     access: [open-weights]
     primitives: [render.code_graphics, render.compose]
     strengths:
-      - 用 React 写视频：文字、UI、图表、MG 都能 100% 准确并参数化
-      - 官方提供 Agent Skills，可直接配合 Claude Code、Codex 使用
-      - 渲染结果确定，可以逐帧和原片做像素级差分
+      - "React로 영상을 작성: 글자, UI, 차트, 모션 그래픽을 100% 정확하게 파라미터화 가능"
+      - 공식 Agent Skills 제공, Claude Code·Codex와 바로 함께 사용 가능
+      - 렌더 결과가 결정적이라 원본과 프레임별 픽셀 차분 가능
     weaknesses:
-      - 照片级画面需要和生成层叠加
-    license: {commercial: conditional, note: "个人和小团队免费，公司需购买 Remotion 许可"}
+      - 사진급 화면은 생성 층과 겹쳐야 함
+    license: {commercial: conditional, note: "개인과 소규모 팀은 무료, 회사는 Remotion 라이선스 구매 필요"}
     sources:
       - https://www.tella.com/blog/how-to-use-remotion-agent-skills-with-claude-code
       - https://www.remotion.dev/
@@ -23,13 +23,13 @@ models:
 
   - id: motion-canvas
     name: Motion Canvas
-    vendor: 开源
+    vendor: 오픈 소스
     category: render
     status: ga
     access: [open-weights]
     primitives: [render.code_graphics]
     strengths:
-      - 用 TypeScript 生成器描述动画，适合讲解类动效；MIT 许可
+      - TypeScript 제너레이터로 애니메이션 기술, 설명형 모션에 적합; MIT 라이선스
     license: {commercial: true, note: MIT}
     sources:
       - https://motioncanvas.io/
@@ -37,16 +37,16 @@ models:
     confidence: high
 
   - id: html-gsap-playwright
-    name: HTML + GSAP + Playwright 录制
-    vendor: 开源组合
+    name: HTML + GSAP + Playwright 녹화
+    vendor: 오픈 소스 조합
     category: render
     status: ga
     access: [open-weights]
     primitives: [render.code_graphics, render.web_capture]
     strengths:
-      - 适合 UI 演示：直接驱动真实产品页面或重建的界面
-      - Hypit 走的也是 HTML 加无头 Chromium 的路线
-    license: {commercial: true, note: "GSAP 现已免费（含商用）；Playwright 为 Apache 2.0"}
+      - "UI 시연에 적합: 실제 제품 페이지나 재구성한 화면을 직접 구동"
+      - Hypit도 HTML과 헤드리스 Chromium 방식
+    license: {commercial: true, note: "GSAP는 이제 무료(상용 포함); Playwright는 Apache 2.0"}
     sources:
       - https://playwright.dev/
     verified: {date: 2026-10-29, basis: knowledge}
@@ -54,14 +54,14 @@ models:
 
   - id: blender
     name: Blender
-    vendor: 开源
+    vendor: 오픈 소스
     category: render
     status: ga
     access: [open-weights]
     primitives: [render.3d_scene]
     strengths:
-      - 可导入 3D 生成的商品模型，按反解出的相机轨迹渲染转台或白模参考
-    license: {commercial: true, note: GPL（输出内容不受限）}
+      - 3D로 생성한 상품 모델을 불러와 역산한 카메라 궤적대로 턴테이블이나 화이트 모델 참조 렌더링
+    license: {commercial: true, note: GPL(출력물은 제한 없음)}
     sources:
       - https://www.blender.org/
     verified: {date: 2026-10-29, basis: knowledge}
@@ -69,14 +69,14 @@ models:
 
   - id: ffmpeg
     name: FFmpeg
-    vendor: 开源
+    vendor: 오픈 소스
     category: render
     status: ga
     access: [open-weights]
     primitives: [render.compose]
     strengths:
-      - 剪切、拼接、叠加、混音、编码，是一切的底座
-    license: {commercial: true, note: "LGPL/GPL，取决于编译选项"}
+      - "자르기, 이어 붙이기, 겹치기, 믹싱, 인코딩: 모든 것의 기반"
+    license: {commercial: true, note: "LGPL/GPL, 컴파일 옵션에 따름"}
     sources:
       - https://ffmpeg.org/
     verified: {date: 2026-10-29, basis: knowledge}
@@ -84,14 +84,14 @@ models:
 
   - id: seedvr2
     name: SeedVR2
-    vendor: ByteDance Seed（开源）
+    vendor: ByteDance Seed(오픈 소스)
     category: post
     status: ga
     access: [open-weights, api-aggregator]
     primitives: [post.upscale]
     strengths:
-      - 一步扩散视频超分，适合把 480p 草稿放大到 1080p
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 1단계 확산 영상 초해상도, 480p 초안을 1080p로 확대하기에 적합
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://upsampler.com/blog/seedvr-vs-flashvsr-ai-video-super-resolution-2026
     verified: {date: 2026-10-29, basis: third-party}
@@ -99,28 +99,28 @@ models:
 
   - id: flashvsr
     name: FlashVSR
-    vendor: 学术开源
+    vendor: 학술 오픈 소스
     category: post
     status: ga
     access: [open-weights, api-aggregator]
     primitives: [post.upscale]
     strengths:
-      - 面向实时的流式视频超分，速度快
-    license: {commercial: conditional, note: 以仓库许可为准}
+      - 실시간 지향 스트리밍 영상 초해상도, 속도가 빠름
+    license: {commercial: conditional, note: 저장소 라이선스 기준}
     sources:
       - https://upsampler.com/blog/seedvr-vs-flashvsr-ai-video-super-resolution-2026
     verified: {date: 2026-10-29, basis: third-party}
     confidence: medium
 
   - id: topaz-video
-    name: Topaz Video（含 Starlight 系列）
+    name: Topaz Video(Starlight 시리즈 포함)
     vendor: Topaz Labs
     category: post
     status: ga
     access: [app, api, api-aggregator]
     primitives: [post.upscale, post.frame_interp]
     strengths:
-      - 商业超分标杆，可放大到 4K
+      - 상용 초해상도의 기준, 4K까지 확대
     license: {commercial: true}
     sources:
       - https://help.scenario.com/articles/2511466273-upscale-your-videos-up-to-4k-with-topaz
@@ -129,15 +129,15 @@ models:
 
   - id: real-esrgan
     name: Real-ESRGAN
-    vendor: 开源
+    vendor: 오픈 소스
     category: post
     status: ga
     access: [open-weights]
     primitives: [post.upscale]
     strengths:
-      - 轻量
+      - 가벼움
     weaknesses:
-      - video-replicate-studio 实测 x4plus 有方块伪影，没有采用；不推荐用于生成视频超分
+      - video-replicate-studio 실측에서 x4plus는 블록 아티팩트가 있어 채택하지 않음; 생성 영상 초해상도에는 비권장
     license: {commercial: true, note: BSD-3-Clause}
     sources:
       - https://github.com/derek-zhuolin/video-replicate-studio
@@ -146,13 +146,13 @@ models:
 
   - id: rife
     name: RIFE
-    vendor: 开源
+    vendor: 오픈 소스
     category: post
     status: ga
     access: [open-weights]
     primitives: [post.frame_interp]
     strengths:
-      - 实时补帧；video-replicate-studio 在用
+      - 실시간 프레임 보간; video-replicate-studio에서 사용 중
     license: {commercial: true, note: MIT}
     sources:
       - https://github.com/hzwer/ECCV2022-RIFE
